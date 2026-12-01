@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Octofeed — your morning tech watch, in one focused session</title>
+<meta name="description" content="Open-source, local-first tech watch. Your RSS feeds and X timeline, summarised and scored by the AI CLI you already use, ranked into a 15, 30 or 60-minute session.">
+<link rel="canonical" href="https://alexandredc.github.io/octofeed/">
+<link rel="alternate" hreflang="en" href="https://alexandredc.github.io/octofeed/">
+<link rel="alternate" hreflang="fr" href="https://alexandredc.github.io/octofeed/fr/">
+<link rel="alternate" hreflang="x-default" href="https://alexandredc.github.io/octofeed/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Octofeed — your morning tech watch, in one focused session">
+<meta property="og:description" content="Open-source, local-first tech watch. Your RSS feeds and X timeline, summarised and scored by the AI CLI you already use, ranked into a 15, 30 or 60-minute session.">
+<meta property="og:url" content="https://alexandredc.github.io/octofeed/">
+<meta property="og:image" content="https://alexandredc.github.io/octofeed/assets/og-image.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Octofeed — your morning tech watch, in one focused session">
+<meta name="twitter:description" content="Open-source, local-first tech watch. Your RSS feeds and X timeline, summarised and scored by the AI CLI you already use, ranked into a 15, 30 or 60-minute session.">
+<meta name="twitter:image" content="https://alexandredc.github.io/octofeed/assets/og-image.png">
+<meta name="theme-color" content="#0B1F4D">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("octofeed-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="./"><span class="logo-tile"><svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon points="50,12 18,52 50,52" fill="#60A5FA"></polygon><polygon points="50,12 82,52 50,52" fill="#1D4ED8"></polygon><polygon points="18,52 34,52 22,86" fill="#1D4ED8"></polygon><polygon points="42,52 58,52 50,90" fill="#0B1F4D"></polygon><polygon points="66,52 82,52 78,86" fill="#1D4ED8"></polygon><circle cx="40" cy="40" r="4" fill="#FFFFFF"></circle><circle cx="60" cy="40" r="4" fill="#FFFFFF"></circle></svg></span>Octofeed</a>
+<nav class="nav" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="https://github.com/Alexandredc/octofeed">GitHub</a></nav>
+<span class="spacer"></span>
+<nav class="seg" aria-label="Language"><a href="./" hreflang="en" lang="en" aria-current="true">EN</a><a href="fr/" hreflang="fr" lang="fr">FR</a></nav>
+<button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"><span class="moon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="sun"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span></button>
+<a class="gh-btn" href="https://github.com/Alexandredc/octofeed"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>View on GitHub</a>
+</div>
+</header>
+
+<main id="main">
+<section class="wrap hero">
+<div class="stack hero-text">
+<span class="kicker">Open source · Local-first · MIT</span>
+<h1>Your tech watch, in one focused session.</h1>
+<p class="sub">Octofeed reads your feeds and your X timeline, asks the AI already on your machine to sum up and score every item, and serves the best of it in a 15, 30 or 60-minute session. Then you’re done.</p>
+<div class="row" style="gap:12px"><a class="btn btn-primary" href="#quick-start">Get started <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a><a class="btn btn-secondary" href="https://github.com/Alexandredc/octofeed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>View on GitHub</a></div>
+<div class="stack" style="gap:8px;max-width:100%">
+<div class="cmd mono"><span class="prompt">$</span><code>curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/install.sh | bash</code><button class="copy-btn" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/install.sh | bash" data-copied="Copied" aria-label="Copy command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div>
+<span class="muted" style="font-size:13px">Needs Node.js 22.18+ and the Claude Code or Codex CLI. Runs on macOS and Linux.</span>
+</div>
+</div>
+<div class="hero-art"><svg viewBox="-360 -360 720 720" role="img" aria-label="The Octofeed octopus with your sources orbiting around it">
+<circle r="300" fill="none" stroke="#1E3A8A" stroke-width="1.5" stroke-dasharray="4 10"/><circle r="230" fill="none" stroke="#1E3A8A" stroke-width="1.5"/>
+<circle r="150" fill="#12307A"/><circle class="a-shimmer" r="150" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+<g class="a-orbit"><g transform="translate(230 0)"><g class="a-counter"><rect x="-64" y="-20" width="128" height="40" rx="12" fill="#12307A" stroke="#1E3A8A"/><circle cx="-44" cy="0" r="6" fill="#F97316"/><text x="-30" y="5" font-family="Geist, sans-serif" font-size="13" font-weight="600" fill="#DBEAFE">RSS</text></g></g><g transform="translate(115 199)"><g class="a-counter"><rect x="-64" y="-20" width="128" height="40" rx="12" fill="#12307A" stroke="#1E3A8A"/><circle cx="-44" cy="0" r="6" fill="#FFFFFF"/><text x="-30" y="5" font-family="Geist, sans-serif" font-size="13" font-weight="600" fill="#DBEAFE">X timeline</text></g></g><g transform="translate(-115 199)"><g class="a-counter"><rect x="-64" y="-20" width="128" height="40" rx="12" fill="#12307A" stroke="#1E3A8A"/><circle cx="-44" cy="0" r="6" fill="#10B981"/><text x="-30" y="5" font-family="Geist, sans-serif" font-size="13" font-weight="600" fill="#DBEAFE">Atom</text></g></g><g transform="translate(-230 0)"><g class="a-counter"><rect x="-64" y="-20" width="128" height="40" rx="12" fill="#12307A" stroke="#1E3A8A"/><circle cx="-44" cy="0" r="6" fill="#06B6D4"/><text x="-30" y="5" font-family="Geist, sans-serif" font-size="13" font-weight="600" fill="#DBEAFE">OPML</text></g></g><g transform="translate(-115 -199)"><g class="a-counter"><rect x="-64" y="-20" width="128" height="40" rx="12" fill="#12307A" stroke="#1E3A8A"/><circle cx="-44" cy="0" r="6" fill="#8B5CF6"/><text x="-30" y="5" font-family="Geist, sans-serif" font-size="13" font-weight="600" fill="#DBEAFE">Claude Code</text></g></g><g transform="translate(115 -199)"><g class="a-counter"><rect x="-64" y="-20" width="128" height="40" rx="12" fill="#12307A" stroke="#1E3A8A"/><circle cx="-44" cy="0" r="6" fill="#FBBF24"/><text x="-30" y="5" font-family="Geist, sans-serif" font-size="13" font-weight="600" fill="#DBEAFE">Codex</text></g></g></g>
+<path class="a-twinkle" style="animation-delay:0s" d="M-280 -296L-278.2 -291.8L-274 -290L-278.2 -288.2L-280 -284L-281.8 -288.2L-286 -290L-281.8 -291.8Z" fill="#93C5FD"/><path class="a-twinkle" style="animation-delay:0.8s" d="M270 -255L271.5 -251.5L275 -250L271.5 -248.5L270 -245L268.5 -248.5L265 -250L268.5 -251.5Z" fill="#FFFFFF"/><path class="a-twinkle" style="animation-delay:1.6s" d="M300 274L301.8 278.2L306 280L301.8 281.8L300 286L298.2 281.8L294 280L298.2 278.2Z" fill="#93C5FD"/><path class="a-twinkle" style="animation-delay:2.2s" d="M-300 246L-298.8 248.8L-296 250L-298.8 251.2L-300 254L-301.2 251.2L-304 250L-301.2 248.8Z" fill="#FFFFFF"/>
+<g transform="translate(-105 -115) scale(2.1)"><g class="a-bob"><polygon class="a-leg" style="animation-delay:0s" points="18,52 34,52 22,86" fill="#3B82F6"/><polygon class="a-leg" style="animation-delay:.2s" points="42,52 58,52 50,90" fill="#93C5FD"/><polygon class="a-leg" style="animation-delay:.4s" points="66,52 82,52 78,86" fill="#3B82F6"/><polygon points="50,12 18,52 50,52" fill="#60A5FA"/><polygon points="50,12 82,52 50,52" fill="#1D4ED8"/><circle cx="40" cy="40" r="4" fill="#fff"/><circle cx="60" cy="40" r="4" fill="#fff"/></g></g>
+</svg></div>
+</section>
+
+<section class="section-alt">
+<div class="wrap pad row" style="align-items:center;gap:48px">
+<div class="stack" style="flex:1 1 420px;gap:18px">
+<h2 class="h2">Stop scrolling. Start reading.</h2>
+<p class="lead">Two hundred unread items is not a reading list, it’s a guilt list. Octofeed picks what matters to you today and lays it out one card at a time: a summary, three key points, why it matters to you. Press Next. In 30 minutes you’ve covered your field.</p>
+<div class="row" style="align-items:center;gap:18px;padding-top:8px">
+<div class="pile" aria-hidden="true"><span class="count">200</span><div class="line" style="transform:translateX(0px);opacity:1.0"><span></span></div><div class="line" style="transform:translateX(4px);opacity:0.9"><span></span></div><div class="line" style="transform:translateX(8px);opacity:0.8"><span></span></div><div class="line" style="transform:translateX(12px);opacity:0.7"><span></span></div><div class="line" style="transform:translateX(16px);opacity:0.6"><span></span></div><div class="line" style="transform:translateX(20px);opacity:0.5"><span></span></div><div class="line" style="transform:translateX(24px);opacity:0.4"><span></span></div></div>
+<span style="color:var(--primary)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
+<span class="pill-session">1 session · 30 min</span>
+</div>
+</div>
+<figure class="stack" style="flex:1 1 440px;align-items:center;gap:14px;margin:0">
+<div class="card mock-session" aria-hidden="true">
+<div class="mock-top"><span class="badge-jev">Jev</span>6 items for 30 min<span class="spacer"></span>2 / 6</div>
+<div class="segs"><span style="flex:2;background:#93C5FD"></span><span style="flex:7;background:var(--primary)"></span><span style="flex:9"></span><span style="flex:3"></span><span style="flex:5"></span></div>
+<div class="mock-body">
+<div class="row" style="align-items:center;gap:8px;font-size:12px;color:var(--muted-fg)"><span style="width:18px;height:18px;border-radius:5px;background:#7C3AED;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">S</span><strong style="color:var(--fg)">Simon Willison</strong> · 7 min<span class="spacer"></span><span class="chip hi">🔥 92</span></div>
+<span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8B5CF6">AI &amp; agents</span>
+<strong style="font-size:22px;line-height:1.2;letter-spacing:-.03em">Coding agents: sandboxing patterns that hold up in production</strong>
+<span class="muted" style="font-size:14px;line-height:1.55">Ephemeral containers, per-tool permissions, network allowlists: what works, and where it stops.</span>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px"><strong style="color:var(--brand-fg)">Why it matters to you · </strong>matches your priority topics.</div>
+</div>
+<div class="mock-actions"><span class="fake-btn">Summary is enough</span><span class="spacer"></span><span class="fake-btn primary">Next →</span></div>
+</div>
+<figcaption class="muted" style="font-size:13px">One card at a time · keyboard shortcuts · swipe on mobile</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="how" class="wrap pad stack" style="gap:40px">
+<div class="stack" style="gap:12px"><span class="kicker">How it works</span><h2 class="h2">Four steps, every morning.</h2></div>
+<ol class="grid steps"><li class="card step"><div class="step-head"><span class="num">1</span><span class="bar"></span><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></span></div><h3 class="h3">Collect</h3><p>RSS and Atom feeds, X accounts, lists or your whole Following timeline.</p></li><li class="card step"><div class="step-head"><span class="num">2</span><span class="bar"></span><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span></div><h3 class="h3">Read with your AI</h3><p>Claude Code or Codex summarises, categorises and scores each item out of 100, locally.</p></li><li class="card step"><div class="step-head"><span class="num">3</span><span class="bar"></span><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M6 12h12M10 18h4"/></svg></span></div><h3 class="h3">Rank</h3><p>Fixed rules, Jev, your CLI, or Claude, OpenAI, Gemini, Mistral by API.</p></li><li class="card step"><div class="step-head"><span class="num">4</span><span class="bar"></span><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span></div><h3 class="h3">Focus</h3><p>A session that fits your time. The rest waits quietly in the list.</p></li></ol>
+</section>
+
+<section id="features" class="section-alt">
+<div class="wrap pad stack" style="gap:40px">
+<div class="stack" style="gap:12px"><span class="kicker">Features</span><h2 class="h2">Built for people who follow too much.</h2></div>
+<div class="row" style="gap:24px;align-items:center">
+<div style="flex:999 1 520px;min-width:0"><div class="card list-mock" aria-hidden="true"><div class="list-head"><strong>All items</strong><span class="muted">· 42</span><span class="spacer"></span><span style="height:26px;padding:0 10px;border-radius:7px;background:var(--muted);display:inline-flex;align-items:center;font-size:12px">Mark all as read</span></div><div class="list-row"><span class="dot" style="background:var(--primary)"></span><span class="chip hi" style="width:50px">🔥 92</span><span class="t">Coding agents: sandboxing patterns that hold up</span><span class="s">Simon Willison</span><span class="m">7 min</span></div><div class="list-row"><span class="dot" style="background:var(--primary)"></span><span class="chip hi" style="width:50px">🔥 86</span><span class="t">Moving long-running workers to Cloud Run jobs</span><span class="s">X · @platform_eng</span><span class="m">3 min</span></div><div class="list-row"><span class="dot" style="background:var(--primary)"></span><span class="chip hi" style="width:50px">🔥 84</span><span class="t">Postgres 18: what async I/O changes</span><span class="s">Postgres Weekly</span><span class="m">9 min</span></div><div class="list-row"><span class="dot" style="background:var(--primary)"></span><span class="chip" style="width:50px">76</span><span class="t">Show HN: a minimal durable workflow engine</span><span class="s">Hacker News</span><span class="m">5 min</span></div><div class="list-row"><span class="dot" style="background:var(--primary)"></span><span class="chip" style="width:50px">74</span><span class="t">New wave of compromised npm packages</span><span class="s">X · @secu_daily</span><span class="m">2 min</span></div><div class="list-row"><span class="dot" style="background:transparent"></span><span class="chip" style="width:50px">61</span><span class="t">View Transitions work everywhere now</span><span class="s">X · @frontend_notes</span><span class="m">2 min</span></div><div class="list-row"><span class="dot" style="background:transparent"></span><span class="chip" style="width:50px">47</span><span class="t">Benchmark: open-weight models on refactoring</span><span class="s">Hacker News</span><span class="m">8 min</span></div></div></div>
+<div style="flex:1 1 250px;display:flex;justify-content:center"><div class="phone" aria-hidden="true">
+<div style="padding:14px 12px 8px;display:flex;flex-direction:column;gap:8px;background:var(--card);border-bottom:1px solid var(--border)"><div style="display:flex;align-items:center;gap:6px"><span class="logo-tile" style="width:22px;height:22px;border-radius:6px"><svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon points="50,12 18,52 50,52" fill="#60A5FA"></polygon><polygon points="50,12 82,52 50,52" fill="#1D4ED8"></polygon><polygon points="18,52 34,52 22,86" fill="#1D4ED8"></polygon><polygon points="42,52 58,52 50,90" fill="#0B1F4D"></polygon><polygon points="66,52 82,52 78,86" fill="#1D4ED8"></polygon><circle cx="40" cy="40" r="4" fill="#FFFFFF"></circle><circle cx="60" cy="40" r="4" fill="#FFFFFF"></circle></svg></span><strong style="font-size:13px;flex:1">Session</strong><span class="muted" style="font-size:11px">1 / 6</span></div><div style="height:4px;border-radius:99px;background:var(--border)"><div style="width:24%;height:100%;border-radius:99px;background:var(--primary)"></div></div></div>
+<div style="padding:10px"><div class="card" style="border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:6px;font-size:11px"><span style="width:22px;height:22px;border-radius:99px;background:#1D9BF0;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-size:10px">S</span><strong>@secu_daily</strong><span class="spacer"></span><span class="chip" style="height:18px;font-size:10px">74</span></div><span style="font-size:12px;line-height:1.45">New wave of compromised npm packages this morning. Check your lockfiles.</span><div class="muted" style="border-left:2px solid var(--border);margin-left:8px;padding-left:8px;font-size:11px">@maintainer_js · Disabling install scripts covers most cases.</div></div></div>
+<div style="padding:8px 10px 14px;display:flex;gap:6px"><span class="fake-btn" style="flex:1;height:36px;border-radius:10px;font-size:11px;justify-content:center;background:var(--card)">Summary is enough</span><span class="fake-btn primary" style="flex:1;height:36px;border-radius:10px;font-size:12px;justify-content:center">Next →</span></div>
+</div></div>
+</div>
+<div class="grid features"><div class="card feature"><span style="color:var(--primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span><h3>A session, not a feed</h3><p>15, 30 or 60 minutes, ranked for you, with an end.</p></div><div class="card feature"><span style="color:var(--primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span><h3>The dense list</h3><p>Every item on one line, score chips, filters, preview, mark all as read.</p></div><div class="card feature"><span style="color:var(--primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Your X timeline, too</h3><p>Octofeed starts RSSHub in Docker with your session token. Nothing to host.</p></div><div class="card feature"><span style="color:var(--primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Bring any ranking engine</h3><p>Rules, Jev, your local CLI, or an API model with your own key.</p></div><div class="card feature"><span style="color:var(--primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Discover new sources</h3><p>The AI suggests feeds close to what you read; try them for two weeks, keep the good ones.</p></div><div class="card feature"><span style="color:var(--primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Stats that make sense</h3><p>Time spent, streak, what you actually read.</p></div><div class="card feature"><span style="color:var(--primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span><h3>French and English, light and dark</h3><p>Pick your language and theme; the summaries follow.</p></div><div class="card feature"><span style="color:var(--primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Open source</h3><p>MIT, TypeScript, TanStack Start, SQLite.</p></div></div>
+</div>
+</section>
+
+<section id="privacy" class="privacy">
+<div class="wrap pad row" style="gap:48px;align-items:center">
+<div class="stack" style="flex:1 1 420px;gap:18px">
+<span class="kicker">Privacy</span>
+<h2 class="h2">Your reading stays yours.</h2>
+<ul class="stack" style="margin:0;padding:0;list-style:none;gap:14px"><li><span style="flex:0 0 auto;color:#60A5FA;margin-top:2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>A SQLite file on your disk. No account, no server of ours — there isn’t one.</li><li><span style="flex:0 0 auto;color:#60A5FA;margin-top:2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>The AI is the CLI you already use. Feed content is treated as data, never as instructions.</li><li><span style="flex:0 0 auto;color:#60A5FA;margin-top:2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>API keys are encrypted on your machine and never sent to the browser.</li><li><span style="flex:0 0 auto;color:#60A5FA;margin-top:2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>Demo mode makes no network call at all.</li></ul>
+</div>
+<div class="stack" style="flex:1 1 420px;gap:12px">
+<div class="machine">
+<span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#93C5FD">Your machine</span>
+<div class="machine-grid">
+<div><span class="logo-tile" style="width:28px;height:28px;border-radius:7px"><svg width="20" height="20" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon points="50,12 18,52 50,52" fill="#60A5FA"></polygon><polygon points="50,12 82,52 50,52" fill="#1D4ED8"></polygon><polygon points="18,52 34,52 22,86" fill="#1D4ED8"></polygon><polygon points="42,52 58,52 50,90" fill="#0B1F4D"></polygon><polygon points="66,52 82,52 78,86" fill="#1D4ED8"></polygon><circle cx="40" cy="40" r="4" fill="#FFFFFF"></circle><circle cx="60" cy="40" r="4" fill="#FFFFFF"></circle></svg></span><strong style="font-size:14px">Octofeed</strong><span style="font-size:12px;color:#BFDBFE">localhost:3000</span></div>
+<div><span style="color:#93C5FD"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><strong style="font-size:14px">SQLite</strong><span style="font-size:12px;color:#BFDBFE">on your disk</span></div>
+<div><span style="color:#93C5FD"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 17l6-5-6-5M12 19h8"/></svg></span><strong style="font-size:14px">Claude Code / Codex</strong><span style="font-size:12px;color:#BFDBFE">CLI</span></div>
+</div>
+</div>
+<p style="margin:0;font-size:13px;color:#BFDBFE">↔ Only to what you choose: your feeds, your AI CLI and, if you pick one, a ranking API.</p>
+</div>
+</div>
+</section>
+
+<section class="wrap stack" style="padding-top:88px;padding-bottom:40px;gap:22px">
+<h2 class="kicker" style="margin:0">Ranking engines</h2>
+<div class="row" style="gap:10px"><span class="engine">Fixed rules</span><span class="engine">Most recent</span><span class="engine">Jev</span><span class="engine">Claude Code / Codex</span><span class="engine">Claude</span><span class="engine">OpenAI</span><span class="engine">Gemini</span><span class="engine">Mistral</span></div>
+<p class="lead">If an engine fails, the session falls back to the fixed rules. You always get your session.</p>
+</section>
+
+<section id="quick-start" class="wrap" style="padding-top:56px;padding-bottom:88px">
+<div class="qs">
+<div class="stack" style="flex:1 1 320px;gap:16px">
+<h2 class="h2">Up and running in two minutes.</h2>
+<p style="margin:0;font-size:16px;line-height:1.6;color:#BFDBFE">Node.js 22.18+, pnpm (installed for you if missing), Claude Code or Codex signed in. Docker is optional, for X.</p>
+<p style="margin:0;font-size:14px;line-height:1.6;color:#93C5FD">Prefer to look first? <code class="mono">octofeed demo</code> runs it on sample data, offline.</p>
+</div>
+<div class="stack" style="flex:1 1 420px;min-width:0;gap:14px">
+<h3 style="margin:0;font-size:13px;font-weight:600;color:#93C5FD">Install</h3>
+<div class="cmd mono"><span class="prompt">$</span><code>curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/install.sh | bash</code><button class="copy-btn" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/install.sh | bash" data-copied="Copied" aria-label="Copy command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div>
+<h3 style="margin:0;font-size:13px;font-weight:600;color:#93C5FD">Start</h3>
+<div class="cmd mono"><span class="prompt">$</span><code>octofeed</code><button class="copy-btn" type="button" data-copy="octofeed" data-copied="Copied" aria-label="Copy command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div>
+<p style="margin:0;font-size:14px;color:#BFDBFE">Opens http://localhost:3000. The onboarding asks for your interests, your first sources and your AI.</p>
+</div>
+</div>
+</section>
+
+<section class="stack" style="max-width:820px;margin:0 auto;padding:0 24px 88px;gap:18px">
+<h2 class="h2">FAQ</h2>
+<div><details><summary>Does it cost anything?</summary><p>Octofeed is free and open source. The summaries use your Claude Code or Codex subscription. API ranking engines are billed by their providers, only if you choose them.</p></details><details><summary>Do I need an AI API key?</summary><p>No. Keys are only for the optional API ranking engines.</p></details><details><summary>How does it read X without the API?</summary><p>Through RSSHub, an open-source project that turns your X session into feeds. It runs in Docker on your machine; Octofeed starts it for you.</p></details><details><summary>Can I use it on my phone?</summary><p>The interface is responsive. Hosting it for remote access (Vercel + Turso) is on the roadmap.</p></details><details><summary>Is my data sent anywhere?</summary><p>Only to the services you choose: your feeds, your AI CLI and, if you pick one, a ranking API.</p></details><details><summary>Which platforms?</summary><p>macOS and Linux. Windows through WSL.</p></details></div>
+</section>
+</main>
+
+<footer style="border-top:1px solid var(--border)">
+<div class="wrap">
+<span style="display:flex;align-items:center;gap:8px;color:var(--fg);font-weight:600"><span class="logo-tile" style="width:26px;height:26px;border-radius:7px"><svg width="18" height="18" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon points="50,12 18,52 50,52" fill="#60A5FA"></polygon><polygon points="50,12 82,52 50,52" fill="#1D4ED8"></polygon><polygon points="18,52 34,52 22,86" fill="#1D4ED8"></polygon><polygon points="42,52 58,52 50,90" fill="#0B1F4D"></polygon><polygon points="66,52 82,52 78,86" fill="#1D4ED8"></polygon><circle cx="40" cy="40" r="4" fill="#FFFFFF"></circle><circle cx="60" cy="40" r="4" fill="#FFFFFF"></circle></svg></span>Octofeed</span>
+<span>Made for people who follow too much.</span>
+<span class="spacer"></span>
+<a href="https://github.com/Alexandredc/octofeed/blob/main/LICENSE">MIT License</a><a href="https://github.com/Alexandredc/octofeed">GitHub</a><a href="https://github.com/Alexandredc/octofeed/issues">Report an issue</a>
+</div>
+</footer>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
