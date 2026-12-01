@@ -2,7 +2,7 @@
 
 **Your morning tech watch, in one focused session.**
 
-English · [Français](README.fr.md)
+English · [Français](README.fr.md) · [Website](https://alexandredc.github.io/octofeed/)
 
 Octofeed gathers your RSS/Atom feeds and your X timeline, has an AI summarise, categorise and score every item, then builds a 15, 30 or 60-minute reading session ranked for you. You go through it one card at a time, then get back to work.
 
@@ -47,14 +47,34 @@ feeds + X (RSSHub) ──► ingestion ──► AI analysis ──────�
 
 ## Quick start
 
+Install Octofeed and the `octofeed` command (clones into `~/.octofeed`, builds, and links the command in `~/.local/bin`):
+
 ```bash
-git clone <this repository> octofeed && cd octofeed
-bash scripts/setup.sh   # dependencies, .env, local databases
-pnpm demo               # try it on demo data, no external calls
-pnpm dev                # your own instance; onboarding on first run
+curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/install.sh | bash
 ```
 
-Open http://localhost:3000. The onboarding asks for your interests, your first sources and your AI CLI.
+Then start it:
+
+```bash
+octofeed          # builds if needed, starts on http://localhost:3000 and opens the browser
+octofeed demo     # try it on demo data, without any external call
+```
+
+The onboarding asks for your interests, your first sources and your AI CLI.
+
+From a clone, `bash scripts/install.sh` does the same without cloning again. For development, `bash scripts/setup.sh` then `pnpm dev`.
+
+### The `octofeed` command
+
+| Command | What it does |
+|---|---|
+| `octofeed` / `octofeed start` | Start Octofeed (rebuilds first when the code changed) |
+| `octofeed demo` | Start on demo data, offline |
+| `octofeed sync` | One ingestion pass, for cron or launchd |
+| `octofeed update` | Pull the latest version, install, migrate and rebuild |
+| `octofeed build` | Rebuild the app |
+
+Options: `--port <n>` (default 3000), `--no-open`. The server listens on `127.0.0.1` only.
 
 ## Configuration
 
@@ -76,7 +96,7 @@ X has no free API for reading a timeline, so Octofeed reads it through RSSHub, w
 
 Prefer a secondary X account: X may limit accounts that read a lot this way.
 
-## Commands
+## Development commands
 
 | Command | What it does |
 |---|---|
@@ -90,10 +110,10 @@ Prefer a secondary X account: X may limit accounts that read a lot this way.
 | `pnpm test` | Tests (Vitest) |
 | `pnpm typecheck` | TypeScript check |
 
-To sync while the app is closed, run `pnpm sync` from cron or launchd, for example every hour:
+To sync while the app is closed, run `octofeed sync` from cron or launchd, for example every hour:
 
 ```cron
-0 * * * * cd /path/to/octofeed && pnpm sync >> data/sync.log 2>&1
+0 * * * * $HOME/.local/bin/octofeed sync >> $HOME/.octofeed/data/sync.log 2>&1
 ```
 
 ## Tech stack
@@ -121,7 +141,6 @@ src/
   db/                  Drizzle schema, client, demo data
   i18n/                fr.json and en.json
 drizzle/               SQL migrations
-docs/design/           design kit, specs and mockups
 scripts/               setup, database and sync scripts
 ```
 

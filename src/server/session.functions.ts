@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
-import { getLocale } from '../i18n/locale.functions.ts'
+import { readLocale } from '../i18n/locale.functions.ts'
 import { getReadyDb, isDemoMode } from './db.server.ts'
 import { rankerFor } from './rankers.server.ts'
 import { getProfile } from './items.server.ts'
@@ -17,7 +17,7 @@ async function loadSession(minutes: 15 | 30 | 60 | undefined, rebuild: boolean) 
   const profileRow = await getProfile(db)
   return getOrCreateSession(db, {
     minutes: minutes ?? profileRow?.defaultMinutes ?? 30,
-    uiLocale: await getLocale(),
+    uiLocale: readLocale(),
     now: new Date(),
     demo,
     rankerFor: (profileRow) => rankerFor(db, profileRow, demo),

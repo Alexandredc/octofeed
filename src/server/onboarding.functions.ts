@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 
 import { sources } from '../db/schema.ts'
-import { getLocale } from '../i18n/locale.functions.ts'
+import { readLocale } from '../i18n/locale.functions.ts'
 import { isCliAvailable } from './ai/model.ts'
 import { getReadyDb } from './db.server.ts'
 import { triggerBackgroundSync } from './ingest/background.server.ts'
@@ -17,7 +17,7 @@ export const needsOnboarding = createServerFn({ method: 'GET' }).handler(async (
 export const getOnboarding = createServerFn({ method: 'GET' }).handler(async () => {
   const db = await getReadyDb()
   const [profileRow, sourceList, claude, codex] = await Promise.all([
-    ensureProfile(db, await getLocale()),
+    ensureProfile(db, readLocale()),
     db.select().from(sources),
     isCliAvailable('claude-code'),
     isCliAvailable('codex'),

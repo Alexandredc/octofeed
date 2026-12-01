@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { itemEvents, itemSummaries, items, sessionPlans, sources } from '../db/schema.ts'
 import { CATEGORY_IDS } from '../db/types.ts'
 import type { CategoryId } from '../db/types.ts'
-import { getLocale, LOCALE_COOKIE } from '../i18n/locale.functions.ts'
+import { LOCALE_COOKIE, readLocale } from '../i18n/locale.functions.ts'
 import { getLanguageModel, isCliAvailable } from './ai/model.ts'
 import { modelsFor } from './ai/models.ts'
 import { getReadyDb, isDemoMode } from './db.server.ts'
@@ -34,7 +34,7 @@ const categorySchema = z.enum(CATEGORY_IDS as [CategoryId, ...CategoryId[]])
 export const getSettings = createServerFn({ method: 'GET' }).handler(async () => {
   const db = await getReadyDb()
   const [profileRow, sourceList, claude, codex] = await Promise.all([
-    ensureProfile(db, await getLocale()),
+    ensureProfile(db, readLocale()),
     listSourcesWithStats(db, new Date()),
     isCliAvailable('claude-code'),
     isCliAvailable('codex'),

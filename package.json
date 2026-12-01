@@ -1,5 +1,6 @@
 {
   "name": "octofeed",
+  "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -17,7 +18,8 @@
     "db:setup": "node --env-file-if-exists=.env scripts/db-setup.ts",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
-    "sync": "node --env-file-if-exists=.env scripts/sync.ts"
+    "sync": "node --env-file-if-exists=.env scripts/sync.ts",
+    "start": "node bin/octofeed.mjs start"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",
@@ -77,5 +79,8 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "bin": {
+    "octofeed": "bin/octofeed.mjs"
   }
 }

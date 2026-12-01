@@ -2,7 +2,7 @@
 
 **Ta veille tech du matin, en une session concentrée.**
 
-[English](README.md) · Français
+[English](README.md) · Français · [Site](https://alexandredc.github.io/octofeed/fr/)
 
 Octofeed rassemble tes flux RSS/Atom et ton fil X, fait résumer, catégoriser et noter chaque contenu par une IA, puis compose une session de lecture de 15, 30 ou 60 minutes classée pour toi. Tu la parcours une carte à la fois, et tu retournes travailler.
 
@@ -47,14 +47,34 @@ flux + X (RSSHub) ──► ingestion ──► analyse IA ───────
 
 ## Démarrage rapide
 
+Installe Octofeed et la commande `octofeed` (clone dans `~/.octofeed`, build, et lien de la commande dans `~/.local/bin`) :
+
 ```bash
-git clone <ce dépôt> octofeed && cd octofeed
-bash scripts/setup.sh   # dépendances, .env, bases locales
-pnpm demo               # essai sur les données de démo, sans appel externe
-pnpm dev                # ta propre instance ; onboarding au premier lancement
+curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/install.sh | bash
 ```
 
-Ouvre http://localhost:3000. L'onboarding te demande tes centres d'intérêt, tes premières sources et ton CLI d'IA.
+Puis lance-le :
+
+```bash
+octofeed          # build si besoin, démarre sur http://localhost:3000 et ouvre le navigateur
+octofeed demo     # essai sur les données de démo, sans aucun appel externe
+```
+
+L'onboarding te demande tes centres d'intérêt, tes premières sources et ton CLI d'IA.
+
+Depuis un clone, `bash scripts/install.sh` fait la même chose sans recloner. Pour développer : `bash scripts/setup.sh` puis `pnpm dev`.
+
+### La commande `octofeed`
+
+| Commande | Rôle |
+|---|---|
+| `octofeed` / `octofeed start` | Démarre Octofeed (rebuild d'abord si le code a changé) |
+| `octofeed demo` | Démarre sur les données de démo, hors ligne |
+| `octofeed sync` | Une passe d'ingestion, pour cron ou launchd |
+| `octofeed update` | Récupère la dernière version, installe, migre et rebuild |
+| `octofeed build` | Rebuild l'app |
+
+Options : `--port <n>` (3000 par défaut), `--no-open`. Le serveur n'écoute que sur `127.0.0.1`.
 
 ## Configuration
 
@@ -76,7 +96,7 @@ X n'a pas d'API gratuite pour lire un fil, donc Octofeed le lit via RSSHub, qui 
 
 Préfère un compte X secondaire : X peut limiter les comptes qui lisent beaucoup par ce biais.
 
-## Commandes
+## Commandes de développement
 
 | Commande | Rôle |
 |---|---|
@@ -90,10 +110,10 @@ Préfère un compte X secondaire : X peut limiter les comptes qui lisent beaucou
 | `pnpm test` | Tests (Vitest) |
 | `pnpm typecheck` | Vérification TypeScript |
 
-Pour synchroniser app fermée, lance `pnpm sync` depuis cron ou launchd, par exemple toutes les heures :
+Pour synchroniser app fermée, lance `octofeed sync` depuis cron ou launchd, par exemple toutes les heures :
 
 ```cron
-0 * * * * cd /chemin/vers/octofeed && pnpm sync >> data/sync.log 2>&1
+0 * * * * $HOME/.local/bin/octofeed sync >> $HOME/.octofeed/data/sync.log 2>&1
 ```
 
 ## Stack technique
@@ -121,7 +141,6 @@ src/
   db/                  schéma Drizzle, client, données de démo
   i18n/                fr.json et en.json
 drizzle/               migrations SQL
-docs/design/           kit de design, specs et maquettes
 scripts/               scripts d'installation, de base et de synchro
 ```
 
