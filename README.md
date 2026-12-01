@@ -56,7 +56,8 @@ curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/i
 Then start it:
 
 ```bash
-octofeed          # builds if needed, starts on http://localhost:8128 and opens the browser
+octofeed          # builds if needed, starts in the background on http://localhost:8128 and opens the browser
+octofeed stop     # stops it
 octofeed demo     # try it on demo data, without any external call
 ```
 
@@ -68,13 +69,17 @@ From a clone, `bash scripts/install.sh` does the same without cloning again. For
 
 | Command | What it does |
 |---|---|
-| `octofeed` / `octofeed start` | Start Octofeed (rebuilds first when the code changed) |
+| `octofeed` / `octofeed start` | Start Octofeed in the background (rebuilds first when the code changed) |
+| `octofeed stop` | Stop it |
+| `octofeed restart` | Stop, then start again |
+| `octofeed status` | Running or not, on which port, since when |
+| `octofeed logs` | Show the server log (`-f` to follow it) |
 | `octofeed demo` | Start on demo data, offline |
 | `octofeed sync` | One ingestion pass, for cron or launchd |
 | `octofeed update` | Pull the latest version, install, migrate and rebuild |
 | `octofeed build` | Rebuild the app |
 
-Options: `--port <n>` (default 8128), `--no-open`. The server listens on `127.0.0.1` only.
+Options: `--port <n>` (default 8128, or `PORT` in `.env`), `--no-open`, `--foreground` to keep it attached to the terminal. The server listens on `127.0.0.1` only; its log is in `data/octofeed.log`.
 
 ## Configuration
 

@@ -56,7 +56,8 @@ curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/i
 Puis lance-le :
 
 ```bash
-octofeed          # build si besoin, démarre sur http://localhost:8128 et ouvre le navigateur
+octofeed          # build si besoin, démarre en arrière-plan sur http://localhost:8128 et ouvre le navigateur
+octofeed stop     # l'arrête
 octofeed demo     # essai sur les données de démo, sans aucun appel externe
 ```
 
@@ -68,13 +69,17 @@ Depuis un clone, `bash scripts/install.sh` fait la même chose sans recloner. Po
 
 | Commande | Rôle |
 |---|---|
-| `octofeed` / `octofeed start` | Démarre Octofeed (rebuild d'abord si le code a changé) |
+| `octofeed` / `octofeed start` | Démarre Octofeed en arrière-plan (rebuild d'abord si le code a changé) |
+| `octofeed stop` | L'arrête |
+| `octofeed restart` | L'arrête puis le relance |
+| `octofeed status` | Lancé ou non, sur quel port, depuis quand |
+| `octofeed logs` | Affiche le journal du serveur (`-f` pour le suivre) |
 | `octofeed demo` | Démarre sur les données de démo, hors ligne |
 | `octofeed sync` | Une passe d'ingestion, pour cron ou launchd |
 | `octofeed update` | Récupère la dernière version, installe, migre et rebuild |
 | `octofeed build` | Rebuild l'app |
 
-Options : `--port <n>` (8128 par défaut), `--no-open`. Le serveur n'écoute que sur `127.0.0.1`.
+Options : `--port <n>` (8128 par défaut, ou `PORT` dans `.env`), `--no-open`, `--foreground` pour le garder attaché au terminal. Le serveur n'écoute que sur `127.0.0.1` ; son journal est dans `data/octofeed.log`.
 
 ## Configuration
 

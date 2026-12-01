@@ -98,6 +98,15 @@ export async function startServer(port: number): Promise<void> {
     server.listen(port, '127.0.0.1', () => resolveListen())
   })
   console.log(`Octofeed is running on http://localhost:${port}`)
+
+  // `octofeed stop` sends SIGTERM: finish the requests in flight, then exit.
+  for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+    process.once(signal, () => {
+      server.close(() => process.exit(0))
+      server.closeAllConnections()
+      setTimeout(() => process.exit(0), 3000).unref()
+    })
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
