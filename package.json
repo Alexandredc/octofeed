@@ -8,13 +8,13 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "vite dev --port 8128",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --maxWorkers=2",
     "test:watch": "vitest --maxWorkers=2",
-    "demo": "node scripts/db-setup.ts --demo-only && DATABASE_URL=file:data/demo.db OCTOFEED_DEMO=1 vite dev --port 3000",
+    "demo": "node scripts/db-setup.ts --demo-only && DATABASE_URL=file:data/demo.db OCTOFEED_DEMO=1 vite dev --port 8128",
     "db:setup": "node --env-file-if-exists=.env scripts/db-setup.ts",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",

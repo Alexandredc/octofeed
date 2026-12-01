@@ -56,7 +56,7 @@ curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/i
 Then start it:
 
 ```bash
-octofeed          # builds if needed, starts on http://localhost:3000 and opens the browser
+octofeed          # builds if needed, starts on http://localhost:8128 and opens the browser
 octofeed demo     # try it on demo data, without any external call
 ```
 
@@ -74,7 +74,7 @@ From a clone, `bash scripts/install.sh` does the same without cloning again. For
 | `octofeed update` | Pull the latest version, install, migrate and rebuild |
 | `octofeed build` | Rebuild the app |
 
-Options: `--port <n>` (default 3000), `--no-open`. The server listens on `127.0.0.1` only.
+Options: `--port <n>` (default 8128), `--no-open`. The server listens on `127.0.0.1` only.
 
 ## Configuration
 

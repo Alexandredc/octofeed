@@ -9,6 +9,10 @@ const ROOT = join(dirname(realpathSync(fileURLToPath(import.meta.url))), '..')
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 const ENV_FILE = join(ROOT, '.env')
 const SERVER_ENTRY = join(ROOT, 'dist', 'server', 'server.js')
+/** Away from the usual 3000/8080, so Octofeed does not clash with other dev servers. */
+const DEFAULT_PORT = 8128
+
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
 
 const HELP = `Octofeed ${pkg.version} — your morning tech watch
 
@@ -23,7 +27,7 @@ Commands:
   help          Show this help.
 
 Options:
-  --port <n>    Port to listen on (default 3000, or PORT).
+  --port <n>    Port to listen on (default 8128, or PORT in the environment or .env).
   --no-open     Do not open the browser.
   --version     Print the version.`
 
@@ -103,7 +107,7 @@ if (args.includes('--version') || args.includes('-v')) {
 }
 const command = args.find((arg) => !arg.startsWith('-')) ?? 'start'
 const portIndex = args.indexOf('--port')
-const port = Number(portIndex >= 0 ? args[portIndex + 1] : (process.env.PORT ?? 3000))
+const port = Number(portIndex >= 0 ? args[portIndex + 1] : (process.env.PORT ?? DEFAULT_PORT))
 if (!Number.isInteger(port) || port <= 0 || port > 65535) fail('--port expects a number between 1 and 65535')
 const open = !args.includes('--no-open')
 

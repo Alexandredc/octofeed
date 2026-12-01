@@ -102,5 +102,5 @@ export async function startServer(port: number): Promise<void> {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.chdir(ROOT)
-  await startServer(Number(process.env.PORT ?? 3000))
+  await startServer(Number(process.env.PORT ?? 8128))
 }

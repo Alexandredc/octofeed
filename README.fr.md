@@ -56,7 +56,7 @@ curl -fsSL https://raw.githubusercontent.com/Alexandredc/octofeed/main/scripts/i
 Puis lance-le :
 
 ```bash
-octofeed          # build si besoin, démarre sur http://localhost:3000 et ouvre le navigateur
+octofeed          # build si besoin, démarre sur http://localhost:8128 et ouvre le navigateur
 octofeed demo     # essai sur les données de démo, sans aucun appel externe
 ```
 
@@ -74,7 +74,7 @@ Depuis un clone, `bash scripts/install.sh` fait la même chose sans recloner. Po
 | `octofeed update` | Récupère la dernière version, installe, migre et rebuild |
 | `octofeed build` | Rebuild l'app |
 
-Options : `--port <n>` (3000 par défaut), `--no-open`. Le serveur n'écoute que sur `127.0.0.1`.
+Options : `--port <n>` (8128 par défaut), `--no-open`. Le serveur n'écoute que sur `127.0.0.1`.
 
 ## Configuration
 
