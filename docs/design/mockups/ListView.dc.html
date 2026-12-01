@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Octofeed — mode liste</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="--bg:#FFFFFF;--fg:#09090B;--muted:#F4F4F5;--muted-fg:#5F5F68;--border:#E4E4E7;--sidebar:#FAFAFA;--brand:#1D4ED8;--brand-soft:#EFF4FF;--brand-fg:#1E40AF;--brand-border:#C7D7FE;--hi-bg:#DCFCE7;--hi-fg:#166534;--mid-bg:#FEF3C7;--mid-fg:#92400E; min-height: 100vh; background: var(--sidebar); color: var(--fg); font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2;">
+<div style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #0B1F4D; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,12 18,52 50,52" fill="#60A5FA"></polygon><polygon points="50,12 82,52 50,52" fill="#1D4ED8"></polygon><polygon points="18,52 34,52 22,86" fill="#1D4ED8"></polygon><polygon points="42,52 58,52 50,90" fill="#0B1F4D"></polygon><polygon points="66,52 82,52 78,86" fill="#1D4ED8"></polygon><circle cx="40" cy="40" r="4" fill="#FFFFFF"></circle><circle cx="60" cy="40" r="4" fill="#FFFFFF"></circle></svg></div>
+<span style="font-weight: 600; font-size: 15px">Octofeed</span>
+</div>
+<nav aria-label="Navigation" style="display: flex; flex-wrap: wrap; gap: 2px">
+<sc-for list="{{ views }}" as="v" hint-placeholder-count="2"><button onClick="{{ v.pick }}" style="{{ v.style }}">{{ v.label }}</button></sc-for>
+<a href="Stats.dc.html" style="text-decoration: none; height: 34px; padding: 0 12px; border-radius: 8px; color: var(--muted-fg); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; border: 0; background: transparent; font-family: inherit; cursor: pointer">{{ t.stats }}</a>
+<a href="Settings.dc.html" style="text-decoration: none; height: 34px; padding: 0 12px; border-radius: 8px; color: var(--muted-fg); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; border: 0; background: transparent; font-family: inherit; cursor: pointer">{{ t.settings }}</a>
+</nav>
+<span style="flex: 1"></span>
+<div role="group" aria-label="{{ t.sessionLength }}" style="display: flex; padding: 3px; border-radius: 9px; background: var(--muted)">
+<sc-for list="{{ durations }}" as="d" hint-placeholder-count="3"><button onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button></sc-for>
+</div>
+<span aria-label="Alexandre" style="width: 32px; height: 32px; border-radius: 99px; background: var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: 0 0 auto">AD</span>
+</div>
+</header>
+
+<sc-if value="{{ vSession }}" hint-placeholder-val="{{ true }}">
+<main onKeyDown="{{ onKey }}" style="max-width: 1280px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; outline: none">
+<div style="max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted-fg)">
+<span><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 5px; background: var(--brand-soft); color: var(--brand-fg); font-weight: 600; margin-right: 6px">{{ rankerShort }}</span>{{ cardCount }} {{ t.itemsFor }} {{ budget }} min</span>
+<span style="font-variant-numeric: tabular-nums">{{ position }} / {{ cardCount }} · {{ doneMin }} {{ t.minOf }} {{ budget }}</span>
+</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{ segs }}" as="g" hint-placeholder-count="6"><button onClick="{{ g.pick }}" aria-label="{{ g.label }}" title="{{ g.label }}" style="{{ g.style }}"></button></sc-for>
+</div>
+</div>
+
+<div style="max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{ cur.isRss }}" hint-placeholder-val="{{ true }}">
+<article style="background: var(--bg); border: 1px solid var(--border); border-radius: 20px; overflow: hidden">
+<div style="padding: 36px 44px 32px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted-fg)">
+<span style="{{ cur.favicon }}">{{ cur.initial }}</span>
+<span style="font-weight: 600; color: var(--fg)">{{ cur.src }}</span><span>·</span><span>{{ cur.min }} {{ t.minRead }}</span><span>·</span><span>{{ cur.ageLabel }}</span>
+<span style="flex: 1"></span>
+<span title="{{ cur.reasons }}" style="{{ cur.badgeStyle }}">{{ cur.score }}</span>
+</div>
+<span style="{{ cur.kicker }}">{{ cur.catLabel }}</span>
+<h1 style="margin: 0; font-size: 36px; line-height: 1.12; font-weight: 700; letter-spacing: -0.035em">{{ cur.title }}</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.6; color: #3F3F46">{{ cur.tldr }}</p>
+</div>
+<div style="padding: 26px 44px 32px; border-top: 1px solid var(--border); background: var(--sidebar); display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-fg)">{{ t.keyPoints }}</span>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ cur.numbered }}" as="p" hint-placeholder-count="3">
+<li style="display: flex; gap: 14px; font-size: 16px; line-height: 1.6"><span style="flex: 0 0 auto; width: 24px; font-weight: 700; color: var(--brand)">{{ p.n }}</span><span>{{ p.text }}</span></li>
+</sc-for>
+</ol>
+<div style="font-size: 14px; line-height: 1.55; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border)"><strong style="color: var(--brand-fg)">{{ t.whyYou }} · </strong>{{ cur.why }}</div>
+<a href="#" style="align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--brand); text-decoration: none">{{ t.readFull }} {{ cur.domain }} ↗</a>
+</div>
+</article>
+</sc-if>
+
+<sc-if value="{{ cur.isX }}" hint-placeholder-val="{{ false }}">
+<article style="background: #FFFFFF; border: 1px solid #EFF3F4; border-radius: 20px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0F1419; box-shadow: 0 1px 3px rgba(0,0,0,0.04)">
+<div style="padding: 16px 18px 4px; display: flex; gap: 12px">
+<div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 auto">
+<span style="{{ cur.xAvatar }}">{{ cur.initial }}</span>
+<sc-if value="{{ cur.hasThread }}" hint-placeholder-val="{{ true }}"><span style="width: 2px; flex: 1; min-height: 16px; background: #CFD9DE; margin-top: 4px"></span></sc-if>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 4px; font-size: 15px; flex-wrap: wrap">
+<strong style="font-weight: 700">{{ cur.display }}</strong>
+<span style="color: #536471">{{ cur.src }} · {{ cur.ageShort }}</span>
+<span style="flex: 1"></span>
+<span title="{{ cur.reasons }}" style="{{ cur.badgeStyle }}; font-family: Geist, sans-serif">{{ cur.score }}</span>
+<span title="{{ t.xLogoSlot }}" style="width: 22px; height: 22px; margin-left: 6px; border-radius: 5px; border: 1px dashed #A1A1AA; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; line-height: 1; color: #71717A; font-family: Geist, sans-serif; text-align: center">logo</span>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; white-space: pre-line">{{ cur.post }}</p>
+<div style="display: flex; justify-content: space-between; max-width: 420px; padding: 8px 0 10px; color: #536471">
+<button aria-label="{{ t.reply }}" style="{{ xIcon }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.2-4.6A8 8 0 1 1 21 12z"></path></svg></button>
+<button aria-label="{{ t.repost }}" style="{{ xIcon }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"></path><path d="M4 11V9a4 4 0 0 1 4-4h12"></path><path d="M7 22l-3-3 3-3"></path><path d="M20 13v2a4 4 0 0 1-4 4H4"></path></svg></button>
+<button aria-label="{{ t.like }}" style="{{ xIcon }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path></svg></button>
+<button aria-label="{{ t.bookmark }}" style="{{ xIcon }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>
+<button aria-label="{{ t.share }}" style="{{ xIcon }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"></path><path d="M7 8l5-5 5 5"></path><path d="M5 21h14"></path></svg></button>
+</div>
+</div>
+</div>
+<sc-for list="{{ cur.replies }}" as="t" hint-placeholder-count="2">
+<div style="padding: 0 18px 4px; display: flex; gap: 12px">
+<div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 auto">
+<span style="{{ t.avatar }}">{{ t.initial }}</span>
+<sc-if value="{{ t.notLast }}" hint-placeholder-val="{{ true }}"><span style="width: 2px; flex: 1; min-height: 12px; background: #CFD9DE; margin-top: 4px"></span></sc-if>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px">
+<div style="font-size: 15px"><strong style="font-weight: 700">{{ t.display }}</strong> <span style="color: #536471">{{ t.who }}</span></div>
+<sc-if value="{{ t.isReply }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #536471">{{ t.replyingTo }} <span style="color: #1D9BF0">{{ cur.src }}</span></span></sc-if>
+<span style="font-size: 15px; line-height: 1.5">{{ t.text }}</span>
+</div>
+</div>
+</sc-for>
+<div style="margin: 4px 18px 18px; padding: 12px 14px; border-radius: 14px; background: var(--brand-soft); border: 1px solid var(--brand-border); font-family: Geist, sans-serif; font-size: 14px; line-height: 1.5; color: var(--fg)">
+<strong style="color: var(--brand-fg)">{{ t.convoTitle }}</strong><br>{{ cur.convo }}<br><span style="color: var(--muted-fg); font-size: 13px">{{ t.whyYou }} : {{ cur.why }}</span>
+</div>
+</article>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<button onClick="{{ prev }}" aria-label="{{ t.prevAria }}" style="{{ navBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<button onClick="{{ markDone }}" style="{{ actBtn }}">{{ t.summaryEnough }} <kbd style="{{ kbd }}">e</kbd></button>
+<button onClick="{{ markSave }}" style="{{ actBtn }}">{{ saveLabel }} <kbd style="{{ kbd }}">s</kbd></button>
+<a href="#" style="text-decoration: none; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box">{{ cur.openLabel }} ↗ <kbd style="{{ kbd }}">o</kbd></a>
+<span style="flex: 1"></span>
+<button onClick="{{ next }}" autoFocus="{{ true }}" aria-label="{{ t.nextAria }}" style="{{ nextBtn }}">{{ nextLabel }}
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+<kbd style="font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 500; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,0.2)">→</kbd>
+</button>
+</div>
+<div style="font-size: 12px; color: var(--muted-fg); text-align: right">{{ t.arrows }} <kbd style="{{ kbd }}">←</kbd> <kbd style="{{ kbd }}">→</kbd> {{ t.arrowsHint }}</div></div>
+</div>
+
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{ vList }}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 1280px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin-right: 8px">{{ t.allItems }}</h1>
+<input aria-label="{{ t.search }}" placeholder="{{ t.searchPh }}" style="flex: 1 1 200px; max-width: 320px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font: inherit; font-size: 13px">
+<div role="tablist" aria-label="Type" style="display: inline-flex; padding: 3px; border-radius: 8px; background: var(--muted)">
+<sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3"><button role="tab" onClick="{{ k.pick }}" style="{{ k.style }}">{{ k.label }}</button></sc-for>
+</div>
+<span style="flex: 1"></span>
+<span style="font-size: 13px; color: var(--muted-fg)">{{ rowCount }} {{ t.items }} · {{ rankerName }}</span>
+</div>
+<div style="background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto">
+<div style="min-width: 760px">
+<div style="display: flex; align-items: center; gap: 12px; height: 32px; padding: 0 14px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-fg)">
+<span style="width: 10px"></span><span style="width: 28px">Score</span><span style="flex: 1">{{ t.colTitle }}</span><span style="width: 150px">Source</span><span style="width: 110px">{{ t.colCat }}</span><span style="width: 44px; text-align: right">{{ t.colLen }}</span><span style="width: 40px; text-align: right">{{ t.colRecv }}</span>
+</div>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+<div style="{{ r.lineStyle }}">
+<span title="{{ r.sessTitle }}" style="{{ r.dot }}"></span>
+<span title="{{ r.reasons }}" style="{{ r.scoreText }}">{{ r.score }}</span>
+<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--fg)">{{ r.title }}</span>
+<span style="width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted-fg)">{{ r.srcLabel }}</span>
+<span style="width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted-fg)">{{ r.catLabel }}</span>
+<span style="width: 44px; text-align: right; color: var(--muted-fg); font-variant-numeric: tabular-nums">{{ r.min }} min</span>
+<span style="width: 40px; text-align: right; color: var(--muted-fg); font-variant-numeric: tabular-nums">{{ r.age }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 16px; font-size: 12px; color: var(--muted-fg)"><span><span style="display: inline-block; width: 7px; height: 7px; border-radius: 99px; background: var(--brand); margin-right: 6px"></span>{{ t.inSession }}</span><span><kbd style="{{ kbd }}">j</kbd> <kbd style="{{ kbd }}">k</kbd> {{ t.navigate }} · <kbd style="{{ kbd }}">{{ t.enter }}</kbd> {{ t.open }} · <kbd style="{{ kbd }}">e</kbd> {{ t.read }}</span></div>
+</main>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["session","list"],"default":"session"},"lang":{"editor":"enum","options":["fr","en"],"default":"fr"},"ranker":{"editor":"enum","options":["jev","rules","llm","recent"],"default":"jev"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang: (props && props.lang) || 'fr', view: (props && props.view) || 'list', budget: 30, ranker: (props && props.ranker) || 'jev', kind: 'all', done: {}, saved: {}, idx: 0 };
+  }
+  renderVals() {
+    var self = this, st = this.state, dark = false;
+    var CATS = {
+      ia: { label: 'IA & agents', dot: '#8B5CF6', l: ['#EDE9FE', '#5B21B6'], d: ['#2E1065', '#C4B5FD'] },
+      cloud: { label: 'Cloud & GCP', dot: '#06B6D4', l: ['#CFFAFE', '#155E75'], d: ['#083344', '#67E8F9'] },
+      data: { label: 'Data & Postgres', dot: '#10B981', l: ['#D1FAE5', '#065F46'], d: ['#052E2B', '#6EE7B7'] },
+      secu: { label: 'Sécurité', dot: '#F43F5E', l: ['#FFE4E6', '#9F1239'], d: ['#4C0519', '#FDA4AF'] },
+      tooling: { label: 'Dev tooling', dot: '#71717A', l: ['#F4F4F5', '#3F3F46'], d: ['#27272A', '#D4D4D8'] },
+      front: { label: 'Front-end', dot: '#F97316', l: ['#FFEDD5', '#9A3412'], d: ['#431407', '#FDBA74'] },
+      orga: { label: 'Équipe & orga', dot: '#EAB308', l: ['#FEF9C3', '#854D0E'], d: ['#422006', '#FDE047'] }
+    };
+    var ITEMS = [
+      { id: 'a1', kind: 'rss', src: 'Simon Willison', cat: 'ia', min: 7, age: '2 h', b: [38, 22, 18, 14], title: 'Agents de code : les patterns de sandboxing qui tiennent en production', tldr: 'Tour d’horizon des approches d’isolation (conteneurs éphémères, permissions par outil, allowlists réseau) et de leurs limites concrètes.', why: 'Colle à tes sujets suivis (agents, Claude Code, sécurité d’exécution) et le contenu est dense.', points: ['Un conteneur jetable par tâche limite l’effet d’une commande dangereuse.', 'Lecture, écriture, réseau et shell sont des droits séparés, accordés au moment où ils servent.', 'Allowlist réseau plutôt que blocklist : tout ce qui n’est pas autorisé échoue vite.', 'Le contenu lu par l’agent est une donnée, jamais une instruction.'] },
+      { id: 'a2', kind: 'x', src: '@platform_eng', cat: 'cloud', min: 3, age: '5 h', b: [37, 21, 16, 12], title: 'Thread : migrer des workers longs vers Cloud Run jobs, retours après six mois', tldr: 'Découpage en étapes idempotentes, reprise sur erreur, et comparaison des coûts avec des instances toujours allumées.', why: 'GCP et orchestration de workflows : très proche de ton stack.', points: ['Chaque étape doit pouvoir être rejouée sans effet de bord.', 'L’état vit dans la base, pas dans le worker.', 'Le coût baisse surtout quand la charge est irrégulière.'] },
+      { id: 'a3', kind: 'rss', src: 'Postgres Weekly', cat: 'data', min: 9, age: '9 h', b: [36, 24, 12, 12], title: 'Postgres 18 : ce que l’I/O asynchrone change pour les lectures lourdes', tldr: 'Explication du nouveau sous-système d’I/O, des paramètres à régler et des cas où le gain reste faible.', why: 'Postgres en production chez toi, et sujet encore peu couvert dans tes lectures.', points: ['Gain net sur les scans séquentiels et les vacuums.', 'Peu d’effet sur les petites requêtes servies par index.', 'Quelques paramètres à revoir après la mise à jour.'] },
+      { id: 'a4', kind: 'rss', src: 'Hacker News', cat: 'tooling', min: 5, age: '6 h', b: [30, 20, 16, 10], title: 'Show HN : un moteur de workflows durables minimaliste en TypeScript', tldr: 'Alternative légère aux moteurs de durable execution ; discussion nourrie sur les retries et la gestion de l’état.', why: 'Comparable à Inngest, et les commentaires HN apportent des retours terrain.', points: ['Journal d’événements comme unique source de vérité.', 'Retries avec backoff définis par étape.', 'Les commentaires pointent les limites en cas de forte concurrence.'] },
+      { id: 'a5', kind: 'x', src: '@frontend_notes', cat: 'front', min: 2, age: '3 h', b: [18, 22, 13, 8], title: 'Les View Transitions entre pages sont utilisables partout : démo et pièges', tldr: 'Courte démo avec les cas qui cassent (scroll, focus, contenus lourds).', why: 'Intéressant, mais hors de tes priorités du moment.', points: ['Fonctionne sans framework.', 'Attention au focus clavier après transition.', 'Désactiver pour les utilisateurs qui réduisent les animations.'] },
+      { id: 'a6', kind: 'rss', src: 'The Pragmatic Engineer', cat: 'orga', min: 12, age: '11 h', b: [34, 18, 10, 9], title: 'Comment les équipes revoient leurs entretiens techniques à l’ère des assistants IA', tldr: 'Plusieurs formats testés : pair programming avec IA autorisée, revue de code, discussion d’architecture.', why: 'Lié à ton chantier sur les entretiens techniques, mais long.', points: ['L’IA autorisée déplace l’évaluation vers le jugement.', 'La revue de code d’une PR générée devient un exercice courant.', 'Les exercices d’algorithmie classiques reculent.'] },
+      { id: 'a7', kind: 'rss', src: 'Google Cloud Blog', cat: 'cloud', min: 6, age: '14 h', b: [30, 10, 8, 10], title: 'Memorystore : nouveautés sur la haute disponibilité et la mise à l’échelle', tldr: 'Annonce produit avec les nouvelles options de configuration.', why: 'Produit que tu utilises, mais annonce marketing peu technique.', points: ['Nouvelles options de réplication.', 'Mise à l’échelle avec moins d’interruption.', 'Peu de détails sur les limites.'] },
+      { id: 'a8', kind: 'x', src: '@secu_daily', cat: 'secu', min: 2, age: '1 h', b: [32, 22, 15, 5], title: 'Nouvelle vague de paquets npm compromis : vérifiez vos lockfiles', tldr: 'Liste des paquets touchés et commande pour auditer un projet rapidement.', why: 'Impact potentiel direct sur tes dépendances : à traiter vite.', points: ['Vérifier les lockfiles des projets actifs.', 'Bloquer les scripts d’installation par défaut.', 'Surveiller les publications récentes des dépendances critiques.'] },
+      { id: 'a9', kind: 'rss', src: 'Hacker News', cat: 'ia', min: 8, age: '12 h', b: [22, 10, 12, 3], title: 'Benchmark de modèles open-weight sur des tâches de refactoring', tldr: 'Comparaison sur un jeu de tâches maison, résultats contestés dans les commentaires.', why: 'Méthodologie jugée fragile : à survoler.', points: ['Jeu de tâches non publié.', 'Écarts faibles entre les modèles du haut du classement.', 'Critiques sur la reproductibilité.'] },
+      { id: 'a10', kind: 'rss', src: 'Lobsters', cat: 'front', min: 4, age: '16 h', b: [12, 5, 10, 8], title: 'Pourquoi j’ai abandonné le CSS-in-JS (encore)', tldr: 'Billet d’opinion, arguments déjà connus.', why: 'Proche de contenus que tu as déjà lus.', points: ['Coût au runtime.', 'Complexité avec le rendu serveur.', 'Retour vers des feuilles de style utilitaires.'] },
+      { id: 'a11', kind: 'x', src: '@ml_papers', cat: 'ia', min: 3, age: '7 h', b: [10, 8, 7, 3], title: 'Classement hebdo des papiers IA les plus partagés', tldr: 'Agrégat de liens sans analyse.', why: 'Peu de valeur ajoutée par rapport au brief.', points: ['Liste de liens.', 'Pas de résumé.', 'Redondant avec tes autres sources.'] },
+      { id: 'a12', kind: 'rss', src: 'Hacker News', cat: 'tooling', min: 6, age: '18 h', b: [5, 3, 4, 3], title: 'Dix extensions d’éditeur indispensables', tldr: 'Liste générique.', why: 'Contenu générique, faible densité.', points: ['Liste sans critère.', 'Extensions déjà connues.', 'Pas de retour d’usage.'] }
+    ];
+    var THREADS = {
+      a2: { post: 'On a migré nos workers longs vers des jobs Cloud Run il y a six mois. Ce qu’on referait, ce qu’on éviterait : un thread.', convo: 'L’auteur et deux SRE s’accordent sur l’idempotence ; désaccord sur le coût réel quand les jobs sont très fréquents.', thread: [{ who: '@platform_eng', role: 'auteur', text: 'Règle n°1 : chaque étape doit pouvoir être rejouée. On stocke l’état dans Postgres, jamais dans le worker.' }, { who: '@sre_lena', role: 'réponse', text: 'Même conclusion chez nous. Par contre, attention au démarrage à froid si les jobs tournent toutes les minutes.' }, { who: '@platform_eng', role: 'auteur', text: 'Vrai : sous un certain rythme, une instance minimale coûte moins cher. On l’a mesuré job par job.' }] },
+      a8: { post: 'Nouvelle vague de paquets npm compromis ce matin. Vérifiez vos lockfiles avant tout npm install.', convo: 'Liste des paquets touchés publiée dans le thread ; consensus sur le blocage des scripts d’installation par défaut.', thread: [{ who: '@secu_daily', role: 'auteur', text: 'Les versions compromises exécutent un script à l’installation. La liste complète est dans le lien.' }, { who: '@maintainer_js', role: 'réponse', text: 'Désactiver les scripts d’installation par défaut règle la majorité des cas.' }] },
+      a5: { post: 'Les View Transitions entre pages marchent maintenant partout. Petite démo, et les trois pièges qu’on a rencontrés.', convo: 'Retours positifs ; un point d’attention sur le focus clavier après la transition.', thread: [{ who: '@frontend_notes', role: 'auteur', text: 'Piège n°1 : le focus n’est pas replacé automatiquement.' }, { who: '@a11y_paul', role: 'réponse', text: 'Pensez aussi à couper les animations pour qui les réduit dans son système.' }] },
+      a11: { post: 'Les papiers IA les plus partagés de la semaine, en une liste.', convo: 'Pas de discussion notable.', thread: [] }
+    };
+
+    var lang = st.lang;
+    var DICT = {
+      fr: { modes: 'Modes', list: 'Liste', session: 'Session', language: 'Langue', rankedBy: 'Classé par', optRules: 'Règles fixes (score + durée)', optLlm: 'Modèle IA choisi', optRecent: 'Plus récents', sessionLength: 'Durée de la session', settings: 'Réglages', stats: 'Statistiques', itemsFor: 'contenus pour', minOf: 'min sur', minRead: 'min de lecture', ago: 'il y a ', keyPoints: 'L’essentiel, résumé par l’IA', whyYou: 'Pourquoi pour toi', readFull: 'Lire l’article complet sur', reply: 'Répondre', repost: 'Republier', like: 'J’aime', bookmark: 'Signet', share: 'Partager', replyingTo: 'En réponse à', convoTitle: 'Octofeed · la conversation en bref', prevAria: 'Contenu précédent (flèche gauche)', nextAria: 'Contenu suivant (flèche droite)', summaryEnough: 'Le résumé suffit', arrows: 'Flèches', arrowsHint: 'pour naviguer entre les cartes', allItems: 'Tous les contenus', search: 'Rechercher', searchPh: 'Rechercher…', items: 'contenus', colTitle: 'Titre', colCat: 'Catégorie', colLen: 'Durée', colRecv: 'Reçu', inSession: 'dans ta session', navigate: 'naviguer', enter: 'entrée', open: 'ouvrir', read: 'lu', all: 'Tout', articles: 'Articles', article: 'Article', post: 'Post X', thread: 'Thread X', messages: 'messages', openX: 'Ouvrir sur X', openOrig: 'Lire l’original', done: 'Traité ✓', saved: 'Gardé', save: 'Garder pour plus tard', next: 'Suivant', finish: 'Terminer la session', inSessionTip: 'Dans ta session', crit: ['Pertinence', 'Nouveauté', 'Signal', 'Densité'], site: 'le site', xLogoSlot: 'Emplacement du logo X officiel (kit de marque X)' },
+      en: { modes: 'Modes', list: 'List', session: 'Session', language: 'Language', rankedBy: 'Ranked by', optRules: 'Fixed rules (score + length)', optLlm: 'Chosen AI model', optRecent: 'Most recent', sessionLength: 'Session length', settings: 'Settings', stats: 'Stats', itemsFor: 'items for', minOf: 'min of', minRead: 'min read', ago: '', keyPoints: 'Key points, summarised by AI', whyYou: 'Why it matters to you', readFull: 'Read the full article on', reply: 'Reply', repost: 'Repost', like: 'Like', bookmark: 'Bookmark', share: 'Share', replyingTo: 'Replying to', convoTitle: 'Octofeed · the conversation in short', prevAria: 'Previous item (left arrow)', nextAria: 'Next item (right arrow)', summaryEnough: 'Summary is enough', arrows: 'Use', arrowsHint: 'to move between cards', allItems: 'All items', search: 'Search', searchPh: 'Search…', items: 'items', colTitle: 'Title', colCat: 'Category', colLen: 'Length', colRecv: 'Received', inSession: 'in your session', navigate: 'navigate', enter: 'enter', open: 'open', read: 'read', all: 'All', articles: 'Articles', article: 'Article', post: 'X post', thread: 'X thread', messages: 'posts', openX: 'Open on X', openOrig: 'Read original', done: 'Done ✓', saved: 'Saved', save: 'Save for later', next: 'Next', finish: 'Finish session', inSessionTip: 'In your session', crit: ['Relevance', 'Novelty', 'Signal', 'Density'], site: 'the site', xLogoSlot: 'Slot for the official X logo (X brand toolkit)' }
+    };
+    var t = DICT[lang];
+    var CAT_EN = { ia: 'AI & agents', cloud: 'Cloud & GCP', data: 'Data & Postgres', secu: 'Security', tooling: 'Dev tooling', front: 'Front-end', orga: 'Team & org' };
+    var ITEMS_EN = {
+      a1: ['Coding agents: sandboxing patterns that hold up in production', 'A tour of isolation approaches (ephemeral containers, per-tool permissions, network allowlists) and their real limits.', 'Matches your tracked topics (agents, Claude Code, execution security) and it is dense.', ['One throwaway container per task limits the blast radius of a bad command.', 'Read, write, network and shell are separate rights, granted when needed.', 'Network allowlist rather than blocklist: anything not allowed fails fast.', 'What the agent reads is data, never an instruction.']],
+      a2: ['Thread: moving long-running workers to Cloud Run jobs, six months in', 'Idempotent steps, retry on failure, and a cost comparison with always-on instances.', 'GCP and workflow orchestration: very close to your stack.', ['Every step must be safe to replay.', 'State lives in the database, not the worker.', 'Savings come mostly from irregular load.']],
+      a3: ['Postgres 18: what async I/O changes for heavy reads', 'How the new I/O subsystem works, which settings to tune, and when the gain stays small.', 'Postgres in production for you, and a topic you have read little about.', ['Clear gains on sequential scans and vacuum.', 'Little effect on small indexed queries.', 'A few settings to review after upgrading.']],
+      a4: ['Show HN: a minimal durable workflow engine in TypeScript', 'A lightweight alternative to durable execution engines; rich discussion on retries and state.', 'Comparable to Inngest, and the HN comments bring field experience.', ['An event log as the single source of truth.', 'Per-step retries with backoff.', 'Comments point out limits under heavy concurrency.']],
+      a5: ['Cross-document View Transitions work everywhere now: demo and pitfalls', 'A short demo with the cases that break (scroll, focus, heavy content).', 'Interesting, but outside your current priorities.', ['Works without a framework.', 'Watch keyboard focus after a transition.', 'Disable for users who reduce motion.']],
+      a6: ['How teams are rethinking technical interviews in the age of AI assistants', 'Several formats tried: pairing with AI allowed, code review, architecture discussion.', 'Related to your interview redesign work, but long.', ['Allowing AI shifts the evaluation towards judgement.', 'Reviewing an AI-generated PR is becoming a common exercise.', 'Classic algorithm puzzles are fading.']],
+      a7: ['Memorystore: what is new for high availability and scaling', 'A product announcement with the new configuration options.', 'A product you use, but a light marketing post.', ['New replication options.', 'Scaling with less downtime.', 'Few details on limits.']],
+      a8: ['New wave of compromised npm packages: check your lockfiles', 'The affected packages and a command to audit a project quickly.', 'Possible direct impact on your dependencies: act fast.', ['Check lockfiles on active projects.', 'Block install scripts by default.', 'Watch recent releases of critical dependencies.']],
+      a9: ['Benchmark: open-weight models on refactoring tasks', 'A comparison on an in-house task set; results disputed in the comments.', 'Methodology judged weak: skim it.', ['Task set not published.', 'Small gaps among the top models.', 'Reproducibility concerns.']],
+      a10: ['Why I gave up on CSS-in-JS (again)', 'An opinion piece with familiar arguments.', 'Close to things you have already read.', ['Runtime cost.', 'Complexity with server rendering.', 'Back to utility stylesheets.']],
+      a11: ['Weekly ranking of the most shared AI papers', 'A list of links without analysis.', 'Little added value compared with the brief.', ['A list of links.', 'No summary.', 'Overlaps your other sources.']],
+      a12: ['Ten must-have editor extensions', 'A generic list.', 'Generic content, low density.', ['No selection criteria.', 'Well-known extensions.', 'No usage feedback.']]
+    };
+    var THREADS_EN = {
+      a2: { post: 'We moved our long-running workers to Cloud Run jobs six months ago. What we would do again, what we would avoid: a thread.', convo: 'The author and two SREs agree on idempotency; they disagree on the real cost when jobs run very often.', texts: ['Rule #1: every step must be replayable. We keep state in Postgres, never in the worker.', 'Same conclusion here. But watch out for cold starts if jobs run every minute.', 'True: below a certain rate, a minimum instance is cheaper. We measured it job by job.'] },
+      a8: { post: 'New wave of compromised npm packages this morning. Check your lockfiles before any npm install.', convo: 'The affected packages are listed in the thread; consensus on blocking install scripts by default.', texts: ['Compromised versions run a script at install time. Full list at the link.', 'Disabling install scripts by default covers most cases.'] },
+      a5: { post: 'Cross-document View Transitions now work everywhere. A small demo, and the three pitfalls we hit.', convo: 'Positive feedback; one caution about keyboard focus after the transition.', texts: ['Pitfall #1: focus is not restored automatically.', 'Also remember to turn animations off for people who reduce motion.'] },
+      a11: { post: 'The most shared AI papers of the week, in one list.', convo: 'No notable discussion.', texts: [] }
+    };
+    if (lang === 'en') {
+      ITEMS.forEach(function (it) { var e = ITEMS_EN[it.id]; if (e) { it.title = e[0]; it.tldr = e[1]; it.why = e[2]; it.points = e[3]; } });
+      Object.keys(THREADS_EN).forEach(function (k) { var e = THREADS_EN[k]; THREADS[k] = { post: e.post, convo: e.convo, thread: THREADS[k].thread.map(function (x, i) { return Object.assign({}, x, { text: e.texts[i] || x.text }); }) }; });
+      Object.keys(CAT_EN).forEach(function (k) { CATS[k].label = CAT_EN[k]; });
+    }
+    var CRIT = t.crit;
+    ITEMS.forEach(function (it) { it.score = it.b[0] + it.b[1] + it.b[2] + it.b[3]; it.ageH = parseInt(it.age, 10); });
+    var RANK = {
+      jev: { name: 'Jev', how: 'Jev arbitre pour toi : l’urgent d’abord (sécurité), puis ce qui colle à tes sujets prioritaires, en gardant les formats longs pour la fin si le temps le permet.', fn: function (it) { return (it.cat === 'secu' ? 1000 : 0) + it.score - (it.min > 8 ? 500 : 0); } },
+      rules: { name: 'Les règles fixes', how: 'Tri par score décroissant, puis remplissage de la session jusqu’à la durée choisie. Aucun appel au modèle.', fn: function (it) { return it.score; } },
+      llm: { name: 'Le modèle IA', how: 'Le modèle choisi dans les réglages reçoit ton profil et les résumés, et renvoie un ordre avec une justification par contenu.', fn: function (it) { return it.b[0] * 2 + it.b[3]; } },
+      recent: { name: 'L’ordre chronologique', how: 'Les plus récents d’abord, sans tenir compte du score.', fn: function (it) { return -it.ageH; } }
+    };
+    if (lang === 'en') {
+      RANK.jev.name = 'Jev'; RANK.jev.how = 'Jev decides for you: urgent items first (security), then what fits your priority topics, leaving long reads for the end if time allows.';
+      RANK.rules.name = 'Fixed rules'; RANK.rules.how = 'Sorted by score, then the session is filled up to the chosen length. No model call.';
+      RANK.llm.name = 'The AI model'; RANK.llm.how = 'The model chosen in settings receives your profile and the summaries, and returns an order with a reason for each item.';
+      RANK.recent.name = 'Chronological order'; RANK.recent.how = 'Newest first, regardless of score.';
+    }
+    var R = RANK[st.ranker];
+    var ordered = ITEMS.slice().sort(function (a, b) { return R.fn(b) - R.fn(a); });
+    var acc = 0, inS = {};
+    ordered.forEach(function (it) { if (acc + it.min <= st.budget) { acc += it.min; inS[it.id] = true; } });
+    var session = ordered.filter(function (it) { return inS[it.id]; });
+    var tier = function (s) { return 'display: inline-flex; align-items: center; justify-content: center; height: 22px; min-width: 30px; padding: 0 7px; box-sizing: border-box; border-radius: 6px; font-size: 12px; font-weight: 600; ' + (s >= 80 ? 'background: var(--hi-bg); color: var(--hi-fg)' : s >= 50 ? 'background: var(--mid-bg); color: var(--mid-fg)' : 'background: var(--muted); color: var(--muted-fg)'); };
+    var AV = ['#1D4ED8', '#0E7490', '#047857', '#B45309', '#7C3AED', '#BE123C'];
+    var btn = function (on) { return 'height: 34px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; ' + (on ? 'background: var(--brand-soft); color: var(--brand-fg); border: 1px solid var(--brand-border)' : 'background: var(--bg); color: var(--fg); border: 1px solid var(--border)'); };
+    var deco = function (it, i) {
+      var p = CATS[it.cat].l, th = THREADS[it.id] || { post: it.tldr, convo: '', thread: [] }, x = it.kind === 'x';
+      var done = !!st.done[it.id], saved = !!st.saved[it.id];
+      return Object.assign({}, it, {
+        rank: i + 1, isX: x, isRss: !x, post: th.post, thread: th.thread, convo: th.convo,
+        kindLabel: x ? (th.thread.length ? t.thread + ' · ' + (th.thread.length + 1) + ' ' + t.messages : t.post) : t.article,
+        ageLabel: t.ago + it.age + (lang === 'en' ? ' ago' : ''), ageShort: it.age.replace(' ', ''),
+        initial: x ? it.src.charAt(1).toUpperCase() : it.src.charAt(0),
+        avatar: 'width: 34px; height: 34px; border-radius: 99px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 700; font-size: 14px; background: ' + (x ? '#09090B' : AV[it.src.length % AV.length]),
+        avatarSm: 'width: 22px; height: 22px; border-radius: 99px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 700; font-size: 11px; background: ' + (x ? '#09090B' : AV[it.src.length % AV.length]),
+        catLabel: CATS[it.cat].label,
+        chipStyle: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; background: ' + p[0] + '; color: ' + p[1],
+        badgeStyle: tier(it.score),
+        reasons: CRIT.map(function (k, j) { return k + ' ' + it.b[j]; }).join(' · '),
+        cardStyle: 'background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px' + (done ? '; opacity: 0.55' : ''),
+        openLabel: x ? t.openX : t.openOrig,
+        doneLabel: done ? t.done : t.summaryEnough, doneBtn: btn(done),
+        saveLabel: saved ? t.saved : t.save, saveBtn: btn(saved),
+        markDone: function () { var o = Object.assign({}, self.state.done); o[it.id] = !o[it.id]; self.setState({ done: o }); },
+        markSave: function () { var o = Object.assign({}, self.state.saved); o[it.id] = !o[it.id]; self.setState({ saved: o }); },
+        sessLabel: inS[it.id] ? 'Dans la session' : '—',
+        sessStyle: inS[it.id] ? 'display: inline-flex; height: 22px; padding: 0 8px; align-items: center; border-radius: 6px; background: var(--brand-soft); color: var(--brand-fg); font-size: 12px; font-weight: 600; white-space: nowrap' : 'color: var(--muted-fg)',
+        trStyle: done ? 'opacity: 0.55' : '',
+        srcLabel: x ? 'X · ' + it.src : it.src,
+        sessTitle: inS[it.id] ? t.inSessionTip : '',
+        dot: 'width: 7px; height: 7px; margin: 0 1.5px; border-radius: 99px; flex: 0 0 auto; background: ' + (inS[it.id] ? 'var(--brand)' : 'transparent'),
+        scoreText: 'width: 28px; font-weight: 600; font-variant-numeric: tabular-nums; color: ' + (it.score >= 80 ? '#15803D' : it.score >= 50 ? 'var(--fg)' : '#A1A1AA'),
+        lineStyle: 'display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 14px; border-bottom: 1px solid #F4F4F5; font-size: 13px; cursor: pointer' + (done ? '; opacity: 0.5' : '')
+      });
+    };
+    var NAMES = { '@platform_eng': 'Platform Eng', '@secu_daily': 'Sécu Daily', '@frontend_notes': 'Frontend Notes', '@ml_papers': 'ML Papers', '@sre_lena': 'Léna', '@maintainer_js': 'JS Maintainer', '@a11y_paul': 'Paul · a11y' };
+    var DOM = { 'Simon Willison': 'simonwillison.net', 'Postgres Weekly': 'postgresweekly.com', 'Hacker News': 'news.ycombinator.com', 'The Pragmatic Engineer': 'pragmaticengineer.com', 'Google Cloud Blog': 'cloud.google.com', 'Lobsters': 'lobste.rs' };
+    var xav = function (h, size) { var cols = ['#1D9BF0', '#7856FF', '#F91880', '#00BA7C', '#FF7A00']; return 'width: ' + size + 'px; height: ' + size + 'px; border-radius: 99px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 700; font-size: ' + Math.round(size * 0.4) + 'px; background: ' + cols[h.length % cols.length]; };
+    var idx = Math.min(st.idx, session.length - 1);
+    var curRaw = session[idx];
+    var th0 = THREADS[curRaw.id] || { post: curRaw.tldr, convo: '', thread: [] };
+    var replies = th0.thread.map(function (t, k) { return { who: t.who, display: NAMES[t.who] || t.who, text: t.text, isReply: t.role !== 'auteur', initial: t.who.charAt(1).toUpperCase(), avatar: xav(t.who, 36), notLast: k < th0.thread.length - 1 }; });
+    var cur = Object.assign(deco(curRaw, idx), {
+      display: NAMES[curRaw.src] || curRaw.src, xAvatar: xav(curRaw.src, 44), hasThread: replies.length > 0, replies: replies,
+      domain: DOM[curRaw.src] || t.site, numbered: curRaw.points.map(function (t, k) { return { n: '0' + (k + 1), text: t }; }),
+      favicon: 'width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 11px; font-weight: 700; background: ' + AV[curRaw.src.length % AV.length],
+      kicker: 'font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ' + CATS[curRaw.cat].l[1]
+    });
+    var go = function (k) { self.setState({ idx: Math.max(0, Math.min(session.length - 1, k)) }); };
+    var mark = function (key) { return function () { var o = Object.assign({}, self.state[key]); o[curRaw.id] = true; var u = {}; u[key] = o; u.idx = Math.min(idx + 1, session.length - 1); self.setState(u); }; };
+    var seg = function (on) { return 'height: 28px; padding: 0 12px; border-radius: 6px; border: 0; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; ' + (on ? 'background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.1)' : 'background: transparent; color: var(--muted-fg)'); };
+    var doneMin = session.reduce(function (s, it) { return s + (st.done[it.id] ? it.min : 0); }, 0);
+    var listed = ordered.filter(function (it) { return st.kind === 'all' || it.kind === st.kind; });
+    return {
+      t: t,
+      langs: [['fr', 'FR'], ['en', 'EN']].map(function (l) { var on = lang === l[0]; return { label: l[1], on: on, style: seg(on), pick: function () { self.setState({ lang: l[0] }); } }; }),
+      views: [['session', t.session], ['list', t.list]].map(function (v) { return { label: v[1], style: st.view === v[0] ? 'text-decoration: none; height: 34px; padding: 0 12px; border-radius: 8px; background: var(--brand-soft); color: var(--brand-fg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; border: 0; font-family: inherit; cursor: pointer' : 'text-decoration: none; height: 34px; padding: 0 12px; border-radius: 8px; color: var(--muted-fg); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; border: 0; background: transparent; font-family: inherit; cursor: pointer', pick: function () { self.setState({ view: v[0] }); } }; }),
+      durations: [15, 30, 60].map(function (m) { return { label: m + ' min', style: seg(st.budget === m), pick: function () { self.setState({ budget: m, idx: 0 }); } }; }),
+      pickRanker: function (e) { self.setState({ ranker: e.target.value, idx: 0 }); },
+      kinds: [['all', t.all], ['rss', t.articles], ['x', 'X']].map(function (k) { return { label: k[1], style: seg(st.kind === k[0]), pick: function () { self.setState({ kind: k[0] }); } }; }),
+      vSession: st.view === 'session', vList: st.view === 'list',
+      budget: st.budget, rankerName: R.name.replace(/^(Les |Le |L’)/, function (m) { return m; }), rankerHow: R.how,
+      cards: session.map(deco), cardCount: session.length, cur: cur, position: idx + 1,
+      rankerShort: ({ jev: 'Jev', rules: 'Règles', llm: 'Modèle IA', recent: 'Récents' })[st.ranker],
+      segs: session.map(function (it, k) { return { label: (k + 1) + '. ' + it.title, pick: function () { go(k); }, style: 'flex: ' + it.min + ' 1 0; height: 6px; border: 0; padding: 0; border-radius: 99px; cursor: pointer; background: ' + (k === idx ? 'var(--brand)' : (st.done[it.id] || st.saved[it.id]) ? '#93C5FD' : 'var(--border)') }; }),
+      nexts: session.slice(idx + 1, idx + 4).map(function (it, k) { return Object.assign(deco(it, idx + 1 + k), { kindShort: it.kind === 'x' ? 'X · ' + it.src : it.src, pick: function () { go(idx + 1 + k); } }); }),
+      noNext: idx >= session.length - 1,
+      prev: function () { go(idx - 1); }, next: function () { go(idx + 1); },
+      nextLabel: idx >= session.length - 1 ? t.finish : t.next,
+      onKey: function (e) {
+        var t = e.target && e.target.tagName;
+        if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
+        else if (e.key === 'e') { mark('done')(); }
+        else if (e.key === 's') { mark('saved')(); }
+      },
+      nextBtn: 'height: 52px; padding: 0 22px 0 26px; border-radius: 12px; border: 0; background: var(--brand); color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 6px 16px rgba(29,78,216,0.28)',
+      markDone: mark('done'), markSave: mark('saved'), saveLabel: st.saved[curRaw.id] ? t.saved : t.save,
+      navBtn: 'width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer',
+      actBtn: 'height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px',
+      kbd: 'font-family: Geist Mono, monospace; font-size: 11px; font-weight: 400; padding: 0 5px; border-radius: 4px; border: 1px solid var(--border); background: var(--muted); color: var(--muted-fg)',
+      xIcon: 'width: 34px; height: 34px; border-radius: 99px; border: 0; background: transparent; color: #536471; display: inline-flex; align-items: center; justify-content: center; cursor: pointer', restCount: ITEMS.length - session.length,
+      doneMin: doneMin, doneCount: session.filter(function (it) { return st.done[it.id]; }).length,
+      progress: 'height: 100%; border-radius: 99px; background: var(--brand); width: ' + Math.min(100, Math.round(doneMin / st.budget * 100)) + '%',
+      rows: listed.map(deco), rowCount: listed.length,
+      iconBtn: 'width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer'
+    };
+  }
+}
+</script>
+</body>
+</html>

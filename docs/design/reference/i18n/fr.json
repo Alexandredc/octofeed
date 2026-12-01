@@ -1,0 +1,207 @@
+{
+  "nav": {
+    "session": "Session",
+    "list": "Liste",
+    "stats": "Statistiques",
+    "settings": "Réglages"
+  },
+  "session": {
+    "modes": "Modes",
+    "list": "Liste",
+    "session": "Session",
+    "language": "Langue",
+    "rankedBy": "Classé par",
+    "optRules": "Règles fixes (score + durée)",
+    "optLlm": "Modèle IA choisi",
+    "optRecent": "Plus récents",
+    "sessionLength": "Durée de la session",
+    "settings": "Réglages",
+    "stats": "Statistiques",
+    "itemsFor": "contenus pour",
+    "minOf": "min sur",
+    "minRead": "min de lecture",
+    "ago": "il y a ",
+    "keyPoints": "L’essentiel, résumé par l’IA",
+    "whyYou": "Pourquoi pour toi",
+    "readFull": "Lire l’article complet sur",
+    "reply": "Répondre",
+    "repost": "Republier",
+    "like": "J’aime",
+    "bookmark": "Signet",
+    "share": "Partager",
+    "replyingTo": "En réponse à",
+    "convoTitle": "Octofeed · la conversation en bref",
+    "prevAria": "Contenu précédent (flèche gauche)",
+    "nextAria": "Contenu suivant (flèche droite)",
+    "summaryEnough": "Le résumé suffit",
+    "arrows": "Flèches",
+    "arrowsHint": "pour naviguer entre les cartes",
+    "allItems": "Tous les contenus",
+    "search": "Rechercher",
+    "searchPh": "Rechercher…",
+    "items": "contenus",
+    "colTitle": "Titre",
+    "colCat": "Catégorie",
+    "colLen": "Durée",
+    "colRecv": "Reçu",
+    "inSession": "dans ta session",
+    "navigate": "naviguer",
+    "enter": "entrée",
+    "open": "ouvrir",
+    "read": "lu",
+    "all": "Tout",
+    "articles": "Articles",
+    "article": "Article",
+    "post": "Post X",
+    "thread": "Thread X",
+    "messages": "messages",
+    "openX": "Ouvrir sur X",
+    "openOrig": "Lire l’original",
+    "done": "Traité ✓",
+    "saved": "Gardé",
+    "save": "Garder pour plus tard",
+    "next": "Suivant",
+    "finish": "Terminer la session",
+    "inSessionTip": "Dans ta session",
+    "crit": [
+      "Pertinence",
+      "Nouveauté",
+      "Signal",
+      "Densité"
+    ],
+    "site": "le site",
+    "xLogoSlot": "Emplacement du logo X officiel (kit de marque X)"
+  },
+  "stats": {
+    "session": "Session",
+    "list": "Liste",
+    "stats": "Statistiques",
+    "settings": "Réglages",
+    "language": "Langue",
+    "period": "Période",
+    "title": "Ta veille en chiffres",
+    "subtitle": "Comment tu fais ta veille au quotidien, et ce que ça t’apporte.",
+    "sample": "Données d’exemple",
+    "minutesPerDay": "Minutes de veille par jour",
+    "readTime": "Temps passé",
+    "budget": "Durée de session",
+    "today": "Aujourd’hui",
+    "whatYouDo": "Ce que tu fais des contenus",
+    "actionsNote": "Un taux élevé de « résumé suffisant » veut dire que les résumés font le travail : tu lis en entier seulement ce qui compte.",
+    "when": "Quand tu fais ta veille",
+    "whenNote": "Ton créneau principal : 7 h – 8 h en semaine.",
+    "byCat": "Temps par catégorie",
+    "bySource": "Sources",
+    "received": "Reçus",
+    "handled": "Traités",
+    "fullRead": "Lus en entier",
+    "avgScore": "Score moy.",
+    "insights": "Ce que l’IA remarque",
+    "days": [
+      "L",
+      "M",
+      "M",
+      "J",
+      "V",
+      "S",
+      "D"
+    ],
+    "kSessions": "Sessions terminées",
+    "kStreak": "jours d’affilée en cours",
+    "kAvg": "Durée moyenne",
+    "kAvgNote": "pour une session de 30 min choisie",
+    "kItems": "Contenus traités",
+    "kItemsNote": "par session en moyenne",
+    "kJev": "Classement de Jev",
+    "kJevNote": "des contenus lus en entier étaient dans son top 3",
+    "dec": ",",
+    "unitDay": " j",
+    "acts": [
+      "Résumé suffisant",
+      "Lu en entier",
+      "Gardé pour plus tard",
+      "Passé"
+    ],
+    "cats": [
+      "IA & agents",
+      "Cloud & GCP",
+      "Data & Postgres",
+      "Sécurité",
+      "Dev tooling",
+      "Équipe & orga",
+      "Front-end"
+    ],
+    "xlist": "Liste X « Infra »",
+    "ins": [
+      [
+        "Tes sessions débordent le lundi",
+        "Tu dépasses ton budget de 9 min en moyenne le lundi : le week-end accumule les contenus. Passer le lundi à 60 min ?"
+      ],
+      [
+        "Lobsters te prend du temps pour peu de valeur",
+        "Tu passes 72 % de ses contenus. Réduire son poids libérerait environ 4 min par session."
+      ],
+      [
+        "Postgres revient souvent",
+        "Tu lis en entier 61 % des contenus Postgres, contre 23 % en moyenne. Le passer en sujet prioritaire ?"
+      ],
+      [
+        "Belle régularité",
+        "12 jours d’affilée : ton record est de 19 jours."
+      ]
+    ]
+  },
+  "settings": {
+    "title": "Réglages",
+    "sections": {
+      "general": "Général",
+      "sources": "Sources",
+      "ai": "IA & Jev",
+      "score": "Score & intérêts",
+      "brief": "Brief",
+      "data": "Données",
+      "about": "À propos"
+    },
+    "uiLanguage": "Langue de l’interface",
+    "summaryLanguage": "Langue des résumés et du brief",
+    "summaryLanguageOptions": [
+      "Identique à l’interface",
+      "Français",
+      "English",
+      "Langue d’origine du contenu"
+    ],
+    "sessionRanking": "Classement des sessions",
+    "rankingOptions": {
+      "jev": "Jev",
+      "rules": "Règles fixes (score + durée)",
+      "llm": "Modèle IA choisi",
+      "recent": "Plus récents"
+    },
+    "fallback": "Repli si Jev est indisponible",
+    "addSource": "Ajouter une source",
+    "importOpml": "Importer OPML",
+    "exportOpml": "Exporter OPML",
+    "aiCategories": "Catégories déduites par l’IA",
+    "forceCategory": "Forcer une catégorie pour toute la source",
+    "status": {
+      "ok": "OK",
+      "slow": "Lent",
+      "error": "Erreur",
+      "off": "En pause"
+    },
+    "weight": {
+      "boost": "Boost",
+      "normal": "Normal",
+      "reduce": "Réduit"
+    }
+  },
+  "categories": {
+    "ia": "IA & agents",
+    "cloud": "Cloud & GCP",
+    "data": "Data & Postgres",
+    "secu": "Sécurité",
+    "tooling": "Dev tooling",
+    "front": "Front-end",
+    "orga": "Équipe & orga"
+  }
+}

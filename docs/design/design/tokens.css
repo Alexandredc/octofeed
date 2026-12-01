@@ -1,0 +1,121 @@
+/* Octofeed — tokens de design (Tailwind CSS v4 + shadcn/ui)
+ * À coller dans src/styles/globals.css après `@import "tailwindcss";`
+ * Base : palette zinc de shadcn + bleu océan comme couleur de marque.
+ */
+
+:root {
+  --radius: 0.625rem;              /* 10px — cartes 14–20px, boutons 8–12px */
+
+  --background: #FFFFFF;
+  --foreground: #09090B;
+  --card: #FFFFFF;
+  --card-foreground: #09090B;
+  --popover: #FFFFFF;
+  --popover-foreground: #09090B;
+  --muted: #F4F4F5;
+  --muted-foreground: #5F5F68;    /* plus foncé que zinc-500 pour passer 4.5:1 sur --muted */
+  --border: #E4E4E7;
+  --input: #E4E4E7;
+  --ring: #1D4ED8;
+  --surface: #FAFAFA;              /* fond d'app derrière les cartes */
+
+  --primary: #1D4ED8;              /* bleu océan — bouton principal, sélection */
+  --primary-foreground: #FFFFFF;
+  --brand-soft: #EFF4FF;           /* fond d'état actif (nav, Jev, encarts IA) */
+  --brand-soft-foreground: #1E40AF;
+  --brand-border: #C7D7FE;
+  --secondary: #F4F4F5;
+  --secondary-foreground: #09090B;
+  --accent: #F4F4F5;
+  --accent-foreground: #09090B;
+  --destructive: #DC2626;
+
+  /* Score /100 */
+  --score-high-bg: #DCFCE7;  --score-high-fg: #166534;   /* >= 80 */
+  --score-mid-bg: #FEF3C7;   --score-mid-fg: #92400E;    /* 50–79 */
+  --score-low-bg: #F4F4F5;   --score-low-fg: #5F5F68;    /* < 50 */
+
+  /* Statut de synchro des sources (point + texte, jamais de gros aplats) */
+  --status-ok: #16A34A;
+  --status-slow: #A1A1AA;
+  --status-error: #DC2626;
+  --status-off: #D4D4D8;
+
+  /* Logo */
+  --logo-navy: #0B1F4D;
+  --logo-blue: #1D4ED8;
+  --logo-light: #60A5FA;
+
+  /* Catégories (déduites par l'IA). Utilisées en pastilles douces dans la session uniquement. */
+  --cat-ai: #8B5CF6;       --cat-ai-bg: #EDE9FE;       --cat-ai-fg: #5B21B6;
+  --cat-cloud: #06B6D4;    --cat-cloud-bg: #CFFAFE;    --cat-cloud-fg: #155E75;
+  --cat-data: #10B981;     --cat-data-bg: #D1FAE5;     --cat-data-fg: #065F46;
+  --cat-security: #F43F5E; --cat-security-bg: #FFE4E6; --cat-security-fg: #9F1239;
+  --cat-tooling: #71717A;  --cat-tooling-bg: #F4F4F5;  --cat-tooling-fg: #3F3F46;
+  --cat-frontend: #F97316; --cat-frontend-bg: #FFEDD5; --cat-frontend-fg: #9A3412;
+  --cat-team: #EAB308;     --cat-team-bg: #FEF9C3;     --cat-team-fg: #854D0E;
+}
+
+.dark {
+  --background: #09090B;
+  --foreground: #FAFAFA;
+  --card: #09090B;
+  --card-foreground: #FAFAFA;
+  --popover: #09090B;
+  --popover-foreground: #FAFAFA;
+  --muted: #27272A;
+  --muted-foreground: #A1A1AA;
+  --border: #27272A;
+  --input: #27272A;
+  --ring: #2563EB;
+  --surface: #111113;
+  --primary: #2563EB;
+  --primary-foreground: #FFFFFF;
+  --brand-soft: #0F1B3D;
+  --brand-soft-foreground: #93B4FD;
+  --brand-border: #1E3A8A;
+  --secondary: #27272A;
+  --secondary-foreground: #FAFAFA;
+  --accent: #1C1C1F;
+  --accent-foreground: #FAFAFA;
+  --score-high-bg: #0A2E1A;  --score-high-fg: #4ADE80;
+  --score-mid-bg: #3A2606;   --score-mid-fg: #FBBF24;
+  --score-low-bg: #27272A;   --score-low-fg: #A1A1AA;
+}
+
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-foreground: var(--brand-soft-foreground);
+  --color-brand-border: var(--brand-border);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-score-high-bg: var(--score-high-bg);
+  --color-score-high-fg: var(--score-high-fg);
+  --color-score-mid-bg: var(--score-mid-bg);
+  --color-score-mid-fg: var(--score-mid-fg);
+  --color-score-low-bg: var(--score-low-bg);
+  --color-score-low-fg: var(--score-low-fg);
+}

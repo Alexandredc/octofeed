@@ -1,0 +1,40 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import type { StatsView } from '@/server/stats.server'
+import { renderInApp } from '@/test/render'
+import { StatsScreen } from './stats-screen'
+
+const stats: StatsView = {
+  days: 7,
+  kpis: { sessionsCompleted: 5, streak: 4, averageMinutes: 28, chosenMinutes: 30, itemsPerSession: 5.5, jevTop3Share: 64 },
+  minutesPerDay: Array.from({ length: 7 }, (_, index) => ({ date: `2026-11-2${index + 3}`, minutes: index % 2 ? 25 : null })),
+  actions: { summary_enough: 10, read_full: 5, saved: 2, skipped: 3 },
+  heatmap: Array.from({ length: 7 }, () => Array.from({ length: 24 }, (_, hour) => (hour === 7 ? 3 : 0))),
+  minutesByCategory: [{ category: 'data', minutes: 42 }],
+  sources: [{ name: 'Lobsters', received: 10, handled: 8, fullReadShare: 12, averageScore: 40 }],
+  insights: [
+    { kind: 'skipped', sourceName: 'Lobsters', share: 72 },
+    { kind: 'overflow', weekday: 1, minutes: 9 },
+  ],
+}
+
+describe('StatsScreen', () => {
+  it('shows the key figures, the breakdowns and the insights', async () => {
+    renderInApp(<StatsScreen stats={stats} />, { path: '/stats' })
+    expect(await screen.findByText('5 / 7 j')).toBeInTheDocument()
+    expect(screen.getByText('4 jours d’affilée en cours')).toBeInTheDocument()
+    expect(screen.getByText('64 %')).toBeInTheDocument()
+    expect(screen.getByText('5,5')).toBeInTheDocument()
+    expect(screen.getByText('50 %')).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'Lobsters' })).toBeInTheDocument()
+    expect(screen.getByText('Lobsters te prend du temps pour peu de valeur')).toBeInTheDocument()
+    expect(screen.getByText('Tes sessions débordent le lundi')).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Nombre d’actions par heure et par jour' })).toBeInTheDocument()
+  })
+
+  it('explains when there is no session yet', async () => {
+    renderInApp(<StatsScreen stats={{ ...stats, kpis: { ...stats.kpis, sessionsCompleted: 0 }, insights: [] }} />, { path: '/stats' })
+    expect(await screen.findByText('Pas encore de session terminée sur cette période.')).toBeInTheDocument()
+  })
+})

@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.output/
+.vinxi/
+.tanstack/
+.nitro/
+
+# Local environment (secrets: Jev token, X session token…)
+.env
+.env.local
+
+# Local SQLite databases, one per worktree
+data/*.db
+data/*.db-*
+
+# OS / editor
+.DS_Store
+*.log
+
+# Framework caches
+dist-ssr/
+.wrangler/
+*.local
+
+# Key that encrypts the API keys saved from the settings
+data/.secret-key

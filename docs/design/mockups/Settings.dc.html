@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Octofeed — réglages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="--bg:#FFFFFF;--fg:#09090B;--muted:#F4F4F5;--muted-fg:#5F5F68;--border:#E4E4E7;--sidebar:#FAFAFA;--brand:#1D4ED8;--brand-soft:#EFF4FF;--brand-fg:#1E40AF;--brand-border:#C7D7FE;--ok-bg:#DCFCE7;--ok-fg:#166534;--warn-bg:#FEF3C7;--warn-fg:#92400E;--err-bg:#FFE4E6;--err-fg:#9F1239; min-height: 100vh; background: var(--bg); color: var(--fg); font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+<header style="background: var(--bg); border-bottom: 1px solid var(--border);">
+<div style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #0B1F4D; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,12 18,52 50,52" fill="#60A5FA"></polygon><polygon points="50,12 82,52 50,52" fill="#1D4ED8"></polygon><polygon points="18,52 34,52 22,86" fill="#1D4ED8"></polygon><polygon points="42,52 58,52 50,90" fill="#0B1F4D"></polygon><polygon points="66,52 82,52 78,86" fill="#1D4ED8"></polygon><circle cx="40" cy="40" r="4" fill="#FFFFFF"></circle><circle cx="60" cy="40" r="4" fill="#FFFFFF"></circle></svg></div>
+<span style="font-weight: 600; font-size: 15px">Octofeed</span>
+</div>
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Navigation" style="display: flex; flex-wrap: wrap; gap: 2px">
+<a href="MainFocus.dc.html" style="text-decoration: none; height: 34px; padding: 0 12px; border-radius: 8px; color: var(--muted-fg); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; border: 0; background: transparent; font-family: inherit; cursor: pointer">Session</a>
+<a href="ListView.dc.html" style="text-decoration: none; height: 34px; padding: 0 12px; border-radius: 8px; color: var(--muted-fg); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; border: 0; background: transparent; font-family: inherit; cursor: pointer">Liste</a>
+<a href="Stats.dc.html" style="text-decoration: none; height: 34px; padding: 0 12px; border-radius: 8px; color: var(--muted-fg); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; border: 0; background: transparent; font-family: inherit; cursor: pointer">Statistiques</a>
+<a href="#" aria-current="page" style="text-decoration: none; height: 34px; padding: 0 12px; border-radius: 8px; background: var(--brand-soft); color: var(--brand-fg); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; border: 0; font-family: inherit; cursor: pointer">Réglages</a>
+</nav>
+</sc-if>
+<span style="flex: 1"></span>
+<span aria-label="Alexandre" style="width: 32px; height: 32px; border-radius: 99px; background: var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: 0 0 auto">AD</span>
+</div>
+</header>
+
+<div style="{{ bodyStyle }}">
+<nav aria-label="Sections" style="{{ navStyle }}">
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="7">
+<button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}<sc-if value="{{ s.badge }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; height: 18px; min-width: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: #DC2626; color: #FFFFFF; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{ s.badge }}</span></sc-if></button>
+</sc-for>
+</nav>
+
+<main style="{{ mainStyle }}">
+
+<sc-if value="{{ secSources }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Sources</h1>
+<p style="margin: 0; font-size: 14px; color: var(--muted-fg)">{{ activeCount }} actives sur {{ totalCount }} · {{ errCount }} en erreur · dernière synchro 07:12</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button style="{{ outlineBtn }}">Importer OPML</button>
+<button style="{{ outlineBtn }}">Exporter OPML</button>
+<button onClick="{{ toggleAdd }}" style="{{ primaryBtn }}">+ Ajouter une source</button>
+</div>
+</div>
+
+<sc-if value="{{ showAdd }}" hint-placeholder-val="{{ true }}">
+<div style="border: 1px solid var(--border); background: var(--sidebar); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<label for="st-add" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">URL de la source</label>
+<input id="st-add" value="https://blog.example.dev" style="flex: 1 1 260px; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font: inherit; font-size: 14px">
+<button style="{{ primaryBtn }}">Détecter</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 13px">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 99px; background: #16A34A"></span><strong>Flux Atom trouvé</strong> · /feed.xml</span>
+<span style="color: var(--muted-fg)">Accepté : site web (découverte auto), RSS, Atom, JSON Feed, liste X, newsletter par adresse dédiée</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<span style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--border); font-size: 13px; color: var(--muted-fg)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg>Catégories déduites par l’IA, article par article</span>
+<select aria-label="Fréquence" style="{{ selectStyle }}"><option>Toutes les heures</option><option>Toutes les 15 min</option><option>Toutes les 6 h</option></select>
+<select aria-label="Poids" style="{{ selectStyle }}"><option>Poids normal</option><option>Boost</option><option>Réduit</option></select>
+<span style="flex: 1"></span>
+<button onClick="{{ toggleAdd }}" style="{{ ghostBtn }}">Annuler</button>
+<button style="{{ primaryBtn }}">Ajouter et synchroniser</button>
+</div>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<input aria-label="Filtrer les sources" placeholder="Filtrer par nom ou URL…" style="flex: 1 1 220px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font: inherit; font-size: 13px">
+<div role="tablist" aria-label="Type" style="display: inline-flex; padding: 3px; border-radius: 8px; background: var(--muted)">
+<sc-for list="{{ types }}" as="t" hint-placeholder-count="4">
+<button role="tab" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }} <span style="color: var(--muted-fg); font-weight: 400">{{ t.count }}</span></button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div style="border: 1px solid var(--border); border-radius: 14px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--sidebar); border-bottom: 1px solid var(--border)">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+<span style="font-size: 13px; font-weight: 600; flex: 1">{{ g.name }}</span>
+<span style="font-size: 12px; color: var(--muted-fg)">{{ g.count }} sources</span>
+</div>
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+<div style="{{ r.rowStyle }}">
+<button onClick="{{ r.toggle }}" role="switch" aria-checked="{{ r.active }}" aria-label="Activer {{ r.name }}" style="{{ r.switchStyle }}"><span style="{{ r.knobStyle }}"></span></button>
+<button onClick="{{ r.pick }}" style="flex: 1 1 220px; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0; font: inherit; color: var(--fg); text-align: left; cursor: pointer">
+<span style="{{ r.iconStyle }}">{{ r.initial }}</span>
+<span style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }}</span>
+<span style="font-size: 12px; color: var(--muted-fg); font-family: 'Geist Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.url }}</span>
+</span>
+</button>
+<span style="display: inline-flex; gap: 4px; width: 200px; flex-wrap: wrap"><sc-for list="{{ r.topCats }}" as="tc" hint-placeholder-count="2"><span style="{{ tc.style }}">{{ tc.label }}</span></sc-for></span>
+<span style="{{ r.weightStyle }}">{{ r.weight }}</span>
+<span style="font-size: 12px; color: var(--muted-fg); width: 72px; text-align: right; font-variant-numeric: tabular-nums">{{ r.week }} / 7 j</span>
+<span style="{{ r.statusStyle }}"><span style="width: 7px; height: 7px; border-radius: 99px; background: var(--dot)"></span>{{ r.status }}</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<aside aria-label="Détail de la source" style="flex: 1 1 300px; border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="{{ sel.iconStyle }}">{{ sel.initial }}</span>
+<div style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+<span style="font-size: 15px; font-weight: 600">{{ sel.name }}</span>
+<span style="font-size: 12px; color: var(--muted-fg); font-family: 'Geist Mono', monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ sel.url }}</span>
+</div>
+<span style="{{ sel.statusStyle }}"><span style="width: 7px; height: 7px; border-radius: 99px; background: var(--dot)"></span>{{ sel.status }}</span>
+</div>
+<sc-if value="{{ sel.hasError }}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #FECACA; color: #991B1B; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45"><strong>{{ sel.errorTitle }}</strong> {{ sel.errorText }}</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg><span style="font-size: 12px; font-weight: 600">Catégories déduites par l’IA</span><span style="font-size: 12px; color: var(--muted-fg)">· 30 derniers contenus</span></div>
+<sc-for list="{{ sel.dist }}" as="d" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="width: 110px">{{ d.label }}</span><div style="flex: 1; height: 6px; border-radius: 99px; background: var(--muted); overflow: hidden"><div style="{{ d.bar }}"></div></div><span style="width: 34px; text-align: right; font-variant-numeric: tabular-nums">{{ d.pct }} %</span></div>
+</sc-for>
+<div role="radiogroup" aria-label="Catégorisation" style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px; font-size: 13px">
+<label style="display: flex; align-items: center; gap: 8px"><input type="radio" name="catmode" checked style="accent-color: #1D4ED8">L’IA catégorise chaque contenu (recommandé)</label>
+<label style="display: flex; align-items: center; gap: 8px"><input type="radio" name="catmode" style="accent-color: #1D4ED8">Forcer une catégorie pour toute la source</label>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="sd-freq" style="font-size: 12px; font-weight: 500">Fréquence de synchro</label><select id="sd-freq" style="{{ selectStyle }}"><option>{{ sel.freq }}</option><option>15 min</option><option>6 h</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 500">Poids dans le score</span>
+<div role="group" aria-label="Poids" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 8px; background: var(--muted)">
+<sc-for list="{{ weights }}" as="w" hint-placeholder-count="3">
+<button onClick="{{ w.pick }}" style="{{ w.style }}">{{ w.label }}</button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: var(--muted-fg)">Boost ajoute jusqu’à 10 points au score ; Réduit en retire autant.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="sd-inc" style="font-size: 12px; font-weight: 500">Garder seulement si ça parle de</label>
+<input id="sd-inc" placeholder="postgres, cloud run…" style="height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font: inherit; font-size: 13px">
+<label for="sd-exc" style="font-size: 12px; font-weight: 500; padding-top: 4px">Ignorer si ça contient</label>
+<input id="sd-exc" value="sponsorisé, webinar" style="height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font: inherit; font-size: 13px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="width: 15px; height: 15px; accent-color: #1D4ED8">Récupérer le texte complet (flux tronqués)</label>
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" style="width: 15px; height: 15px; accent-color: #1D4ED8">Toujours inclure dans le brief</label>
+<sc-if value="{{ sel.isX }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="width: 15px; height: 15px; accent-color: #1D4ED8">Ignorer les reposts et les réponses</label>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 500">Articles reçus, 14 derniers jours</span>
+<div style="display: flex; align-items: flex-end; gap: 3px; height: 40px">
+<sc-for list="{{ sel.bars }}" as="b" hint-placeholder-count="14"><span style="{{ b }}"></span></sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 8px; padding-top: 4px; border-top: 1px solid var(--border)">
+<button style="{{ outlineBtn }}; margin-top: 12px">Synchroniser</button>
+<span style="flex: 1"></span>
+<button style="height: 34px; padding: 0 12px; margin-top: 12px; border-radius: 8px; border: 1px solid var(--err-bg); background: var(--bg); color: var(--err-fg); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Supprimer</button>
+</div>
+</aside>
+</div>
+
+<div style="border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<span style="width: 26px; height: 26px; border-radius: 7px; background: var(--fg); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">X</span>
+<span style="font-size: 16px; font-weight: 600; flex: 1">Connexion à X</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg)"><span style="width: 7px; height: 7px; border-radius: 99px; background: #16A34A"></span>RSSHub joignable</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 200px"><label for="x-mode" style="font-size: 12px; font-weight: 500">Méthode</label><select id="x-mode" style="{{ selectStyle }}"><option>RSSHub auto-hébergé</option><option>API X officielle (payante)</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 2 1 260px"><label for="x-url" style="font-size: 12px; font-weight: 500">Instance RSSHub</label><input id="x-url" value="http://localhost:1200" style="height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font-family: 'Geist Mono', monospace; font-size: 13px"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 500">Listes suivies</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="{{ xChip }}">✓ Fil « Pour toi »</span><span style="{{ xChip }}">✓ Liste Tech</span><span style="{{ xChip }}">✓ Liste Infra</span>
+<button style="height: 32px; padding: 0 12px; border-radius: 99px; border: 1px dashed #A1A1AA; background: transparent; font: inherit; font-size: 13px; color: var(--muted-fg); cursor: pointer">+ Ajouter une liste</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px">
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="width: 15px; height: 15px; accent-color: #1D4ED8">Regrouper les threads en un seul contenu</label>
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="width: 15px; height: 15px; accent-color: #1D4ED8">Suivre les liens vers les articles cités</label>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ secGeneral }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 720px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Général</h1>
+<div style="{{ cardStyle }}">
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Durée de session par défaut</strong><span style="font-size: 13px; color: var(--muted-fg)">Jev compose la session pour tenir dans ce temps.</span></span>
+<div role="group" aria-label="Durée" style="display: flex; padding: 3px; border-radius: 8px; background: var(--muted)"><sc-for list="{{ durations }}" as="d" hint-placeholder-count="3"><button onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button></sc-for></div></div>
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Brief prêt à</strong><span style="font-size: 13px; color: var(--muted-fg)">Synchro et rédaction lancées 15 min avant.</span></span><input type="time" value="07:00" aria-label="Heure du brief" style="height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font: inherit"></div>
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Langue de l’interface</strong><span style="font-size: 13px; color: var(--muted-fg)">Menus, boutons et libellés.</span></span>
+<div role="group" aria-label="Langue de l’interface" style="display: flex; padding: 3px; border-radius: 8px; background: var(--muted)"><sc-for list="{{ uiLangs }}" as="l" hint-placeholder-count="2"><button onClick="{{ l.pick }}" style="{{ l.style }}">{{ l.label }}</button></sc-for></div></div>
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Langue des résumés et du brief</strong><span style="font-size: 13px; color: var(--muted-fg)">L’IA traduit les contenus dans cette langue.</span></span><select aria-label="Langue des résumés" style="{{ selectStyle }}"><option>Identique à l’interface</option><option>Français</option><option>English</option><option>Langue d’origine du contenu</option></select></div>
+<div style="{{ rowLast }}"><span style="flex: 1"><strong style="display: block">Thème</strong></span><select aria-label="Thème" style="{{ selectStyle }}"><option>Système</option><option>Clair</option><option>Sombre</option></select></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ secAi }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 720px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">IA &amp; Jev</h1>
+<div style="{{ cardStyle }}">
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Fournisseur</strong><span style="font-size: 13px; color: var(--muted-fg)">Claude Code détecté dans le PATH.</span></span><select aria-label="Fournisseur" style="{{ selectStyle }}"><option>Claude Code</option><option>API Anthropic</option><option>API compatible OpenAI</option><option>Ollama</option></select></div>
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Modèle pour résumer et noter</strong><span style="font-size: 13px; color: var(--muted-fg)">Appelé pour chaque contenu : un modèle rapide suffit.</span></span><select aria-label="Modèle rapide" style="{{ selectStyle }}"><option>[MODÈLE RAPIDE]</option></select></div>
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Modèle pour le brief</strong><span style="font-size: 13px; color: var(--muted-fg)">Un appel par jour.</span></span><select aria-label="Modèle du brief" style="{{ selectStyle }}"><option>[MODÈLE AVANCÉ]</option></select></div>
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Classement des sessions</strong><span style="font-size: 13px; color: var(--muted-fg)">Qui décide de l’ordre des cartes et de ce qui entre dans le temps choisi.</span></span><select aria-label="Classement des sessions" style="{{ selectStyle }}"><option>Jev</option><option>Règles fixes (score + durée)</option><option>Modèle IA choisi</option><option>Plus récents</option></select></div>
+<div style="{{ rowLast }}"><span style="flex: 1"><strong style="display: block">Repli si Jev est indisponible</strong><span style="font-size: 13px; color: var(--muted-fg)">Bascule automatiquement sur les règles fixes.</span></span><button role="switch" aria-checked="true" aria-label="Repli sur les règles fixes" style="width: 40px; height: 22px; border-radius: 99px; border: 0; background: var(--brand); position: relative; cursor: pointer; padding: 0"><span style="position: absolute; top: 3px; left: 21px; width: 16px; height: 16px; border-radius: 99px; background: #FFFFFF"></span></button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ secScore }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 720px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Score &amp; intérêts</h1>
+<div style="{{ cardStyle }}; padding: 18px 20px; gap: 16px">
+<sc-for list="{{ crit }}" as="c" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ c.label }}</span><strong>{{ c.value }} %</strong></div>
+<div style="height: 6px; border-radius: 99px; background: var(--muted); overflow: hidden"><div style="{{ c.bar }}"></div></div>
+</div>
+</sc-for>
+</div>
+<div style="{{ cardStyle }}; padding: 18px 20px; gap: 10px">
+<strong>Sujets</strong>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="{{ xChip }}">★ Agents de code</span><span style="{{ xChip }}">★ Claude Code</span><span style="{{ xChip }}">★ GCP / Cloud Run</span><span style="{{ xChip }}">● Postgres</span><span style="{{ xChip }}">● Workflows durables</span><span style="{{ xChip }}">● Sécurité supply chain</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ secOther }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 720px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">{{ secTitle }}</h1>
+<div style="{{ cardStyle }}">
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Base de données</strong><span style="font-size: 13px; color: var(--muted-fg); font-family: 'Geist Mono', monospace">~/.octofeed/data</span></span><button style="{{ outlineBtn }}">Ouvrir le dossier</button></div>
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Conserver les contenus lus</strong></span><select aria-label="Rétention" style="{{ selectStyle }}"><option>30 jours</option><option>90 jours</option><option>Toujours</option></select></div>
+<div style="{{ rowStyle }}"><span style="flex: 1"><strong style="display: block">Exporter</strong><span style="font-size: 13px; color: var(--muted-fg)">Sources (OPML), sauvegardés et notes (JSON).</span></span><button style="{{ outlineBtn }}">Exporter</button></div>
+<div style="{{ rowLast }}"><span style="flex: 1"><strong style="display: block">Version</strong><span style="font-size: 13px; color: var(--muted-fg)">[VERSION] · licence [À DÉFINIR]</span></span><a href="#" style="font-size: 13px">Contribuer sur GitHub</a></div>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"compact":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { uiLang: 'fr', sec: 'sources', type: 'all', sel: 's6', showAdd: true, active: {}, weight: {}, duration: 30 };
+  }
+  renderVals() {
+    var self = this, st = this.state, compact = !!this.props.compact;
+    var SRC = [
+      { id: 's1', cats: [['ia',78],['secu',14],['tooling',8]], folder: 'IA & agents', name: 'Simon Willison', url: 'simonwillison.net/atom', type: 'rss', freq: '1 h', w: 'boost', week: 9, status: 'ok' },
+      { id: 's2', cats: [['tooling',34],['ia',30],['data',18]], folder: 'IA & agents', name: 'Hacker News · Best', url: 'hnrss.org/best', type: 'rss', freq: '15 min', w: 'normal', week: 64, status: 'ok' },
+      { id: 's3', cats: [['ia',92],['data',8]], folder: 'IA & agents', name: '@ml_papers', url: 'x.com/ml_papers', type: 'x', freq: '15 min', w: 'reduce', week: 21, status: 'ok' },
+      { id: 's4', cats: [['cloud',88],['data',12]], folder: 'Cloud & infra', name: 'Google Cloud Blog', url: 'cloudblog.withgoogle.com/rss', type: 'rss', freq: '6 h', w: 'normal', week: 14, status: 'ok' },
+      { id: 's5', cats: [['cloud',61],['secu',22],['tooling',17]], folder: 'Cloud & infra', name: 'Liste X « Infra »', url: 'x.com/i/lists/…', type: 'x', freq: '15 min', w: 'boost', week: 112, status: 'slow' },
+      { id: 's6', cats: [['data',100]], folder: 'Cloud & infra', name: 'Postgres Weekly', url: 'postgresweekly.com/rss', type: 'rss', freq: '6 h', w: 'boost', week: 1, status: 'error' },
+      { id: 's7', cats: [['orga',55],['tooling',30],['ia',15]], folder: 'Généraliste', name: 'The Pragmatic Engineer', url: 'newsletter.pragmaticengineer.com', type: 'mail', freq: 'à réception', w: 'normal', week: 2, status: 'ok' },
+      { id: 's8', cats: [['tooling',44],['front',31],['secu',25]], folder: 'Généraliste', name: 'Lobsters', url: 'lobste.rs/rss', type: 'rss', freq: '1 h', w: 'reduce', week: 48, status: 'ok' },
+      { id: 's9', cats: [['front',100]], folder: 'Généraliste', name: 'CSS-Tricks', url: 'css-tricks.com/feed', type: 'rss', freq: '6 h', w: 'normal', week: 0, status: 'off' }
+    ];
+    var TYPE = { rss: 'RSS', x: 'X', mail: 'Newsletter' };
+    var CL = { ia: ['IA & agents', '#EDE9FE', '#5B21B6', '#8B5CF6'], cloud: ['Cloud & GCP', '#CFFAFE', '#155E75', '#06B6D4'], data: ['Data & Postgres', '#D1FAE5', '#065F46', '#10B981'], secu: ['Sécurité', '#FFE4E6', '#9F1239', '#F43F5E'], tooling: ['Dev tooling', '#F4F4F5', '#3F3F46', '#71717A'], front: ['Front-end', '#FFEDD5', '#9A3412', '#F97316'], orga: ['Équipe & orga', '#FEF9C3', '#854D0E', '#EAB308'] };
+    var GROUPS = { rss: 'Flux RSS & Atom', x: 'Comptes et listes X', mail: 'Newsletters' };
+    var COLORS = ['#1D4ED8', '#0E7490', '#047857', '#B45309', '#7C3AED', '#BE123C', '#334155', '#1D4ED8', '#0E7490'];
+    var WL = { boost: 'Boost', normal: 'Normal', reduce: 'Réduit' };
+    var isActive = function (s) { return st.active[s.id] === undefined ? s.status !== 'off' : st.active[s.id]; };
+    var weightOf = function (s) { return st.weight[s.id] || s.w; };
+    var statusStyle = function (k) {
+      var m = { ok: 'var(--ok-bg); color: var(--ok-fg)', slow: 'var(--warn-bg); color: var(--warn-fg)', error: 'var(--err-bg); color: var(--err-fg)', off: 'var(--muted); color: var(--muted-fg)' };
+      var dotc = { ok: '#16A34A', slow: '#A1A1AA', error: '#DC2626', off: '#D4D4D8' };
+      return 'display: inline-flex; align-items: center; gap: 6px; width: 84px; font-size: 12px; color: ' + (k === 'error' ? '#B91C1C; font-weight: 500' : 'var(--muted-fg)') + '; --dot: ' + dotc[k];
+    };
+    var STL = { ok: 'OK · 07:12', slow: 'Lent', error: 'Erreur', off: 'En pause' };
+    var deco = function (s, i) {
+      var on = isActive(s), w = weightOf(s), k = on ? s.status : 'off';
+      return Object.assign({}, s, {
+        topCats: s.cats.slice(0, 2).map(function (c, k) { return { label: (k ? '· ' : '') + CL[c[0]][0], style: 'font-size: 12px; color: var(--muted-fg); white-space: nowrap' }; }),
+        dist: s.cats.map(function (c) { return { label: CL[c[0]][0], pct: c[1], bar: 'height: 100%; border-radius: 99px; width: ' + c[1] + '%; background: #A1A1AA' }; }),
+        initial: s.type === 'x' ? 'X' : s.name.charAt(0), typeLabel: TYPE[s.type], active: on, weight: WL[w],
+        status: STL[k], statusStyle: statusStyle(k), isX: s.type === 'x',
+        iconStyle: 'width: 28px; height: 28px; flex: 0 0 auto; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--fg); background: var(--muted)',
+        weightStyle: 'width: 56px; font-size: 12px; color: ' + (w === 'normal' ? 'var(--muted-fg)' : 'var(--fg); font-weight: 500'),
+        switchStyle: 'width: 34px; height: 20px; flex: 0 0 auto; border-radius: 99px; border: 0; padding: 0; position: relative; cursor: pointer; background: ' + (on ? 'var(--brand)' : '#D4D4D8'),
+        knobStyle: 'position: absolute; top: 3px; left: ' + (on ? '17px' : '3px') + '; width: 14px; height: 14px; border-radius: 99px; background: #FFFFFF',
+        rowStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 9px 14px; border-top: 1px solid var(--border); ' + (st.sel === s.id ? 'background: var(--sidebar)' : '') + (on ? '' : '; opacity: 0.6'),
+        toggle: function () { var a = Object.assign({}, self.state.active); a[s.id] = !on; self.setState({ active: a }); },
+        pick: function () { self.setState({ sel: s.id }); },
+        bars: [3, 5, 2, 6, 4, 7, 5, 3, 6, 8, 4, 2, 5, (s.status === 'error' ? 0 : 6)].map(function (v, j) { var h = s.status === 'error' && j > 9 ? 2 : v * 5; return 'flex: 1; height: ' + h + 'px; border-radius: 3px; background: ' + (s.status === 'error' && j > 9 ? '#E4E4E7' : '#D4D4D8'); }),
+        hasError: s.status === 'error' && on,
+        errorTitle: 'HTTP 404 depuis 4 jours.', errorText: 'Le flux a sans doute changé d’adresse. Essaie « Détecter » sur le site pour le retrouver.'
+      });
+    };
+    var all = SRC.map(deco);
+    var shown = all.filter(function (s) { return st.type === 'all' || s.type === st.type; });
+    var folders = [];
+    ['rss', 'x', 'mail'].forEach(function (t) { if (shown.some(function (s) { return s.type === t; })) folders.push(t); });
+    var groups = folders.map(function (f) { var rows = shown.filter(function (s) { return s.type === f; }); return { name: GROUPS[f], count: rows.length, rows: rows }; });
+    var sel = all.filter(function (s) { return s.id === st.sel; })[0] || all[0];
+    var navItem = function (on) {
+      return compact
+        ? 'flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid ' + (on ? 'var(--brand-border)' : 'var(--border)') + '; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; background: ' + (on ? 'var(--brand-soft); color: var(--brand-fg)' : 'var(--bg); color: var(--fg)')
+        : 'height: 34px; padding: 0 10px; border-radius: 8px; border: 0; font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; text-align: left; background: ' + (on ? 'var(--brand-soft); color: var(--brand-fg); font-weight: 600' : 'transparent; color: var(--fg)');
+    };
+    var SECS = [['general', 'Général'], ['sources', 'Sources'], ['ai', 'IA & Jev'], ['score', 'Score & intérêts'], ['brief', 'Brief'], ['data', 'Données'], ['about', 'À propos']];
+    var errCount = all.filter(function (s) { return s.hasError; }).length;
+    var seg = function (on) { return 'height: 28px; padding: 0 10px; border-radius: 6px; border: 0; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; ' + (on ? 'background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,0.1)' : 'background: transparent; color: var(--muted-fg)'); };
+    var secTitles = { brief: 'Brief', data: 'Données & confidentialité', about: 'À propos' };
+    return {
+      wide: !compact,
+      headerStyle: 'display: flex; align-items: center; gap: 10px; padding: ' + (compact ? '12px 16px' : '12px 32px') + '; border-bottom: 1px solid var(--border)',
+      bodyStyle: 'flex: 1; width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; display: flex; ' + (compact ? 'flex-direction: column' : 'flex-wrap: wrap'),
+      navStyle: compact ? 'display: flex; gap: 6px; overflow-x: auto; padding: 12px 16px; border-bottom: 1px solid var(--border)' : 'flex: 0 1 220px; display: flex; flex-direction: column; gap: 2px; padding: 28px 16px 24px 32px; box-sizing: border-box',
+      mainStyle: 'flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: ' + (compact ? '18px 16px 32px' : '24px 32px 48px'),
+      sections: SECS.map(function (s) { return { label: s[1], badge: s[0] === 'sources' && errCount ? errCount : 0, style: navItem(st.sec === s[0]), pick: function () { self.setState({ sec: s[0] }); } }; }),
+      secSources: st.sec === 'sources', secGeneral: st.sec === 'general', secAi: st.sec === 'ai', secScore: st.sec === 'score',
+      secOther: ['brief', 'data', 'about'].indexOf(st.sec) >= 0, secTitle: secTitles[st.sec] || '',
+      activeCount: all.filter(function (s) { return s.active; }).length, totalCount: all.length, errCount: errCount,
+      showAdd: st.showAdd, toggleAdd: function () { self.setState({ showAdd: !self.state.showAdd }); },
+      types: [['all', 'Toutes'], ['rss', 'RSS'], ['x', 'X'], ['mail', 'Newsletters']].map(function (t) { return { label: t[1], count: all.filter(function (s) { return t[0] === 'all' || s.type === t[0]; }).length, style: seg(st.type === t[0]), pick: function () { self.setState({ type: t[0] }); } }; }),
+      groups: groups, sel: sel,
+      weights: ['reduce', 'normal', 'boost'].map(function (k) { return { label: WL[k], style: seg(weightOf(sel) === k) + '; width: 100%', pick: function () { var o = Object.assign({}, self.state.weight); o[sel.id] = k; self.setState({ weight: o }); } }; }),
+      uiLangs: [['fr', 'Français'], ['en', 'English']].map(function (l) { return { label: l[1], style: seg(st.uiLang === l[0]), pick: function () { self.setState({ uiLang: l[0] }); } }; }),
+      durations: [15, 30, 60].map(function (m) { return { label: m + ' min', style: seg(st.duration === m), pick: function () { self.setState({ duration: m }); } }; }),
+      crit: [['Pertinence pour ton profil', 40], ['Nouveauté vs déjà lu', 25], ['Signal (partages, débats)', 20], ['Densité du contenu', 15]].map(function (c) { return { label: c[0], value: c[1], bar: 'height: 100%; border-radius: 99px; background: var(--brand); width: ' + (c[1] * 2.5) + '%' }; }),
+      primaryBtn: 'height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--brand); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer',
+      outlineBtn: 'height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer',
+      ghostBtn: 'height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 13px; cursor: pointer',
+      selectStyle: 'height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit; font-size: 13px',
+      xChip: 'display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 99px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); font-size: 13px; font-weight: 500',
+      cardStyle: 'border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column',
+      rowStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border)',
+      rowLast: 'display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 18px'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+// Domain value types shared by the schema and the app (see docs/design/reference/types.ts).
+
+export type Locale = 'fr' | 'en'
+export type SummaryLocale = Locale | 'same' | 'original'
+export type SourceType = 'rss' | 'x' | 'newsletter'
+export type ItemKind = 'article' | 'x'
+export type CategoryId = 'ia' | 'cloud' | 'data' | 'secu' | 'tooling' | 'front' | 'orga'
+/** Rankers that call a model through its API, with a key saved in the settings. */
+export type ApiRankerProvider = 'anthropic' | 'openai' | 'google' | 'mistral'
+export type RankerId = 'jev' | 'rules' | 'llm' | 'recent' | ApiRankerProvider
+/** Services whose API key can be saved from the settings. */
+export type ApiKeyProvider = 'jev' | ApiRankerProvider
+export type SyncStatus = 'ok' | 'slow' | 'error' | 'off'
+/** boost = up to +10 points, reduce = up to -10 points. */
+export type SourceWeight = 'boost' | 'normal' | 'reduce'
+export type SuggestionStatus = 'pending' | 'adopted' | 'dismissed'
+export type ItemAction = 'summary_enough' | 'read_full' | 'saved' | 'skipped'
+export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
+export type AiProvider = 'claude-code' | 'codex'
+
+export const CATEGORY_IDS: readonly CategoryId[] = [
+  'ia',
+  'cloud',
+  'data',
+  'secu',
+  'tooling',
+  'front',
+  'orga',
+]
+
+export interface SyncError {
+  code: string
+  message: string
+  since: string
+}
+
+export interface XReply {
+  handle: string
+  displayName: string
+  text: string
+  role: 'author' | 'reply'
+}
+
+export interface Topic {
+  label: string
+  level: 'followed' | 'priority'
+}
+
+export interface ProfileAi {
+  provider: AiProvider
+  /** Model for the summary and score of each item. */
+  fastModel: string
+  /** Model for the daily brief. */
+  briefModel: string
+}
+
+export interface ProfileX {
+  mode: 'rsshub' | 'api' | 'none'
+  rsshubUrl?: string
+  lists: string[]
+}
+
+export interface ScoreWeights {
+  relevance: number
+  novelty: number
+  signal: number
+  density: number
+}
+
+export const DEFAULT_SCORE_WEIGHTS: ScoreWeights = { relevance: 40, novelty: 25, signal: 20, density: 15 }

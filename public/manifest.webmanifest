@@ -1,0 +1,11 @@
+{
+  "name": "Octofeed",
+  "short_name": "Octofeed",
+  "start_url": "/session",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#0B1F4D",
+  "icons": [
+    { "src": "/octofeed-app-icon-dark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
