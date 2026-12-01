@@ -1,4 +1,4 @@
-// Domain value types shared by the schema and the app (see docs/design/reference/types.ts).
+// Domain value types shared by the schema and the app.
 
 export type Locale = 'fr' | 'en'
 export type SummaryLocale = Locale | 'same' | 'original'

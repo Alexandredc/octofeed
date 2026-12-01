@@ -1,4 +1,4 @@
-/* Octofeed styles. Design tokens come from docs/design/design/tokens.css. */
+/* Octofeed styles: design tokens for the light and dark themes, then shared rules. */
 @layer ui-sdk;
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -229,7 +229,7 @@
   }
 }
 
-/* End of session (docs/design/end-of-session): orbit illustration and fade-in. */
+/* End of session: orbit illustration and fade-in. */
 @keyframes of-orbit   { to { transform: rotate(360deg); } }
 @keyframes of-counter { to { transform: rotate(-360deg); } }
 @keyframes of-bob     { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }

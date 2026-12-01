@@ -1,4 +1,4 @@
-// From the end-of-session kit (docs/design/end-of-session): the octopus with the session's topics in orbit.
+// The octopus with the session's topics in orbit, on the end-of-session screen.
 export interface OrbitTopic {
   label: string
   /** A --cat-* token, like "var(--cat-security)". */

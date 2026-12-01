@@ -8,14 +8,14 @@ Périmètre v1 : flux RSS/Atom + fil X (via RSSHub). Les newsletters viendront p
 ## Stack
 
 - TanStack Start (Router + Query), React 19, TypeScript strict
-- ui-sdk (`@ui-sdk/react`, comportements et ARIA sans styles) + Tailwind CSS v4 — tokens dans `docs/design/design/tokens.css`. Voir `AGENTS.md` avant d'y toucher.
+- ui-sdk (`@ui-sdk/react`, comportements et ARIA sans styles) + Tailwind CSS v4 — tokens (clair et sombre) en tête de `src/styles.css`. Voir `AGENTS.md` avant d'y toucher.
 - SQLite (fichier local) + Drizzle ORM via le client libSQL (`@libsql/client`). L'URL de base vient d'une variable d'environnement pour pouvoir passer plus tard à Turso sans changer le code.
 - AI SDK avec les CLI locaux, au choix dans les Réglages : Claude Code (`ai-sdk-provider-claude-code`) ou Codex CLI (`ai-sdk-provider-codex-cli`). Aucune clé API d'IA : l'app utilise les CLI déjà authentifiés sur la machine.
 - Jev (TypeSafe AI, `@typesafe-ai/sdk`) pour le classement des sessions, derrière l'interface `Ranker` (`src/server/ranking/`)
 - i18n : `fr` et `en`, libellés dans `reference/i18n/*.json`. Aucun texte en dur dans les composants.
 - Police : Geist et Geist Mono
 
-## Écrans (voir `specs/`)
+## Écrans
 
 1. Session — une carte à la fois (article ou post X), bouton « Suivant » principal, flèches clavier
 2. Liste — tableau ultra condensé de tous les contenus, une ligne par contenu
@@ -39,7 +39,7 @@ Périmètre v1 : flux RSS/Atom + fil X (via RSSHub). Les newsletters viendront p
 
 - `src/routes/` : une route par écran ; chaque loader appelle une server function.
 - `src/server/*.functions.ts` : server functions (validation zod) ; `*.server.ts` : code serveur seul ; `src/server/ingest/` : lecture des flux, X via RSSHub, analyse IA ; `src/server/ranking/` : moteurs de classement ; `src/server/ai/` : modèles CLI et prompts.
-- `src/i18n/{fr,en}.json` : libellés de l'app (copie étendue de `docs/design/reference/i18n/`). Pour en ajouter : `python3 -I scripts/i18n-merge.py labels.json`.
+- `src/i18n/{fr,en}.json` : libellés de l'app. Pour en ajouter : `python3 -I scripts/i18n-merge.py labels.json`.
 - Tests : Vitest à côté du code (`*.test.ts(x)`), base SQLite en mémoire via `src/test/db.ts`, rendu dans les providers via `src/test/render.tsx`.
 
 ## Conventions

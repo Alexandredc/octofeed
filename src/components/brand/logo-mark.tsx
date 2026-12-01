@@ -1,4 +1,4 @@
-/** The Octofeed "Dôme" mark, from docs/design/design/logo/octofeed-mark.svg. */
+/** The Octofeed "Dôme" mark (same drawing as public/favicon.svg). */
 export function LogoMark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">

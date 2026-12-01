@@ -1,4 +1,4 @@
-// Demo content from the design mockups (docs/design/reference/mock-data.ts), in French and English.
+// Demo content from the design mockups, in French and English.
 // Generated once from the kit, then maintained here.
 import type { DemoItem } from './demo-types.ts'
 

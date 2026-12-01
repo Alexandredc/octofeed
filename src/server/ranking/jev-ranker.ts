@@ -1,5 +1,5 @@
 // Jev (TypeSafe AI) ranker. Jev answers typed questions about one item at a time;
-// the order and the reasons are built here. See docs/design/specs/07-ranking-jev.md.
+// the order and the reasons are built here.
 import { noul, score, TypeSafeClient } from '@typesafe-ai/sdk'
 
 import { translate } from '../../i18n/messages.ts'

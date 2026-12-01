@@ -1,5 +1,5 @@
 // Octofeed database schema (SQLite through libSQL).
-// Domain model: docs/design/reference/types.ts. Imports use relative .ts paths so
+// Imports use relative .ts paths so
 // the CLI scripts in scripts/ can load this file with plain Node.
 import { sql } from 'drizzle-orm'
 import {
