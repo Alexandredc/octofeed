@@ -12,6 +12,7 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import { I18nProvider } from '@/i18n/i18n-provider'
 import { getUiPreferences } from '@/i18n/preferences.functions'
 import appCss from '../styles.css?url'
+import { Toaster } from '@/components/ui/toaster'
 
 interface RouterContext {
   queryClient: QueryClient
@@ -54,6 +55,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body>
         <I18nProvider locale={locale}>
           {children}
+          <Toaster />
         </I18nProvider>
         {import.meta.env.DEV && (
           <TanStackDevtools

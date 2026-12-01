@@ -249,3 +249,50 @@
 @media (prefers-reduced-motion: reduce) {
   .of-orbit, .of-counter, .of-bob, .of-leg, .of-twinkle, .of-shimmer, .of-fadeup { animation: none !important; }
 }
+
+/* Toast stack (src/components/ui/toaster.tsx), from the ui-sdk toast styling guide. */
+.toaster {
+  height: var(--toast-front-height);
+}
+.toaster[data-expanded] {
+  height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * 8px);
+}
+.toaster [data-slot="toast"] {
+  --y: calc(var(--toast-index) * -8px);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(100 - var(--toast-index));
+  overflow: hidden;
+  height: var(--toast-height);
+  translate: var(--toast-swipe-x, 0px) calc(var(--y) + var(--toast-swipe-y, 0px));
+  scale: calc(1 - var(--toast-index) * 0.05);
+  transition-property: translate, scale, opacity, height;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+}
+.toaster [data-slot="toast"]:not([data-front], [data-expanded]) {
+  height: var(--toast-front-height);
+}
+.toaster [data-slot="toast"][data-expanded] {
+  --y: calc(-1 * (var(--toast-offset) + var(--toast-index) * 8px));
+  scale: 1;
+}
+.toaster [data-slot="toast"][data-starting-style] {
+  transition: none;
+}
+.toaster [data-slot="toast"][data-starting-style][data-front] {
+  --y: 100%;
+}
+.toaster [data-slot="toast"]:is([data-starting-style]:not([data-front]), [data-ending-style]) {
+  opacity: 0;
+}
+.toaster [data-slot="toast"][data-swiping] {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toaster [data-slot="toast"] {
+    transition-property: opacity;
+  }
+}

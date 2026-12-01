@@ -165,6 +165,13 @@ export function SourcesSection({
   const { t, locale } = useI18n()
   const router = useRouter()
   const [list, setList] = useState(sources)
+  // Fresh loader data replaces the local list without remounting, so the open tab and the
+  // suggestions being decided stay as they are.
+  const [loaded, setLoaded] = useState(sources)
+  if (sources !== loaded) {
+    setLoaded(sources)
+    setList(sources)
+  }
   const [suggestionCount, setSuggestionCount] = useState(0)
 
   async function deleteOne(source: SourceSummary) {

@@ -260,6 +260,19 @@ export async function adoptSuggestion(db: Db, suggestionId: string, now: Date): 
   return id
 }
 
+/**
+ * Takes an adoption back: the suggestion is pending again, and the source goes only if this
+ * adoption created it (same feed, trial started at the adoption).
+ */
+export async function undoAdoption(db: Db, suggestionId: string): Promise<void> {
+  const [suggestion] = await db.select().from(sourceSuggestions).where(eq(sourceSuggestions.id, suggestionId))
+  if (suggestion?.status !== 'adopted' || !suggestion.decidedAt) return
+  await db
+    .delete(sources)
+    .where(and(eq(sources.url, suggestion.url), eq(sources.trialStartedAt, suggestion.decidedAt)))
+  await db.update(sourceSuggestions).set({ status: 'pending', decidedAt: null }).where(eq(sourceSuggestions.id, suggestionId))
+}
+
 export async function dismissSuggestion(db: Db, suggestionId: string, now: Date): Promise<void> {
   await db
     .update(sourceSuggestions)

@@ -18,6 +18,7 @@ import { Meter } from '@ui-sdk/react/meter'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SearchSelect } from '@/components/ui/search-select'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Toggle } from '@/components/ui/toggle'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -40,13 +41,26 @@ export function isRelevant(item: ItemView, inSession: Set<string>): boolean {
   return inSession.has(item.id) || (item.score ?? 0) >= RELEVANT_MIN_SCORE
 }
 
-export function filterItems(items: ItemView[], query: string, kind: KindFilter): ItemView[] {
+/** Value of the source filter that keeps every source. */
+export const ALL_SOURCES = 'all'
+
+export function filterItems(items: ItemView[], query: string, kind: KindFilter, sourceId: string = ALL_SOURCES): ItemView[] {
   const needle = query.trim().toLowerCase()
   return items.filter((item) => {
     if (kind !== 'all' && item.kind !== kind) return false
+    if (sourceId !== ALL_SOURCES && item.sourceId !== sourceId) return false
     if (!needle) return true
     return [item.title, item.tldr ?? '', item.sourceName, item.author ?? ''].some((field) => field.toLowerCase().includes(needle))
   })
+}
+
+/** The sources that have items in the list, sorted by name. */
+export function sourcesOf(items: ItemView[], locale: string): { value: string; label: string }[] {
+  const names = new Map<string, string>()
+  for (const item of items) if (!names.has(item.sourceId)) names.set(item.sourceId, item.sourceName)
+  return [...names]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale, { sensitivity: 'base' }))
 }
 
 export function ListScreen({ list }: { list: ListView }) {
@@ -54,6 +68,7 @@ export function ListScreen({ list }: { list: ListView }) {
   const [items, setItems] = useState(list.items)
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<KindFilter>('all')
+  const [sourceId, setSourceId] = useState<string>(ALL_SOURCES)
   const [readFilter, setReadFilter] = useState<ReadFilter>('unread')
   const [relevantOnly, setRelevantOnly] = useState(false)
   const [previewId, setPreviewId] = useState<string | null>(null)
@@ -64,16 +79,20 @@ export function ListScreen({ list }: { list: ListView }) {
 
   const visible = useMemo(
     () =>
-      filterItems(items, query, kind).filter(
+      filterItems(items, query, kind, sourceId).filter(
         (item) =>
           (readFilter === 'all' || item.action === null) &&
           (!relevantOnly || isRelevant(item, inSession)),
       ),
-    [items, query, kind, readFilter, relevantOnly, inSession],
+    [items, query, kind, sourceId, readFilter, relevantOnly, inSession],
   )
   const inScope = useMemo(
-    () => filterItems(items, query, kind).filter((item) => !relevantOnly || isRelevant(item, inSession)),
-    [items, query, kind, relevantOnly, inSession],
+    () => filterItems(items, query, kind, sourceId).filter((item) => !relevantOnly || isRelevant(item, inSession)),
+    [items, query, kind, sourceId, relevantOnly, inSession],
+  )
+  const sourceOptions = useMemo(
+    () => [{ value: ALL_SOURCES, label: t('listUi.allSources') }, ...sourcesOf(items, locale)],
+    [items, locale, t],
   )
   const preview = items.find((item) => item.id === previewId) ?? null
   const keepFocus = useRef(false)
@@ -180,6 +199,19 @@ export function ListScreen({ list }: { list: ListView }) {
             { value: 'article', label: t('session.articles') },
             { value: 'x', label: 'X' },
           ]}
+        />
+        <SearchSelect
+          aria-label={t('listUi.sourceFilter')}
+          searchLabel={t('listUi.sourceSearch')}
+          searchPlaceholder={t('listUi.sourceSearchPh')}
+          emptyText={t('listUi.sourceNone')}
+          value={sourceId}
+          onChange={(next) => {
+            setSourceId(next)
+            setFocused(0)
+          }}
+          options={sourceOptions}
+          className="w-auto max-w-56 min-w-40"
         />
         <SegmentedControl
           aria-label={t('listUi.readFilter')}

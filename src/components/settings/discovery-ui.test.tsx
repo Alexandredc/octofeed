@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderInApp } from '@/test/render'
+import { Toaster, toast } from '@/components/ui/toaster'
 import { SourceSuggestions } from './source-suggestions'
 import { TrialReviews } from './trial-reviews'
 
@@ -10,6 +11,7 @@ const getSuggestions = vi.fn()
 const requestSuggestions = vi.fn()
 const adoptSourceSuggestion = vi.fn(async (_: unknown) => ({ sourceId: 'new' }))
 const dismissSourceSuggestion = vi.fn(async (_: unknown) => {})
+const undoSourceAdoption = vi.fn(async (_: unknown) => {})
 const getTrialReviews = vi.fn()
 const keepSource = vi.fn(async (_: unknown) => {})
 const removeSource = vi.fn(async (_: unknown) => {})
@@ -19,6 +21,7 @@ vi.mock('@/server/discovery.functions', () => ({
   requestSuggestions: () => requestSuggestions(),
   adoptSourceSuggestion: (input: unknown) => adoptSourceSuggestion(input),
   dismissSourceSuggestion: (input: unknown) => dismissSourceSuggestion(input),
+  undoSourceAdoption: (input: unknown) => undoSourceAdoption(input),
   getTrialReviews: () => getTrialReviews(),
   keepSource: (input: unknown) => keepSource(input),
 }))
@@ -37,6 +40,7 @@ const suggestion = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  toast.dismiss()
 })
 
 describe('SourceSuggestions', () => {
@@ -44,7 +48,13 @@ describe('SourceSuggestions', () => {
     getSuggestions.mockResolvedValue({ pending: [suggestion], lastRunAt: '2026-12-01T07:00:00.000Z', running: false, demo: false })
     const onAdopted = vi.fn()
     const onCountChange = vi.fn()
-    renderInApp(<SourceSuggestions onAdopted={onAdopted} onCountChange={onCountChange} />, { path: '/settings' })
+    renderInApp(
+      <>
+        <SourceSuggestions onAdopted={onAdopted} onCountChange={onCountChange} />
+        <Toaster />
+      </>,
+      { path: '/settings' },
+    )
 
     expect(await screen.findByText('Proche de ce que tu lis sur Postgres.')).toBeInTheDocument()
     expect(onCountChange).toHaveBeenLastCalledWith(1)
@@ -53,6 +63,44 @@ describe('SourceSuggestions', () => {
     expect(adoptSourceSuggestion).toHaveBeenCalledWith({ data: { id: 's1' } })
     expect(await screen.findByText('Fresh Dev est à l’essai pour 2 semaines.')).toBeInTheDocument()
     expect(onAdopted).toHaveBeenCalled()
+    // The card stays, its button greyed out, and no longer counts as a pending suggestion.
+    expect(screen.getByText('Proche de ce que tu lis sur Postgres.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Adoptée' })).toBeDisabled()
+    expect(onCountChange).toHaveBeenLastCalledWith(0)
+  })
+
+  it('takes an adoption back from the card', async () => {
+    getSuggestions.mockResolvedValue({ pending: [suggestion], lastRunAt: null, running: false, demo: false })
+    const onAdopted = vi.fn()
+    renderInApp(
+      <>
+        <SourceSuggestions onAdopted={onAdopted} />
+        <Toaster />
+      </>,
+      { path: '/settings' },
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Adopter Fresh Dev à l’essai' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuler l’adoption de Fresh Dev' }))
+
+    expect(undoSourceAdoption).toHaveBeenCalledWith({ data: { id: 's1' } })
+    expect(await screen.findByText('Fresh Dev n’est plus dans tes sources.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Adopter Fresh Dev à l’essai' })).toBeEnabled()
+    expect(onAdopted).toHaveBeenCalledTimes(2)
+  })
+
+  it('takes an adoption back from the toast', async () => {
+    getSuggestions.mockResolvedValue({ pending: [suggestion], lastRunAt: null, running: false, demo: false })
+    renderInApp(
+      <>
+        <SourceSuggestions onAdopted={() => {}} />
+        <Toaster />
+      </>,
+      { path: '/settings' },
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Adopter Fresh Dev à l’essai' }))
+    await screen.findByText('Fresh Dev est à l’essai pour 2 semaines.')
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    await waitFor(() => expect(undoSourceAdoption).toHaveBeenCalledWith({ data: { id: 's1' } }))
   })
 
   it('dismisses a suggestion for good', async () => {

@@ -322,7 +322,12 @@
     "moreActions": "Plus d’actions",
     "colKind": "Type",
     "kindX": "Post X",
-    "kindArticle": "Article"
+    "kindArticle": "Article",
+    "sourceFilter": "Filtrer par source",
+    "allSources": "Toutes les sources",
+    "sourceSearch": "Chercher une source",
+    "sourceSearchPh": "Chercher une source…",
+    "sourceNone": "Aucune source trouvée."
   },
   "settingsUi": {
     "nav": "Rubriques des réglages",
@@ -702,7 +707,13 @@
     },
     "tabsLabel": "Sources",
     "tabMine": "Mes sources",
-    "tabDiscover": "À découvrir"
+    "tabDiscover": "À découvrir",
+    "adoptedShort": "Adoptée",
+    "undo": "Annuler",
+    "undoAria": "Annuler l’adoption de {name}",
+    "undone": "{name} n’est plus dans tes sources.",
+    "undoError": "Impossible d’annuler l’adoption. Réessaie.",
+    "adoptError": "Impossible d’adopter {name}. Réessaie."
   },
   "sessionEnd": {
     "kicker": "{date} · session de {minutes} min",
@@ -720,5 +731,9 @@
     "viewList": "Voir la liste",
     "replay": "Revoir la session",
     "illustration": "Le poulpe Octofeed entouré des sujets de la session, qui tournent en orbite"
+  },
+  "toast": {
+    "close": "Fermer la notification",
+    "pending": "En cours…"
   }
 }

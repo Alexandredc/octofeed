@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { sourceSuggestions } from '../db/schema.ts'
 import { getReadyDb, isDemoMode } from './db.server.ts'
 import { runSuggestionsNow, suggestionsRunning } from './discovery/run.server.ts'
-import { adoptSuggestion, dismissSuggestion, keepTrialSource, trialReviews } from './discovery/suggest.ts'
+import { adoptSuggestion, dismissSuggestion, keepTrialSource, trialReviews, undoAdoption } from './discovery/suggest.ts'
 import { getProfile } from './items.server.ts'
 
 export const getSuggestions = createServerFn({ method: 'GET' }).handler(async () => {
@@ -30,6 +30,10 @@ const idInput = z.object({ id: z.string().min(1) })
 export const adoptSourceSuggestion = createServerFn({ method: 'POST' })
   .validator(idInput)
   .handler(async ({ data }) => ({ sourceId: await adoptSuggestion(await getReadyDb(), data.id, new Date()) }))
+
+export const undoSourceAdoption = createServerFn({ method: 'POST' })
+  .validator(idInput)
+  .handler(async ({ data }) => undoAdoption(await getReadyDb(), data.id))
 
 export const dismissSourceSuggestion = createServerFn({ method: 'POST' })
   .validator(idInput)

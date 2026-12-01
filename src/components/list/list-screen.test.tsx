@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ItemView } from '@/lib/item-view'
 import { renderInApp } from '@/test/render'
-import { filterItems, ListScreen } from './list-screen'
+import { filterItems, ListScreen, sourcesOf } from './list-screen'
 
 const recordItemAction = vi.fn(async (_: unknown) => {})
 const markItemsRead = vi.fn(async (_: unknown) => ({ marked: 0 }))
@@ -50,6 +50,26 @@ describe('filterItems', () => {
     expect(filterItems(list, '', 'x').map((i) => i.id)).toEqual(['b'])
     expect(filterItems(list, 'postgres', 'all').map((i) => i.id)).toEqual(['a'])
     expect(filterItems(list, 'SECU_daily', 'all').map((i) => i.id)).toEqual(['b'])
+  })
+
+  it('keeps only the chosen source', () => {
+    const mixed = [item('a', { sourceId: 'vercel' }), item('b', { sourceId: 'lwn' })]
+    expect(filterItems(mixed, '', 'all', 'vercel').map((i) => i.id)).toEqual(['a'])
+    expect(filterItems(mixed, '', 'all', 'all').map((i) => i.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('sourcesOf', () => {
+  it('lists each source once, sorted by name', () => {
+    const list = [
+      item('a', { sourceId: 'v', sourceName: 'Vercel News' }),
+      item('b', { sourceId: 'l', sourceName: 'lwn.net' }),
+      item('c', { sourceId: 'v', sourceName: 'Vercel News' }),
+    ]
+    expect(sourcesOf(list, 'fr')).toEqual([
+      { value: 'l', label: 'lwn.net' },
+      { value: 'v', label: 'Vercel News' },
+    ])
   })
 })
 
@@ -170,6 +190,26 @@ describe('ListScreen', () => {
   it('shows a compact dash for items not scored yet', async () => {
     renderInApp(<ListScreen list={{ items: [item('a', { score: null })], sessionItemIds: [] }} />, { path: '/list' })
     expect(await screen.findByRole('img', { name: 'Pas encore noté' })).toHaveTextContent('–')
+  })
+
+  it('filters the table by source', async () => {
+    renderInApp(
+      <ListScreen
+        list={{
+          items: [item('a', { sourceId: 'v', sourceName: 'Vercel News' }), item('b', { sourceId: 'l', sourceName: 'LWN' })],
+          sessionItemIds: [],
+        }}
+      />,
+      { path: '/list' },
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrer par source' }))
+    await userEvent.type(await screen.findByRole('combobox', { name: 'Chercher une source' }), 'verc')
+    expect(screen.queryByRole('option', { name: 'LWN' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('option', { name: 'Vercel News' }))
+    expect(screen.getByText('Title a')).toBeInTheDocument()
+    expect(screen.queryByText('Title b')).not.toBeInTheDocument()
+    expect(screen.getByText('1 article à lire')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filtrer par source' })).toHaveTextContent('Vercel News')
   })
 
   it('says when the search matches nothing', async () => {

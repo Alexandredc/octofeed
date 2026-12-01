@@ -13,6 +13,7 @@ import {
   keepTrialSource,
   suggestionsDue,
   trialReviews,
+  undoAdoption,
 } from './suggest.ts'
 import type { SuggestionCandidate } from './suggest.ts'
 
@@ -103,6 +104,21 @@ describe('trial', () => {
     expect(source).toMatchObject({ url: 'https://fresh.dev/feed.xml', trialStartedAt: NOW.toISOString() })
     const [suggestion] = await db.select().from(sourceSuggestions)
     expect(suggestion?.status).toBe('adopted')
+  })
+
+  it('undoing an adoption removes the trial source and offers the suggestion again', async () => {
+    await adoptFresh()
+    await undoAdoption(db, 's1')
+    expect((await db.select().from(sources)).map((source) => source.id)).toEqual(['mine'])
+    const [suggestion] = await db.select().from(sourceSuggestions)
+    expect(suggestion).toMatchObject({ status: 'pending', decidedAt: null })
+  })
+
+  it('undoing keeps a source the reader already had before adopting', async () => {
+    await db.insert(sources).values({ id: 'had-it', type: 'rss', name: 'Fresh', url: 'https://fresh.dev/feed.xml' })
+    await adoptFresh()
+    await undoAdoption(db, 's1')
+    expect((await db.select().from(sources)).map((source) => source.id).sort()).toEqual(['had-it', 'mine'])
   })
 
   it('asks for a decision after 14 days, with how the source did, until it is kept', async () => {

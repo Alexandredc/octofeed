@@ -54,7 +54,6 @@ export function SettingsScreen({ data, section, theme }: { data: SettingsData; s
           {section === 'general' && <GeneralSection profile={profile} save={save} theme={theme} />}
           {section === 'sources' && (
             <SourcesSection
-              key={data.sources.map((source) => `${source.id}:${source.lastSyncAt}:${source.status}`).join('|')}
               sources={data.sources}
               profile={profile}
               save={save}

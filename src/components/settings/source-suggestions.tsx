@@ -1,7 +1,8 @@
-import { Plus, Sparkles, X } from 'lucide-react'
+import { Check, Plus, RotateCcw, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toaster'
 import { useI18n } from '@/i18n/i18n-provider'
 import { shortDate } from '@/lib/format'
 import {
@@ -9,6 +10,7 @@ import {
   dismissSourceSuggestion,
   getSuggestions,
   requestSuggestions,
+  undoSourceAdoption,
 } from '@/server/discovery.functions'
 
 type SuggestionsState = Awaited<ReturnType<typeof getSuggestions>>
@@ -34,6 +36,7 @@ export function SourceSuggestions({
   const [state, setState] = useState<SuggestionsState | null>(null)
   const [searching, setSearching] = useState(false)
   const [message, setMessage] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null)
+  const [adopted, setAdopted] = useState<ReadonlySet<string>>(new Set())
 
   async function load() {
     try {
@@ -61,10 +64,44 @@ export function SourceSuggestions({
     setSearching(false)
   }
 
+  function markAdopted(id: string, on: boolean) {
+    setAdopted((current) => {
+      const next = new Set(current)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
+
+  // The card stays, greyed out, so the adoption can be taken back from it or from the toast.
   async function adopt(suggestion: Suggestion) {
-    setState((current) => current && { ...current, pending: current.pending.filter((entry) => entry.id !== suggestion.id) })
-    await adoptSourceSuggestion({ data: { id: suggestion.id } })
-    setMessage({ text: t('discovery.adopted', { name: suggestion.name }), tone: 'ok' })
+    markAdopted(suggestion.id, true)
+    try {
+      await adoptSourceSuggestion({ data: { id: suggestion.id } })
+    } catch (error) {
+      console.error('Could not adopt the suggestion', error)
+      markAdopted(suggestion.id, false)
+      toast.error(t('discovery.adoptError', { name: suggestion.name }))
+      return
+    }
+    toast.success(t('discovery.adopted', { name: suggestion.name }), {
+      id: `adopt-${suggestion.id}`,
+      action: { label: t('discovery.undo'), onAction: () => undo(suggestion) },
+    })
+    onAdopted()
+  }
+
+  async function undo(suggestion: Suggestion) {
+    try {
+      await undoSourceAdoption({ data: { id: suggestion.id } })
+    } catch (error) {
+      console.error('Could not undo the adoption', error)
+      toast.error(t('discovery.undoError'))
+      return
+    }
+    markAdopted(suggestion.id, false)
+    toast.dismiss(`adopt-${suggestion.id}`)
+    toast(t('discovery.undone', { name: suggestion.name }))
     onAdopted()
   }
 
@@ -74,7 +111,7 @@ export function SourceSuggestions({
   }
 
   const pending = state?.pending ?? []
-  const count = pending.length
+  const count = pending.filter((suggestion) => !adopted.has(suggestion.id)).length
 
   useEffect(() => {
     onCountChange?.(count)
@@ -110,7 +147,11 @@ export function SourceSuggestions({
       {pending.length > 0 ? (
         <ul className="grid gap-2 sm:grid-cols-2">
           {pending.map((suggestion) => (
-            <li key={suggestion.id} className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3">
+            <li
+              key={suggestion.id}
+              data-adopted={adopted.has(suggestion.id) ? '' : undefined}
+              className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3 transition-colors data-adopted:bg-muted/50"
+            >
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-semibold">{suggestion.name}</p>
                 <a
@@ -124,23 +165,43 @@ export function SourceSuggestions({
               </div>
               <p className="flex-1 text-[13px] text-muted-foreground">{suggestion.reason}</p>
               <div className="flex gap-2">
-                <Button
-                  className="h-8 px-3 text-[13px]"
-                  aria-label={t('discovery.adoptAria', { name: suggestion.name })}
-                  onClick={() => adopt(suggestion)}
-                >
-                  <Plus aria-hidden="true" />
-                  {t('discovery.adopt')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="h-8 px-2.5 text-[13px]"
-                  aria-label={t('discovery.dismissAria', { name: suggestion.name })}
-                  onClick={() => dismiss(suggestion)}
-                >
-                  <X aria-hidden="true" />
-                  {t('discovery.dismiss')}
-                </Button>
+                {adopted.has(suggestion.id) ? (
+                  <>
+                    <Button disabled className="h-8 px-3 text-[13px] disabled:opacity-60">
+                      <Check aria-hidden="true" />
+                      {t('discovery.adoptedShort')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="h-8 px-2.5 text-[13px]"
+                      aria-label={t('discovery.undoAria', { name: suggestion.name })}
+                      onClick={() => undo(suggestion)}
+                    >
+                      <RotateCcw aria-hidden="true" />
+                      {t('discovery.undo')}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      className="h-8 px-3 text-[13px]"
+                      aria-label={t('discovery.adoptAria', { name: suggestion.name })}
+                      onClick={() => adopt(suggestion)}
+                    >
+                      <Plus aria-hidden="true" />
+                      {t('discovery.adopt')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="h-8 px-2.5 text-[13px]"
+                      aria-label={t('discovery.dismissAria', { name: suggestion.name })}
+                      onClick={() => dismiss(suggestion)}
+                    >
+                      <X aria-hidden="true" />
+                      {t('discovery.dismiss')}
+                    </Button>
+                  </>
+                )}
               </div>
             </li>
           ))}

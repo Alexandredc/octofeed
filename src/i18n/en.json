@@ -322,7 +322,12 @@
     "moreActions": "More actions",
     "colKind": "Type",
     "kindX": "X post",
-    "kindArticle": "Article"
+    "kindArticle": "Article",
+    "sourceFilter": "Filter by source",
+    "allSources": "All sources",
+    "sourceSearch": "Search sources",
+    "sourceSearchPh": "Search sources…",
+    "sourceNone": "No source found."
   },
   "settingsUi": {
     "nav": "Settings sections",
@@ -702,7 +707,13 @@
     },
     "tabsLabel": "Sources",
     "tabMine": "My sources",
-    "tabDiscover": "Discover"
+    "tabDiscover": "Discover",
+    "adoptedShort": "Adopted",
+    "undo": "Undo",
+    "undoAria": "Undo adopting {name}",
+    "undone": "{name} is no longer in your sources.",
+    "undoError": "Could not undo the adoption. Try again.",
+    "adoptError": "Could not adopt {name}. Try again."
   },
   "sessionEnd": {
     "kicker": "{date} · {minutes}-min session",
@@ -720,5 +731,9 @@
     "viewList": "View list",
     "replay": "Replay session",
     "illustration": "The Octofeed octopus surrounded by this session’s topics, orbiting around it"
+  },
+  "toast": {
+    "close": "Close notification",
+    "pending": "Working…"
   }
 }
