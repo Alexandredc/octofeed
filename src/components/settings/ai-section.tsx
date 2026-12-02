@@ -1,11 +1,13 @@
+import { useRouter } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import type { ProfileRow } from '@/db/schema'
-import type { AiProvider, ApiRankerProvider, RankerId } from '@/db/types'
+import type { AiProvider, ApiRankerProvider, RankerId, VoiceKeyProvider } from '@/db/types'
 import { API_RANKER_MODELS, defaultApiModel, isApiRanker } from '@/server/ranking/api-models'
-import type { ApiKeyStatus } from '@/server/secrets/api-keys.server'
+import type { ApiKeyStatus, VoiceKey } from '@/server/secrets/api-keys.server'
 import { ApiKeyField } from './api-key-field'
+import { VoiceKeys } from './voice-keys'
 import { RadioCards } from '@/components/ui/radio-cards'
 import { Select } from '@/components/ui/select'
 import { useI18n } from '@/i18n/i18n-provider'
@@ -128,14 +130,23 @@ export function AiSection({
   save,
   detected,
   apiKeys: initialKeys,
+  voiceKeys: initialVoiceKeys,
 }: {
   profile: ProfileRow
   save: (patch: ProfileUpdate) => Promise<void>
   detected: Record<AiProvider, boolean>
   apiKeys: ApiKeyStatus[]
+  voiceKeys: Record<VoiceKeyProvider, VoiceKey[]>
 }) {
   const { t } = useI18n()
-  const [apiKeys, setApiKeys] = useState(initialKeys)
+  const router = useRouter()
+  const [apiKeys, setKeyStatuses] = useState(initialKeys)
+  const [voiceKeys, setVoiceKeys] = useState(initialVoiceKeys)
+  // Other sections, like the matinal voice in Brief, read the keys from the loader.
+  function setApiKeys(next: ApiKeyStatus[]) {
+    setKeyStatuses(next)
+    void router.invalidate()
+  }
   const modelFor = (provider: ApiRankerProvider) => profile.rankerModels[provider] ?? defaultApiModel(provider)
   const rankerKey = profile.ranker === 'jev' || isApiRanker(profile.ranker) ? apiKeys.find((key) => key.provider === profile.ranker) : undefined
 
@@ -220,9 +231,24 @@ export function AiSection({
         </div>
       </Section>
 
+      <Section title={t('matinal.keysTitle')} description={t('matinal.keysIntro')}>
+        {VOICE_PROVIDERS.map((provider) => (
+          <VoiceKeys
+            key={provider}
+            provider={provider}
+            keys={voiceKeys[provider]}
+            onChange={({ statuses, ...lists }) => {
+              setVoiceKeys(lists)
+              setApiKeys(statuses)
+            }}
+          />
+        ))}
+      </Section>
     </div>
   )
 }
+
+const VOICE_PROVIDERS = ['openai', 'google'] as const
 
 const RANKERS: RankerId[] = ['rules', 'recent', 'jev', 'llm', 'anthropic', 'openai', 'google', 'mistral']
 

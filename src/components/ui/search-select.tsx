@@ -84,7 +84,7 @@ function SearchSelect<T extends string>({
               key={option.value}
               value={option.value}
               label={option.label}
-              className="flex cursor-default items-center justify-between gap-3 rounded-md px-2 py-1.5 outline-none select-none data-highlighted:bg-muted data-selected:font-medium"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-1.5 outline-none select-none data-highlighted:bg-muted data-selected:font-medium"
             >
               <span className="truncate">{option.label}</span>
               <ComboboxItemIndicator>

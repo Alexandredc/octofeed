@@ -6,10 +6,11 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { I18nProvider } from '@/i18n/i18n-provider'
 import type { Locale } from '@/i18n/messages'
+import { TOUR_SEEN_KEY } from '@/components/help/help-menu'
 import { AppHeader } from './app-header'
 
 function renderHeaderAt(path: string, locale: Locale = 'fr') {
@@ -30,15 +31,24 @@ function renderHeaderAt(path: string, locale: Locale = 'fr') {
   )
 }
 
+beforeEach(() => window.localStorage.setItem(TOUR_SEEN_KEY, 'seen'))
+
 describe('AppHeader', () => {
-  it('shows the four sections and marks the current one', async () => {
+  it('shows the three sections, the settings icon, and marks the current one', async () => {
     renderHeaderAt('/stats')
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
     expect(nav).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Statistiques' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Session' })).not.toHaveAttribute('aria-current')
     expect(screen.getByRole('link', { name: 'Liste' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Réglages' })).toBeInTheDocument()
+    const settings = screen.getByRole('link', { name: 'Réglages' })
+    expect(nav).not.toContainElement(settings)
+    expect(settings).toHaveAttribute('href', '/settings')
+  })
+
+  it('marks the settings icon on the settings page', async () => {
+    renderHeaderAt('/settings')
+    expect(await screen.findByRole('link', { name: 'Réglages' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('renders the contextual control and the labels in English', async () => {

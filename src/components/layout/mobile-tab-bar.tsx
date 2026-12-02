@@ -22,6 +22,7 @@ export function MobileTabBar() {
         <Link
           key={to}
           to={to}
+          data-tour={to.slice(1)}
           className="flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground"
           activeProps={{ className: 'text-brand-soft-foreground', 'aria-current': 'page' }}
         >

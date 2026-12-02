@@ -29,6 +29,20 @@
       "when": 1796113930204,
       "tag": "0003_slimy_leo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796210917670,
+      "tag": "0004_graceful_living_tribunal",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796236939135,
+      "tag": "0005_bent_dragon_lord",
+      "breakpoints": true
     }
   ]
 }

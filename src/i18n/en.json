@@ -572,7 +572,24 @@
       "tooShort": "This key looks incomplete.",
       "fieldLabel": "{name} API key",
       "missingHint": "Paste your key to turn this engine on. It is encrypted in your local database.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "keepsCurrent": "The current key (…{hint}) stays active until you save another one."
+    },
+    "voiceKeys": {
+      "title": "{name} keys",
+      "mainName": "Main key",
+      "defaultName": "Key {n}",
+      "first": "Used first",
+      "backup": "Backup {n}",
+      "addBackup": "Add a backup key",
+      "add": "Add",
+      "nameLabel": "Key name",
+      "keyLabel": "API key",
+      "rename": "Rename {name}",
+      "remove": "Remove {name}",
+      "removeConfirm": "Remove the key “{name}”? If it is the first one, the next takes its place.",
+      "fallbackHint": "When a key’s quota runs out, the matinal moves on to the next one, in this order.",
+      "googleProjects": "Google counts the quota per project: create each key in a different project, or they run out together."
     }
   },
   "onboarding": {
@@ -735,5 +752,165 @@
   "toast": {
     "close": "Close notification",
     "pending": "Working…"
+  },
+  "matinal": {
+    "label": "Audio matinal",
+    "title": "Your matinal",
+    "pitch": "Today’s stories told by a voice, about 10 minutes.",
+    "prepare": "Prepare",
+    "retry": "Try again",
+    "remake": "Remake",
+    "preparing": "Preparing: writing the script, then recording, 1 to 3 minutes…",
+    "errors": {
+      "no-items": "Nothing to talk about yet: no item analysed today.",
+      "no-key": "The chosen voice needs an API key: add it in Settings › AI, or pick the Mac’s voice.",
+      "failed": "The matinal could not be prepared. Try again, or check the log with octofeed logs.",
+      "timeout": "Preparation took more than 10 minutes and was stopped. Try again, or check the log with octofeed logs.",
+      "interrupted": "Preparation was cut short by a server stop. Start it again.",
+      "quota": "The {provider} quota is used up on all your keys: the matinal cannot be recorded until they renew, usually the next day. Add a backup key in Settings › AI, or pick the Mac voice until then."
+    },
+    "play": "Play the matinal",
+    "pause": "Pause",
+    "previous": "Previous chapter",
+    "next": "Next chapter",
+    "speed": "Playback speed: {speed}×",
+    "position": "Position in the chapter",
+    "summary": "{topics} stories · {minutes} min",
+    "chapterOf": "Chapter {current} of {total}",
+    "intro": "Intro",
+    "outro": "Sign-off",
+    "chapters": "Chapters",
+    "openItem": "Open “{title}”",
+    "settingsTitle": "Audio matinal",
+    "settingsIntro": "Your AI CLI writes a script of about 10 minutes from today’s session, then a voice reads it. Listen with the “Matinal” button at the top of the screen.",
+    "auto": "Prepare every morning",
+    "autoHint": "At the brief time, on the chosen days, while the app runs.",
+    "voice": "Voice",
+    "voices": {
+      "system": "Mac voice (free, offline)",
+      "openai": "OpenAI (gpt-4o-mini-tts)",
+      "google": "Gemini (TTS)"
+    },
+    "voiceHints": {
+      "system": "For a more natural voice, download a “Premium” voice in System Settings › Accessibility › Spoken Content.",
+      "openai": "Natural voice, about €0.15 per matinal, with your OpenAI key.",
+      "google": "Natural voice, a few cents per matinal, with your Gemini key."
+    },
+    "voiceNeedsKey": "This voice has no API key anymore: add it in Settings › AI, or pick the Mac’s voice.",
+    "keysTitle": "Matinal voice",
+    "keysIntro": "For a more natural voice than the Mac’s, add an OpenAI or Gemini key, then pick the voice in Settings › Brief. Only the script text is sent to the service.",
+    "moreVoices": "Add an OpenAI or Gemini key in Settings › AI for more voices.",
+    "closePanel": "Close the panel",
+    "stop": "Stop the matinal",
+    "short": "Matinal",
+    "notReady": "Not ready yet",
+    "preparingShort": "Preparing…",
+    "errorShort": "Failed, try again",
+    "howItWorks": "Your AI writes a script of about 10 minutes from today’s session, then a voice reads it. Playback carries on when you switch pages.",
+    "previewText": "Hi, I’m {name}. This is my voice for your matinal.",
+    "tones": {
+      "warm": "warm",
+      "bright": "bright",
+      "calm": "calm",
+      "clear": "clear",
+      "deep": "deep",
+      "even": "even",
+      "expressive": "expressive",
+      "firm": "firm",
+      "friendly": "friendly",
+      "gentle": "gentle",
+      "informative": "informative",
+      "lively": "lively",
+      "mature": "mature",
+      "smooth": "smooth",
+      "soft": "soft",
+      "upbeat": "upbeat"
+    },
+    "cast": {
+      "host": "Host voice",
+      "hostHint": "It reads the intro, the outro and the transitions.",
+      "perTopic": "One columnist per topic",
+      "perTopicHint": "The host hands over to a different columnist for each topic: security, cloud, front-end…",
+      "columnists": "Columnists by topic",
+      "columnistFor": "Columnist for {topic}",
+      "hostCovers": "Same voice as the host: the host covers this topic.",
+      "preview": "Hear {name}’s voice",
+      "stopPreview": "Stop listening",
+      "previewFailed": "Could not play it"
+    },
+    "with": "with {name}",
+    "quotaShort": "Voice quota used up",
+    "changeVoice": "Change voice",
+    "providers": {
+      "google": "Gemini",
+      "openai": "OpenAI"
+    },
+    "quotaFreeTier": "Gemini’s free tier allows only 10 recordings a day, fewer than one matinal needs: a key with billing enabled lifts the limit."
+  },
+  "help": {
+    "open": "Help",
+    "close": "Close",
+    "title": "How Octofeed works",
+    "intro": "Each feature in two sentences. Everything runs on your machine.",
+    "replayTour": "Replay the tour",
+    "welcomeTitle": "Welcome to Octofeed",
+    "welcomeText": "Your morning tech watch: your AI reads, summarises and scores your sources, then ranks them into a short session. Here is a quick tour.",
+    "findAgain": "Find this help any time with the “?” button at the top right.",
+    "step": "Step {current} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "done": "Let’s go",
+    "features": {
+      "session": {
+        "title": "Today’s session",
+        "text": "The best items of the day, one card at a time, ranked by your interests. Pick 15, 30 or 60 minutes at the top of the session, then save, mark “summary is enough” or open the original.",
+        "go": "Open the session"
+      },
+      "matinal": {
+        "title": "Audio matinal",
+        "text": "The “Matinal” button at the top of the screen prepares an audio summary of about 10 minutes of your session. It keeps playing when you switch pages, and the Mac’s media keys control it. Voice and automatic preparation are in Settings › Brief."
+      },
+      "list": {
+        "title": "List",
+        "text": "Every item, one row each. Search, filter by type or source, mark as read with one click or all at once.",
+        "go": "Open the list"
+      },
+      "stats": {
+        "title": "Statistics",
+        "text": "How you do your tech watch: time spent, what you do with items, your time slots, categories and sources.",
+        "go": "See the statistics"
+      },
+      "discovery": {
+        "title": "Sources to discover",
+        "text": "The AI suggests sources close to the ones you read most. Adopt one: it gets a two-week trial, then you decide whether to keep it.",
+        "go": "See the suggestions"
+      },
+      "settings": {
+        "title": "Settings",
+        "text": "Your RSS and X sources, the AI and ranking engine, your score and interests, the morning brief and your data. It’s the ⚙️ icon at the top right.",
+        "go": "Open the settings"
+      },
+      "shortcuts": {
+        "title": "Keyboard shortcuts",
+        "text": "In the session, everything works from the keyboard:"
+      },
+      "cli": {
+        "title": "In the background",
+        "text": "Octofeed also runs with no window open. From a terminal:"
+      }
+    },
+    "endTitle": "Need a reminder?",
+    "cli": {
+      "start": "runs the app in the background",
+      "stop": "stops it",
+      "status": "tells whether it runs",
+      "logs": "shows the log"
+    },
+    "shortcuts": {
+      "move": "previous or next item",
+      "summary": "the summary is enough",
+      "save": "save for later",
+      "open": "open the original"
+    }
   }
 }

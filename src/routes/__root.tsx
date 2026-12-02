@@ -13,6 +13,7 @@ import { I18nProvider } from '@/i18n/i18n-provider'
 import { getUiPreferences } from '@/i18n/preferences.functions'
 import appCss from '../styles.css?url'
 import { Toaster } from '@/components/ui/toaster'
+import { MatinalProvider } from '@/components/matinal/matinal-context'
 
 interface RouterContext {
   queryClient: QueryClient
@@ -54,8 +55,10 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body>
         <I18nProvider locale={locale}>
-          {children}
-          <Toaster />
+          <MatinalProvider>
+            {children}
+            <Toaster />
+          </MatinalProvider>
         </I18nProvider>
         {import.meta.env.DEV && (
           <TanStackDevtools

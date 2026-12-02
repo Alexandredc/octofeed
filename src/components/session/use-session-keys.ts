@@ -24,6 +24,9 @@ export function useSessionKeys(onKey: (key: SessionKey) => void, enabled = true)
     if (!enabled) return
     function listener(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) return
+      if (event.target instanceof Element && event.target.closest('dialog, [role="dialog"], [role="alertdialog"]')) return
+      // The tour moves with the arrow keys too.
+      if (document.body.classList.contains('driver-active')) return
       const key = KEYS[event.key]
       if (!key) return
       event.preventDefault()

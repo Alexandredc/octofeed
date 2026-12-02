@@ -39,6 +39,7 @@ const profile: ProfileRow = {
   retentionDays: 90,
   onboardedAt: null,
   lastSuggestionsAt: null,
+  matinal: { auto: true, voice: 'system' },
   rankerModels: {},
   updatedAt: '2026-12-01T00:00:00.000Z',
 }

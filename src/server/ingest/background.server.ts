@@ -2,6 +2,9 @@
 import { maybeRunWeeklySuggestions } from '../discovery/run.server.ts'
 import { getReadyDb, isDemoMode } from '../db.server.ts'
 import { getProfile } from '../items.server.ts'
+import { maybeRunScheduledMatinal } from '../matinal/run.server.ts'
+import { rankerFor } from '../rankers.server.ts'
+import { getOrCreateSession } from '../session.server.ts'
 import { runIngestion } from './run.ts'
 import type { IngestReport } from './run.ts'
 import { dayKey, isBriefSyncDue } from './schedule.ts'
@@ -45,7 +48,7 @@ export function triggerBackgroundSync(): void {
 let scheduler: ReturnType<typeof setInterval> | undefined
 let lastBriefSyncDay: string | null = null
 
-/** While the server runs, syncs every source 15 minutes before the brief time. */
+/** While the server runs: 15 minutes before the brief time, syncs every source, composes today's session and prepares the matinal. */
 export function startBriefScheduler(): void {
   if (scheduler || isDemoMode()) return
   scheduler = setInterval(async () => {
@@ -54,10 +57,45 @@ export function startBriefScheduler(): void {
       const now = new Date()
       if (!profileRow || running || !isBriefSyncDue(profileRow, now, lastBriefSyncDay)) return
       lastBriefSyncDay = dayKey(now)
-      await runIngestionNow()
+      await runMorningBrief({
+        sync: () => runIngestionNow(),
+        composeSession: async () => {
+          const db = await getReadyDb()
+          await getOrCreateSession(db, {
+            minutes: profileRow.defaultMinutes,
+            uiLocale: profileRow.uiLocale,
+            now: new Date(),
+            demo: false,
+            rankerFor: (row) => rankerFor(db, row, false),
+          })
+        },
+        prepareMatinal: () => maybeRunScheduledMatinal(profileRow.uiLocale),
+      })
     } catch (error) {
       console.error('[ingest] scheduled pass failed:', error)
     }
   }, 60_000)
   scheduler.unref?.()
+  console.log('[ingest] morning brief scheduler started')
+}
+
+export interface MorningSteps {
+  sync: () => Promise<unknown>
+  composeSession: () => Promise<void>
+  prepareMatinal: () => Promise<void>
+}
+
+/** The morning routine: fresh items, then today's session ranked from them, then the matinal. One failed step never stops the next. */
+export async function runMorningBrief(steps: MorningSteps): Promise<void> {
+  for (const [name, step] of [
+    ['sync', steps.sync],
+    ['session', steps.composeSession],
+    ['matinal', steps.prepareMatinal],
+  ] as const) {
+    try {
+      await step()
+    } catch (error) {
+      console.error(`[ingest] morning ${name} failed:`, error)
+    }
+  }
 }

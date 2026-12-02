@@ -325,13 +325,18 @@ export function ListScreen({ list }: { list: ListView }) {
                       {relativeTime(item.publishedAt, now, locale)}
                     </time>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       tabIndex={-1}
                       aria-label={item.action ? t('listUi.markUnread') : t('listUi.markRead')}
                       title={item.action ? t('listUi.markUnread') : t('listUi.markRead')}
                       onClick={() => toggleRead(item)}
-                      className="absolute top-1/2 right-2 -translate-y-1/2 opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                      className={cn(
+                        'absolute inset-y-0 right-2 my-auto bg-card font-semibold opacity-0 shadow-xs transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 dark:bg-card [@media(hover:none)]:opacity-100',
+                        item.action
+                          ? 'text-muted-foreground'
+                          : 'border-brand-border text-brand-soft-foreground hover:bg-brand-soft hover:text-brand-soft-foreground dark:border-brand-border dark:hover:bg-brand-soft [&_svg]:text-primary dark:[&_svg]:text-brand-soft-foreground',
+                      )}
                     >
                       {item.action ? <RotateCcw aria-hidden="true" /> : <Check aria-hidden="true" />}
                       {item.action ? t('listUi.markUnreadShort') : t('listUi.markReadShort')}
@@ -429,7 +434,7 @@ function MarkAllRead({ count, onConfirm }: { count: number; onConfirm: () => voi
             value="mark-all-read"
             disabled={count === 0}
             onSelect={() => setOpen(true)}
-            className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-muted [&_svg]:size-4"
+            className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-muted [&_svg]:size-4"
           >
             <CheckCheck aria-hidden="true" />
             {t('listUi.markAllRead')}

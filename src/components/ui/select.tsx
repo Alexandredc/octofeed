@@ -67,7 +67,7 @@ function Select<T extends string>({
           <SelectItem
             key={option.value}
             value={option.value}
-            className="flex cursor-default items-center justify-between gap-3 rounded-md px-2 py-1.5 outline-none select-none data-highlighted:bg-muted data-selected:font-medium"
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-1.5 outline-none select-none data-highlighted:bg-muted data-selected:font-medium"
           >
             {option.label}
             <SelectItemIndicator>

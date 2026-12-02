@@ -25,7 +25,7 @@ Commands:
   start         Start Octofeed in the background (default). Builds it first if needed.
   demo          Same, on demo data, without any external call.
   stop          Stop the background server.
-  restart       Stop, then start again.
+  restart       Rebuild, then stop and start again on the new build.
   status        Is it running, on which port, since when.
   logs          Show the server log (-f to follow it).
   sync          One ingestion pass: due sources + AI analysis (for cron/launchd).
@@ -59,7 +59,7 @@ function node(script, args = [], extraEnv = {}) {
 function needsBuild() {
   if (!existsSync(SERVER_ENTRY)) return true
   const built = statSync(SERVER_ENTRY).mtimeMs
-  return ['package.json', 'pnpm-lock.yaml', 'src'].some((path) => newestMtime(join(ROOT, path)) > built)
+  return ['package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'public', 'src'].some((path) => newestMtime(join(ROOT, path)) > built)
 }
 
 function newestMtime(path) {
@@ -212,6 +212,8 @@ switch (command) {
     break
   case 'restart': {
     const previous = daemon.runningServer(PID_FILE)
+    // Built before stopping: the server keeps answering meanwhile, and a failed build leaves it running.
+    build()
     await stop({ quiet: true })
     await start({
       port: portIndex >= 0 || process.env.PORT ? port : (previous?.port ?? port),

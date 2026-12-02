@@ -40,6 +40,7 @@ export interface EndOfSessionProps {
   onReplay: () => void
   /** Extra action, such as rebuilding the session when items are waiting. */
   extra?: ReactNode
+  /** Shown under the actions, such as the audio matinal. */
 }
 
 function Stat({ value, label, unit, accent }: { value: number; label: string; unit?: string; accent?: boolean }) {

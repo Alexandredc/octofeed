@@ -31,7 +31,7 @@ Périmètre v1 : flux RSS/Atom + fil X (via RSSHub). Les newsletters viendront p
 - Score /100 : pastille verte ≥ 80, ambre 50–79, grise < 50. En mode liste, seulement le chiffre coloré.
 - Catégories : déduites par l'IA. Pastilles teintées dans la session ; texte gris simple dans la liste et les réglages.
 - Réglages › Sources : sobre. Icônes de source grises, statut = petit point + texte, rouge seulement pour les erreurs.
-- En-tête commun : logo + « Octofeed », navigation Session · Liste · Statistiques · Réglages, contrôle contextuel à droite (durée de session, période des stats), puis le bouton mode clair / sombre. Pas d’avatar.
+- En-tête commun : logo + « Octofeed », navigation Session · Liste · Statistiques, puis à droite le contrôle contextuel (période des stats), le bouton « Matinale » (préparation et lecteur audio), l’aide « ? », le bouton mode clair / sombre et l’icône Réglages. Pas d’avatar. La durée de session (15/30/60 min) est dans la page Session et dans les Réglages, pas dans l’en-tête. Sur mobile, Réglages reste dans la barre d’onglets du bas.
 - Le choix du moteur de classement et la langue de l'interface sont dans les Réglages, jamais dans l'en-tête.
 - Accessibilité : vrais `<button>`/`<a>`, `aria-label` sur les boutons-icônes, contraste 4.5:1, cibles ≥ 44 px sur mobile.
 

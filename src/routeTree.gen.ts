@@ -15,6 +15,8 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as SessionRouteImport } from './routes/session'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatsRouteImport } from './routes/stats'
+import { Route as ApiSchedulerRouteImport } from './routes/api/scheduler'
+import { Route as ApiMatinalIdChapterRouteImport } from './routes/api/matinal.$id.$chapter'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +48,16 @@ const StatsRoute = StatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSchedulerRoute = ApiSchedulerRouteImport.update({
+  id: '/api/scheduler',
+  path: '/api/scheduler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMatinalIdChapterRoute = ApiMatinalIdChapterRouteImport.update({
+  id: '/api/matinal/$id/$chapter',
+  path: '/api/matinal/$id/$chapter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +66,8 @@ export interface FileRoutesByFullPath {
   '/session': typeof SessionRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
+  '/api/scheduler': typeof ApiSchedulerRoute
+  '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +76,8 @@ export interface FileRoutesByTo {
   '/session': typeof SessionRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
+  '/api/scheduler': typeof ApiSchedulerRoute
+  '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,12 +87,30 @@ export interface FileRoutesById {
   '/session': typeof SessionRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
+  '/api/scheduler': typeof ApiSchedulerRoute
+  '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/list' | '/onboarding' | '/session' | '/settings' | '/stats'
+  fullPaths:
+    | '/'
+    | '/list'
+    | '/onboarding'
+    | '/session'
+    | '/settings'
+    | '/stats'
+    | '/api/scheduler'
+    | '/api/matinal/$id/$chapter'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/list' | '/onboarding' | '/session' | '/settings' | '/stats'
+  to:
+    | '/'
+    | '/list'
+    | '/onboarding'
+    | '/session'
+    | '/settings'
+    | '/stats'
+    | '/api/scheduler'
+    | '/api/matinal/$id/$chapter'
   id:
     | '__root__'
     | '/'
@@ -85,6 +119,8 @@ export interface FileRouteTypes {
     | '/session'
     | '/settings'
     | '/stats'
+    | '/api/scheduler'
+    | '/api/matinal/$id/$chapter'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -94,6 +130,8 @@ export interface RootRouteChildren {
   SessionRoute: typeof SessionRoute
   SettingsRoute: typeof SettingsRoute
   StatsRoute: typeof StatsRoute
+  ApiSchedulerRoute: typeof ApiSchedulerRoute
+  ApiMatinalIdChapterRoute: typeof ApiMatinalIdChapterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -140,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/scheduler': {
+      id: '/api/scheduler'
+      path: '/api/scheduler'
+      fullPath: '/api/scheduler'
+      preLoaderRoute: typeof ApiSchedulerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/matinal/$id/$chapter': {
+      id: '/api/matinal/$id/$chapter'
+      path: '/api/matinal/$id/$chapter'
+      fullPath: '/api/matinal/$id/$chapter'
+      preLoaderRoute: typeof ApiMatinalIdChapterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -150,6 +202,8 @@ const rootRouteChildren: RootRouteChildren = {
   SessionRoute: SessionRoute,
   SettingsRoute: SettingsRoute,
   StatsRoute: StatsRoute,
+  ApiSchedulerRoute: ApiSchedulerRoute,
+  ApiMatinalIdChapterRoute: ApiMatinalIdChapterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -15,7 +15,7 @@ import { ingestionState, runIngestionNow } from './ingest/background.server.ts'
 import { discoverSource } from './ingest/discover.ts'
 import { runIngestion } from './ingest/run.ts'
 import { buildOpml, parseOpml } from './opml.ts'
-import { apiKeyStatuses } from './secrets/api-keys.server.ts'
+import { apiKeyStatuses, voiceKeys } from './secrets/api-keys.server.ts'
 import {
   addSource,
   applyRetention,
@@ -31,6 +31,12 @@ const minutesSchema = z.union([z.literal(15), z.literal(30), z.literal(60)])
 const weekday = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
 const categorySchema = z.enum(CATEGORY_IDS as [CategoryId, ...CategoryId[]])
 
+const matinalCastSchema = z.object({
+  host: z.string().min(1).max(40),
+  perTopic: z.boolean(),
+  topics: z.partialRecord(z.enum(['ia', 'cloud', 'data', 'secu', 'tooling', 'front', 'orga']), z.string().min(1).max(40)),
+})
+
 export const getSettings = createServerFn({ method: 'GET' }).handler(async () => {
   const db = await getReadyDb()
   const [profileRow, sourceList, claude, codex] = await Promise.all([
@@ -44,6 +50,7 @@ export const getSettings = createServerFn({ method: 'GET' }).handler(async () =>
     sources: sourceList,
     detected: { 'claude-code': claude, codex },
     apiKeys: await apiKeyStatuses(db),
+    voiceKeys: { openai: await voiceKeys(db, 'openai'), google: await voiceKeys(db, 'google') },
     ingestion: ingestionState(),
     databaseUrl: process.env.DATABASE_URL ?? 'file:data/octofeed.db',
     demo: isDemoMode(),
@@ -77,6 +84,11 @@ export const saveProfile = createServerFn({ method: 'POST' })
         }),
         retentionDays: z.number().int().min(7).max(3650),
         onboardedAt: z.string().nullable(),
+        matinal: z.object({
+          auto: z.boolean(),
+          voice: z.enum(['system', 'openai', 'google']),
+          cast: z.partialRecord(z.enum(['openai', 'google']), matinalCastSchema).optional(),
+        }),
       })
       .partial(),
   )

@@ -12,8 +12,8 @@ const config = defineConfig({
   // browser with outdated chunks (504) and can split @ui-sdk/core into two copies.
   optimizeDeps: {
     include: [
-      'alert-dialog', 'button', 'checkbox', 'combobox', 'drawer', 'input', 'menu', 'meter', 'radio',
-      'segmented-control', 'select', 'switch', 'tabs', 'textarea', 'toast', 'toggle', 'tooltip',
+      'alert-dialog', 'button', 'checkbox', 'collapsible', 'combobox', 'dialog', 'drawer', 'input', 'menu', 'meter', 'popover', 'radio',
+      'segmented-control', 'select', 'slider', 'switch', 'tabs', 'textarea', 'toast', 'toggle', 'tooltip',
     ].map((entry) => `@ui-sdk/react/${entry}`),
   },
   plugins: [devtools(), tailwindcss(), tanstackStart(), viteReact()],

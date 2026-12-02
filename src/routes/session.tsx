@@ -28,15 +28,17 @@ function SessionPage() {
   const navigate = Route.useNavigate()
 
   return (
-    <AppShell
-      control={
-        <SessionLengthControl
-          value={session.minutes as 15 | 30 | 60}
-          onValueChange={(next) => navigate({ search: { minutes: next } })}
-        />
-      }
-    >
-      <SessionScreen key={session.id} session={session} />
+    <AppShell>
+      <SessionScreen
+        key={session.id}
+        session={session}
+        lengthControl={
+          <SessionLengthControl
+            value={session.minutes as 15 | 30 | 60}
+            onValueChange={(next) => navigate({ search: { minutes: next } })}
+          />
+        }
+      />
     </AppShell>
   )
 }

@@ -31,3 +31,4 @@ data/.secret-key
 # Background server of the octofeed command
 data/octofeed.pid
 data/*.log
+data/matinal/

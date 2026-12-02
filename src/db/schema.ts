@@ -14,10 +14,15 @@ import {
 
 import type {
   ApiKeyProvider,
+  VoiceKeyProvider,
   ApiRankerProvider,
   CategoryId,
   ItemAction,
   ItemKind,
+  MatinalChapter,
+  MatinalStatus,
+  MatinalVoice,
+  ProfileMatinal,
   Locale,
   ProfileAi,
   ProfileX,
@@ -75,8 +80,25 @@ export const apiKeys = sqliteTable('api_keys', {
   secret: text('secret').notNull(),
   /** Last four characters, to recognise the key in the settings. */
   hint: text('hint').notNull(),
+  /** A name the user gives the key, to tell several apart. */
+  label: text('label'),
   updatedAt: text('updated_at').notNull().default(now),
 })
+
+/** More keys for a speech API, tried in order once the main key has used up its quota. */
+export const backupApiKeys = sqliteTable(
+  'backup_api_keys',
+  {
+    id: text('id').primaryKey(),
+    provider: text('provider').$type<VoiceKeyProvider>().notNull(),
+    label: text('label').notNull(),
+    /** AES-256-GCM, as in api_keys. */
+    secret: text('secret').notNull(),
+    hint: text('hint').notNull(),
+    createdAt: text('created_at').notNull().default(now),
+  },
+  (table) => [index('backup_api_keys_provider_idx').on(table.provider)],
+)
 
 /** Sources the AI proposed, each checked to be a live feed; dismissed ones are never proposed again. */
 export const sourceSuggestions = sqliteTable(
@@ -200,8 +222,28 @@ export const profile = sqliteTable('profile', {
     .default(sql`'{}'`),
   /** Last time the AI looked for new sources, for the weekly automatic pass. */
   lastSuggestionsAt: text('last_suggestions_at'),
+  matinal: text('matinal', { mode: 'json' })
+    .$type<ProfileMatinal>()
+    .notNull()
+    .default(sql`'{"auto":true,"voice":"system"}'`),
   updatedAt: text('updated_at').notNull().default(now),
 })
+
+/** The spoken morning brief: one audio file per chapter, under data/matinal/<id>/. */
+export const matinals = sqliteTable(
+  'matinals',
+  {
+    id: text('id').primaryKey(),
+    /** Local day, YYYY-MM-DD. */
+    date: text('date').notNull(),
+    status: text('status').$type<MatinalStatus>().notNull(),
+    voice: text('voice').$type<MatinalVoice>().notNull(),
+    chapters: text('chapters', { mode: 'json' }).$type<MatinalChapter[]>().notNull().default(sql`'[]'`),
+    error: text('error'),
+    createdAt: text('created_at').notNull().default(now),
+  },
+  (table) => [index('matinals_date_idx').on(table.date)],
+)
 
 export const sessionPlans = sqliteTable(
   'session_plans',

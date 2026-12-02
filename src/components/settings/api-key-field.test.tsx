@@ -41,6 +41,9 @@ describe('ApiKeyField', () => {
     expect(screen.queryByRole('button', { name: 'Tester' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Remplacer' }))
     expect(screen.getByLabelText('Clé API Jev (TypeSafe AI)')).toBeInTheDocument()
+    expect(screen.getByText(/La clé actuelle \(…d68c\) reste active/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    expect(screen.getByText('Enregistrée · …d68c')).toBeInTheDocument()
   })
 
   it('tests a saved key against the chosen model', async () => {

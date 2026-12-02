@@ -16,6 +16,7 @@ Tout tourne sur ta machine. L'IA qui lit tes flux est le CLI Claude Code ou Code
 - **Sources** : RSS/Atom/JSON Feed avec détection automatique, import et export OPML, filtres par mots-clés, poids et fréquence par source.
 - **X** : comptes, listes ou tout ton fil d'abonnements via une instance [RSSHub](https://docs.rsshub.app) auto-hébergée ; Octofeed peut lancer RSSHub dans Docker pour toi.
 - **Découverte de sources** : l'IA propose des sources proches de celles que tu apprécies, vérifie que chaque flux est vivant, et les sources adoptées passent deux semaines à l'essai avant que tu décides de les garder.
+- **Matinale audio** : une dizaine de minutes sur les sujets du jour, écrites par ton CLI d'IA et lues par une voix (celle de ton Mac, gratuite et hors ligne, ou OpenAI ou Gemini avec leur clé d'API), à écouter chapitre par chapitre depuis l'en-tête, sur toutes les pages, et préparées chaque matin à l'heure du brief. Avec OpenAI ou Gemini, choisis la voix de l'animateur et donne à chaque thème son chroniqueur (sécu, cloud, front…).
 - **Statistiques** : temps passé, série de jours, ce que tu lis et quel moteur de classement t'a le mieux servi.
 - Interface en **français et en anglais**, thèmes clair et sombre.
 
@@ -36,6 +37,7 @@ flux + X (RSSHub) ──► ingestion ──► analyse IA ───────
 - Local d'abord : un fichier SQLite dans `data/`, un serveur de dev sur `localhost`.
 - Les clés d'API saisies dans les réglages sont chiffrées (AES-256-GCM) avec une clé gardée dans `data/.secret-key`, et ne sont jamais renvoyées au navigateur.
 - Ton jeton de session X part directement à Docker pour RSSHub ; Octofeed ne le garde pas.
+- La matinale audio reste sur ta machine (`data/matinal/`, gardée une semaine). Avec la voix OpenAI ou Gemini, le texte du script est envoyé à ce service pour être lu ; la voix du Mac fonctionne hors ligne.
 - Le mode démo (`pnpm demo`) ne fait aucun appel externe.
 
 ## Prérequis
@@ -71,7 +73,7 @@ Depuis un clone, `bash scripts/install.sh` fait la même chose sans recloner. Po
 |---|---|
 | `octofeed` / `octofeed start` | Démarre Octofeed en arrière-plan (rebuild d'abord si le code a changé) |
 | `octofeed stop` | L'arrête |
-| `octofeed restart` | L'arrête puis le relance |
+| `octofeed restart` | Le reconstruit, puis l'arrête et le relance sur ce nouveau build |
 | `octofeed status` | Lancé ou non, sur quel port, depuis quand |
 | `octofeed logs` | Affiche le journal du serveur (`-f` pour le suivre) |
 | `octofeed demo` | Démarre sur les données de démo, hors ligne |

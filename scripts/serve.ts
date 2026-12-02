@@ -69,9 +69,21 @@ async function sendResponse(res: ServerResponse, response: Response) {
   Readable.fromWeb(response.body as never).pipe(res)
 }
 
+type Entry = { fetch: (request: Request) => Promise<Response> }
+
+/** Starts the morning scheduler inside the app right away, instead of on the first page load. */
+export async function startBackgroundJobs(entry: Entry, port: number): Promise<void> {
+  try {
+    const response = await entry.fetch(new Request(`http://localhost:${port}/api/scheduler`, { method: 'POST' }))
+    if (!response.ok) console.error(`[octofeed] the scheduler did not start (HTTP ${response.status})`)
+  } catch (error) {
+    console.error('[octofeed] the scheduler did not start:', error)
+  }
+}
+
 export async function startServer(port: number): Promise<void> {
   if (!existsSync(SERVER_ENTRY)) throw new Error('No build found: run `octofeed build` first.')
-  const entry = (await import(pathToFileURL(SERVER_ENTRY).href)).default as { fetch: (request: Request) => Promise<Response> }
+  const entry = (await import(pathToFileURL(SERVER_ENTRY).href)).default as Entry
 
   const server = createServer(async (req, res) => {
     try {
@@ -98,6 +110,7 @@ export async function startServer(port: number): Promise<void> {
     server.listen(port, '127.0.0.1', () => resolveListen())
   })
   console.log(`Octofeed is running on http://localhost:${port}`)
+  await startBackgroundJobs(entry, port)
 
   // `octofeed stop` sends SIGTERM: finish the requests in flight, then exit.
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {

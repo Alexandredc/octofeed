@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { TouchEvent } from 'react'
+import type { ReactNode, TouchEvent } from 'react'
 
 import { LogoMark } from '@/components/brand/logo-mark'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -30,7 +30,7 @@ function Kbd({ children }: { children: string }) {
   )
 }
 
-export function SessionScreen({ session }: { session: SessionView }) {
+export function SessionScreen({ session, lengthControl }: { session: SessionView; lengthControl?: ReactNode }) {
   const { t } = useI18n()
   const [items, setItems] = useState<ItemView[]>(session.items)
   const firstOpen = items.findIndex((item) => item.action === null)
@@ -168,7 +168,8 @@ export function SessionScreen({ session }: { session: SessionView }) {
           <TrialReviews />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground">
-          <p className="flex items-center gap-2">
+          <p className="flex flex-wrap items-center gap-2">
+            {lengthControl}
             <span className="rounded-md bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-soft-foreground">
               {rankerLabel}
             </span>

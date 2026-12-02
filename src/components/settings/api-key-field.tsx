@@ -25,7 +25,10 @@ export function ApiKeyField({
   status,
   onChange,
   model,
+  idPrefix = 'api-key',
 }: {
+  /** Keeps ids unique when the same provider's field shows twice on a page. */
+  idPrefix?: string
   status: ApiKeyStatus
   onChange: (statuses: ApiKeyStatus[]) => void
   /** Model to test the key with; null for Jev, which has no test. */
@@ -36,7 +39,7 @@ export function ApiKeyField({
   const [editing, setEditing] = useState(false)
   const [message, setMessage] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null)
   const name = t(`settingsUi.apiKeys.names.${status.provider}`)
-  const inputId = `api-key-${status.provider}`
+  const inputId = `${idPrefix}-${status.provider}`
   const showInput = status.source === null || editing
 
   async function save() {
@@ -108,13 +111,21 @@ export function ApiKeyField({
               <Check aria-hidden="true" />
               {t('settingsUi.apiKeys.save')}
             </Button>
-            {editing && (
-              <Button variant="ghost" className="h-9 px-3" onClick={() => setEditing(false)}>
-                {t('settingsUi.apiKeys.cancel')}
-              </Button>
-            )}
           </div>
-          {!editing && <p className="text-xs text-muted-foreground">{t('settingsUi.apiKeys.missingHint')}</p>}
+          {editing ? (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              {t('settingsUi.apiKeys.keepsCurrent', { hint: status.hint ?? '' })}
+              <button
+                type="button"
+                className="rounded font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                onClick={() => setEditing(false)}
+              >
+                {t('settingsUi.apiKeys.cancel')}
+              </button>
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">{t('settingsUi.apiKeys.missingHint')}</p>
+          )}
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-border bg-background px-3 py-2.5">

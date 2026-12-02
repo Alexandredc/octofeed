@@ -1,20 +1,22 @@
 import { Link } from '@tanstack/react-router'
+import { Settings } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 
 import { LogoMark } from '@/components/brand/logo-mark'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
+import { HeaderPlayer } from '@/components/matinal/header-player'
+import { HelpMenu } from '@/components/help/help-menu'
 import { useI18n } from '@/i18n/i18n-provider'
 import type { TranslationKey } from '@/i18n/messages'
 
 const NAV_ITEMS = [
-  { to: '/session', label: 'nav.session' },
-  { to: '/list', label: 'nav.list' },
-  { to: '/stats', label: 'nav.stats' },
-  { to: '/settings', label: 'nav.settings' },
-] as const satisfies readonly { to: string; label: TranslationKey }[]
+  { to: '/session', label: 'nav.session', tour: 'session' },
+  { to: '/list', label: 'nav.list', tour: 'list' },
+  { to: '/stats', label: 'nav.stats', tour: 'stats' },
+] as const satisfies readonly { to: string; label: TranslationKey; tour: string }[]
 
-/** Shared header: logo, main navigation, a contextual control on the right, theme toggle. */
+/** Shared header: logo, main navigation, then on the right a contextual control, the matinal, help, the theme and the settings. */
 export function AppHeader({ control }: { control?: ReactNode }) {
   const { t } = useI18n()
   const header = useRef<HTMLElement>(null)
@@ -45,6 +47,7 @@ export function AppHeader({ control }: { control?: ReactNode }) {
             <Link
               key={item.to}
               to={item.to}
+              data-tour={item.tour}
               className="inline-flex h-[34px] items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{
                 className:
@@ -61,7 +64,22 @@ export function AppHeader({ control }: { control?: ReactNode }) {
 
         {control}
 
-        <ThemeToggle />
+        <HeaderPlayer />
+
+        <div className="flex items-center gap-0.5">
+          <HelpMenu />
+          <ThemeToggle />
+          <Link
+            to="/settings"
+            data-tour="settings"
+            aria-label={t('nav.settings')}
+            title={t('nav.settings')}
+            className="hidden size-9 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex"
+            activeProps={{ className: 'bg-brand-soft text-brand-soft-foreground hover:bg-brand-soft hover:text-brand-soft-foreground', 'aria-current': 'page' }}
+          >
+            <Settings aria-hidden="true" className="size-[18px]" />
+          </Link>
+        </div>
       </div>
     </header>
   )

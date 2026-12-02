@@ -10,6 +10,8 @@ export type ApiRankerProvider = 'anthropic' | 'openai' | 'google' | 'mistral'
 export type RankerId = 'jev' | 'rules' | 'llm' | 'recent' | ApiRankerProvider
 /** Services whose API key can be saved from the settings. */
 export type ApiKeyProvider = 'jev' | ApiRankerProvider
+/** Speech APIs that can hold backup keys for the matinal. */
+export type VoiceKeyProvider = 'openai' | 'google'
 export type SyncStatus = 'ok' | 'slow' | 'error' | 'off'
 /** boost = up to +10 points, reduce = up to -10 points. */
 export type SourceWeight = 'boost' | 'normal' | 'reduce'
@@ -17,6 +19,42 @@ export type SuggestionStatus = 'pending' | 'adopted' | 'dismissed'
 export type ItemAction = 'summary_enough' | 'read_full' | 'saved' | 'skipped'
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 export type AiProvider = 'claude-code' | 'codex'
+/** Who reads the audio matinal: the Mac's own voices, or a speech API with a saved key. */
+export type MatinalVoice = 'system' | 'openai' | 'google'
+export type MatinalStatus = 'generating' | 'ready' | 'error'
+
+export interface ProfileMatinal {
+  /** Prepared on its own at the brief time, on the chosen days. */
+  auto: boolean
+  voice: MatinalVoice
+  /** Who speaks on each speech API; the Mac's voice picks its own. */
+  cast?: Partial<Record<Exclude<MatinalVoice, 'system'>, MatinalCast>>
+}
+
+export interface MatinalCast {
+  /** Voice id of the host: intro, outro and the handovers. */
+  host: string
+  /** One columnist per topic, each with its own voice. */
+  perTopic: boolean
+  topics: Partial<Record<CategoryId, string>>
+}
+
+export interface MatinalChapter {
+  /** The item it covers; null for the intro and the outro. */
+  itemId: string | null
+  title: string
+  url: string | null
+  /** Where the item comes from; missing on matinals made before it was recorded. */
+  sourceName?: string | null
+  /** The columnist who covers it, when the matinal has one per topic. */
+  speaker?: string | null
+  text: string
+  /** Audio file name inside the matinal's folder. */
+  file: string
+  mimeType: string
+  /** Estimated from the word count; the player shows the real one once loaded. */
+  seconds: number
+}
 
 export const CATEGORY_IDS: readonly CategoryId[] = [
   'ia',

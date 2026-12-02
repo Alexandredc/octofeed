@@ -16,6 +16,7 @@ It runs on your machine. The AI that reads your feeds is the Claude Code or Code
 - **Sources**: RSS/Atom/JSON Feed with auto-detection, OPML import and export, keyword filters, per-source weight and frequency.
 - **X**: accounts, lists or your whole Following timeline through a self-hosted [RSSHub](https://docs.rsshub.app); Octofeed can start RSSHub in Docker for you.
 - **Source discovery**: the AI suggests sources close to the ones you value, checks each feed is live, and adopted sources go through a two-week trial before you decide to keep them.
+- **Audio matinal**: about ten minutes of today's stories, written by your AI CLI and read by a voice (your Mac's, free and offline, or OpenAI or Gemini with their API key), played chapter by chapter from the header on every page and prepared every morning at the brief time. With OpenAI or Gemini, pick the host's voice and give each topic its own columnist (security, cloud, front-end…).
 - **Stats**: time spent, streak, what you read and which ranking engine served you best.
 - **French and English** interface, light and dark themes.
 
@@ -36,6 +37,7 @@ feeds + X (RSSHub) ──► ingestion ──► AI analysis ──────�
 - Local first: a SQLite file in `data/`, a dev server on `localhost`.
 - API keys typed in the settings are encrypted (AES-256-GCM) with a key kept in `data/.secret-key`, and never sent back to the browser.
 - Your X session token goes straight to Docker for RSSHub; Octofeed does not store it.
+- The audio matinal stays on your machine (`data/matinal/`, kept a week). With the OpenAI or Gemini voice, the script text is sent to that service to be read aloud; the Mac's voice works offline.
 - Demo mode (`pnpm demo`) makes no external call at all.
 
 ## Requirements
@@ -71,7 +73,7 @@ From a clone, `bash scripts/install.sh` does the same without cloning again. For
 |---|---|
 | `octofeed` / `octofeed start` | Start Octofeed in the background (rebuilds first when the code changed) |
 | `octofeed stop` | Stop it |
-| `octofeed restart` | Stop, then start again |
+| `octofeed restart` | Rebuild, then stop and start again on the new build |
 | `octofeed status` | Running or not, on which port, since when |
 | `octofeed logs` | Show the server log (`-f` to follow it) |
 | `octofeed demo` | Start on demo data, offline |

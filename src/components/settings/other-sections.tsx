@@ -8,12 +8,30 @@ import { Select } from '@/components/ui/select'
 import { useI18n } from '@/i18n/i18n-provider'
 import { downloadText } from '@/lib/download'
 import { exportJson, exportOpml } from '@/server/settings.functions'
-import { Field, Section } from './fields'
+import type { MatinalVoice } from '@/db/types'
+import type { ApiKeyStatus } from '@/server/secrets/api-keys.server'
+import { Field, Section, SwitchRow } from './fields'
 import { DaysPicker } from './general-section'
+import { MatinalCastSettings } from './matinal-cast'
 import type { ProfileUpdate } from './use-profile'
 
-export function BriefSection({ profile, save }: { profile: ProfileRow; save: (patch: ProfileUpdate) => Promise<void> }) {
+const MATINAL_VOICES: MatinalVoice[] = ['system', 'openai', 'google']
+
+export function BriefSection({
+  profile,
+  save,
+  apiKeys,
+}: {
+  profile: ProfileRow
+  save: (patch: ProfileUpdate) => Promise<void>
+  apiKeys: ApiKeyStatus[]
+}) {
   const { t } = useI18n()
+  const voice = profile.matinal.voice
+  const hasKey = (provider: MatinalVoice) => apiKeys.some((key) => key.provider === provider && key.source !== null)
+  const missingKey = voice !== 'system' && !hasKey(voice)
+  // Only voices that can actually speak: the Mac's, and the services with a key. The current one stays listed.
+  const voices = MATINAL_VOICES.filter((value) => value === 'system' || hasKey(value) || value === voice)
   return (
     <Section title={t('settings.sections.brief')} description={t('settingsUi.brief.intro')}>
       <Field label={t('settingsUi.general.briefTime')} hint={t('settingsUi.general.briefTimeHint')}>
@@ -31,6 +49,46 @@ export function BriefSection({ profile, save }: { profile: ProfileRow; save: (pa
       <Field label={t('settingsUi.general.days')}>
         {() => <DaysPicker label={t('settingsUi.general.days')} value={profile.days} onChange={(days) => void save({ days })} />}
       </Field>
+      <div className="grid gap-4 border-t border-border pt-5">
+        <div>
+          <h3 className="text-sm font-semibold">{t('matinal.settingsTitle')}</h3>
+          <p className="mt-1 text-[13px] text-muted-foreground">{t('matinal.settingsIntro')}</p>
+        </div>
+        <SwitchRow
+          label={t('matinal.auto')}
+          description={t('matinal.autoHint')}
+          checked={profile.matinal.auto}
+          onCheckedChange={(auto) => void save({ matinal: { ...profile.matinal, auto } })}
+        />
+        <Field
+          label={t('matinal.voice')}
+          hint={
+            missingKey
+              ? t('matinal.voiceNeedsKey')
+              : voices.length === 1
+                ? `${t('matinal.voiceHints.system')} ${t('matinal.moreVoices')}`
+                : t(`matinal.voiceHints.${voice}`)
+          }
+        >
+          {({ id, describedBy }) => (
+            <Select<MatinalVoice>
+              id={id}
+              describedBy={describedBy}
+              value={voice}
+              onChange={(next) => void save({ matinal: { ...profile.matinal, voice: next } })}
+              options={voices.map((value) => ({ value, label: t(`matinal.voices.${value}`) }))}
+              className="max-w-72"
+            />
+          )}
+        </Field>
+        {voice !== 'system' && !missingKey && (
+          <MatinalCastSettings
+            provider={voice}
+            cast={profile.matinal.cast?.[voice]}
+            onChange={(cast) => void save({ matinal: { ...profile.matinal, cast: { ...profile.matinal.cast, [voice]: cast } } })}
+          />
+        )}
+      </div>
     </Section>
   )
 }

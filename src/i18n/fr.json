@@ -572,7 +572,24 @@
       "tooShort": "Cette clé semble incomplète.",
       "fieldLabel": "Clé API {name}",
       "missingHint": "Colle ta clé pour activer ce moteur. Elle est chiffrée dans ta base locale.",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "keepsCurrent": "La clé actuelle (…{hint}) reste active tant que tu n’en enregistres pas une autre."
+    },
+    "voiceKeys": {
+      "title": "Clés {name}",
+      "mainName": "Clé principale",
+      "defaultName": "Clé {n}",
+      "first": "Utilisée en premier",
+      "backup": "Secours {n}",
+      "addBackup": "Ajouter une clé de secours",
+      "add": "Ajouter",
+      "nameLabel": "Nom de la clé",
+      "keyLabel": "Clé API",
+      "rename": "Renommer {name}",
+      "remove": "Supprimer {name}",
+      "removeConfirm": "Supprimer la clé « {name} » ? Si c’est la première, la suivante prend sa place.",
+      "fallbackHint": "Quand le quota d’une clé est atteint, la matinale passe à la suivante, dans cet ordre.",
+      "googleProjects": "Chez Google, le quota est compté par projet : crée chaque clé dans un projet différent, sinon elles s’épuisent ensemble."
     }
   },
   "onboarding": {
@@ -735,5 +752,165 @@
   "toast": {
     "close": "Fermer la notification",
     "pending": "En cours…"
+  },
+  "matinal": {
+    "label": "Matinale audio",
+    "title": "Ta matinale",
+    "pitch": "Les sujets du jour racontés par une voix, environ 10 minutes.",
+    "prepare": "Préparer",
+    "retry": "Réessayer",
+    "remake": "Refaire",
+    "preparing": "Préparation en cours : écriture du script puis enregistrement, 1 à 3 minutes…",
+    "errors": {
+      "no-items": "Rien à raconter pour l’instant : aucun contenu analysé aujourd’hui.",
+      "no-key": "La voix choisie demande une clé d’API : ajoute-la dans Réglages › IA, ou choisis la voix du Mac.",
+      "failed": "La matinale n’a pas pu être préparée. Réessaie, ou regarde le journal avec octofeed logs.",
+      "timeout": "La préparation a dépassé 10 minutes et a été arrêtée. Réessaie, ou regarde le journal avec octofeed logs.",
+      "interrupted": "La préparation a été interrompue par un arrêt du serveur. Relance-la.",
+      "quota": "Le quota de {provider} est épuisé sur toutes tes clés : la matinale ne peut pas être enregistrée avant leur renouvellement, en général le lendemain. Ajoute une clé de secours dans Réglages › IA, ou choisis la voix du Mac d’ici là."
+    },
+    "play": "Écouter la matinale",
+    "pause": "Mettre en pause",
+    "previous": "Chapitre précédent",
+    "next": "Chapitre suivant",
+    "speed": "Vitesse de lecture : {speed}×",
+    "position": "Position dans le chapitre",
+    "summary": "{topics} sujets · {minutes} min",
+    "chapterOf": "Chapitre {current} sur {total}",
+    "intro": "Introduction",
+    "outro": "Conclusion",
+    "chapters": "Chapitres",
+    "openItem": "Ouvrir « {title} »",
+    "settingsTitle": "Matinale audio",
+    "settingsIntro": "Ton CLI d’IA écrit un script d’environ 10 minutes à partir de ta session du jour, puis une voix le lit. Écoute-la avec le bouton « Matinale » en haut de l’écran.",
+    "auto": "Préparer chaque matin",
+    "autoHint": "À l’heure du brief, les jours choisis, si l’app tourne.",
+    "voice": "Voix",
+    "voices": {
+      "system": "Voix du Mac (gratuite, hors ligne)",
+      "openai": "OpenAI (gpt-4o-mini-tts)",
+      "google": "Gemini (TTS)"
+    },
+    "voiceHints": {
+      "system": "Pour une voix plus naturelle, télécharge une voix « Premium » dans Réglages système › Accessibilité › Contenu énoncé.",
+      "openai": "Voix naturelle, environ 0,15 € par matinale, avec ta clé OpenAI.",
+      "google": "Voix naturelle, quelques centimes par matinale, avec ta clé Gemini."
+    },
+    "voiceNeedsKey": "Cette voix n’a plus de clé d’API : ajoute-la dans Réglages › IA, ou choisis la voix du Mac.",
+    "keysTitle": "Voix de la matinale",
+    "keysIntro": "Pour une voix plus naturelle que celle du Mac, ajoute une clé OpenAI ou Gemini, puis choisis la voix dans Réglages › Brief. Seul le texte du script est envoyé au service.",
+    "moreVoices": "Ajoute une clé OpenAI ou Gemini dans Réglages › IA pour d’autres voix.",
+    "closePanel": "Fermer le panneau",
+    "stop": "Arrêter la matinale",
+    "short": "Matinale",
+    "notReady": "À préparer",
+    "preparingShort": "Préparation…",
+    "errorShort": "Échec, à relancer",
+    "howItWorks": "Ton IA écrit un script d’environ 10 minutes à partir de ta session du jour, puis une voix le lit. La lecture continue quand tu changes de page.",
+    "previewText": "Bonjour, je suis {name}. Voilà ma voix pour ta matinale.",
+    "tones": {
+      "warm": "chaleureuse",
+      "bright": "lumineuse",
+      "calm": "posée",
+      "clear": "claire",
+      "deep": "grave",
+      "even": "égale",
+      "expressive": "expressive",
+      "firm": "assurée",
+      "friendly": "amicale",
+      "gentle": "douce",
+      "informative": "informative",
+      "lively": "vive",
+      "mature": "mûre",
+      "smooth": "fluide",
+      "soft": "feutrée",
+      "upbeat": "enjouée"
+    },
+    "cast": {
+      "host": "Voix de l’animateur",
+      "hostHint": "Elle fait l’intro, la conclusion et les transitions.",
+      "perTopic": "Un chroniqueur par thème",
+      "perTopicHint": "L’animateur passe la parole à un chroniqueur différent pour chaque thème : sécu, cloud, front…",
+      "columnists": "Chroniqueurs par thème",
+      "columnistFor": "Chroniqueur pour {topic}",
+      "hostCovers": "Même voix que l’animateur : il couvre ce thème lui-même.",
+      "preview": "Écouter la voix de {name}",
+      "stopPreview": "Arrêter l’écoute",
+      "previewFailed": "Écoute impossible"
+    },
+    "with": "avec {name}",
+    "quotaShort": "Quota de voix épuisé",
+    "changeVoice": "Changer de voix",
+    "providers": {
+      "google": "Gemini",
+      "openai": "OpenAI"
+    },
+    "quotaFreeTier": "L’offre gratuite de Gemini n’autorise que 10 enregistrements par jour, moins qu’une matinale : une clé avec facturation activée lève cette limite."
+  },
+  "help": {
+    "open": "Aide",
+    "close": "Fermer",
+    "title": "Comment marche Octofeed",
+    "intro": "Chaque fonctionnalité en deux phrases. Tout tourne sur ta machine.",
+    "replayTour": "Revoir la visite guidée",
+    "welcomeTitle": "Bienvenue dans Octofeed",
+    "welcomeText": "Ta veille tech du matin : tes sources sont lues, résumées et notées par ton IA, puis classées en une session courte. Voici le tour en quelques étapes.",
+    "findAgain": "Tu retrouves cette aide à tout moment avec le bouton « ? » en haut à droite.",
+    "step": "Étape {current} sur {total}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "done": "C’est parti",
+    "features": {
+      "session": {
+        "title": "Session du jour",
+        "text": "Les meilleurs contenus du jour, une carte à la fois, classés selon tes intérêts. Choisis 15, 30 ou 60 minutes en haut de la session, puis garde, marque « résumé suffit » ou ouvre l’original.",
+        "go": "Ouvrir la session"
+      },
+      "matinal": {
+        "title": "Matinale audio",
+        "text": "Le bouton « Matinale » en haut de l’écran prépare un résumé audio d’environ 10 minutes de ta session. Il continue de jouer quand tu changes de page, et les touches média du Mac le pilotent. Voix et préparation automatique dans Réglages › Brief."
+      },
+      "list": {
+        "title": "Liste",
+        "text": "Tous les contenus, une ligne chacun. Cherche, filtre par type ou par source, marque comme lu d’un clic ou tout d’un coup.",
+        "go": "Ouvrir la liste"
+      },
+      "stats": {
+        "title": "Statistiques",
+        "text": "Comment tu fais ta veille : temps passé, ce que tu fais des contenus, tes créneaux, tes catégories et tes sources.",
+        "go": "Voir les statistiques"
+      },
+      "discovery": {
+        "title": "Sources à découvrir",
+        "text": "L’IA te propose des sources proches de celles que tu lis le plus. Adoptes-en une : elle passe deux semaines à l’essai, puis tu décides de la garder.",
+        "go": "Voir les suggestions"
+      },
+      "settings": {
+        "title": "Réglages",
+        "text": "Tes sources RSS et X, l’IA et le moteur de classement, ton score et tes intérêts, le brief du matin et tes données. C’est l’icône ⚙️ en haut à droite.",
+        "go": "Ouvrir les réglages"
+      },
+      "shortcuts": {
+        "title": "Raccourcis clavier",
+        "text": "Dans la session, tout se fait au clavier :"
+      },
+      "cli": {
+        "title": "En arrière-plan",
+        "text": "Octofeed tourne aussi sans fenêtre ouverte. Depuis un terminal :"
+      }
+    },
+    "endTitle": "Besoin d’un rappel ?",
+    "cli": {
+      "start": "lance l’app en arrière-plan",
+      "stop": "l’arrête",
+      "status": "dit si elle tourne",
+      "logs": "montre le journal"
+    },
+    "shortcuts": {
+      "move": "contenu précédent ou suivant",
+      "summary": "le résumé suffit",
+      "save": "garder pour plus tard",
+      "open": "ouvrir l’original"
+    }
   }
 }
