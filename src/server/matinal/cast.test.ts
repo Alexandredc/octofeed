@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Db } from '../../db/client.ts'
 import { CAST_VOICES, castVoice, defaultCast, resolveCast } from '../../lib/matinal-cast.ts'
 import { createTestDb } from '../../test/db.ts'
+import { diskStore } from './audio-store.ts'
 import { chapterFile, generateMatinal, latestMatinal } from './matinal.server.ts'
 import type { GenerateMatinalDeps, GenerationCast } from './matinal.server.ts'
 import { buildScriptPrompt, plainScript } from './script.ts'
@@ -143,7 +144,7 @@ describe('generateMatinal with a cast', () => {
       date: '2026-12-02',
       locale: 'fr',
       voice: 'openai',
-      root,
+      store: diskStore(root),
       cast,
       pickItems: async () => [item('a', { category: 'secu' }), item('b')],
       writeScript: async (items, scriptCast) => ({
@@ -170,8 +171,8 @@ describe('generateMatinal with a cast', () => {
     expect(spoken).toEqual(['coral: Bonjour.', 'coral: À toi Marc.', 'onyx: Sujet a.', 'coral: Sujet b.', 'coral: Bonne journée.'])
     const view = await latestMatinal(db, '2026-12-02')
     expect(view!.chapters.map((chapter) => chapter.speaker ?? null)).toEqual([null, 'Marc', null, null])
-    const file = await chapterFile(db, root, id, 1)
-    expect(readFileSync(file!.path, 'utf8')).toBe('[coral]À toi Marc.[onyx]Sujet a.')
+    const file = await chapterFile(db, id, 1)
+    expect(readFileSync(join(root, id, file!.file), 'utf8')).toBe('[coral]À toi Marc.[onyx]Sujet a.')
   })
 
   it('leaves the chapter to the host when the columnist voice fails', async () => {

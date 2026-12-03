@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { waitUntil } from '@vercel/functions'
 import { z } from 'zod'
 
 import { readLocale } from '../i18n/locale.functions.ts'
@@ -17,7 +18,9 @@ export const getMatinal = createServerFn({ method: 'GET' }).handler(async () => 
 
 /** Starts today's matinal in the background; the screen polls `getMatinal` until it is ready. */
 export const requestMatinal = createServerFn({ method: 'POST' }).handler(() => {
-  startMatinal(readLocale()).catch((error: unknown) => console.error('[matinal] failed:', error))
+  const run = startMatinal(readLocale()).catch((error: unknown) => console.error('[matinal] failed:', error))
+  // Hosted, a function stops once it answers: waitUntil keeps it alive until the matinal is made. A no-op elsewhere.
+  waitUntil(run)
   return { started: true }
 })
 

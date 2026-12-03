@@ -46,7 +46,8 @@ describe('dailyUpkeep', () => {
     await add('fresh', 1)
 
     const row = (await db.select().from(profile))[0]!
-    expect(await dailyUpkeep(db, row, now)).toEqual({ deleted: 1, expired: 1 })
+    const store = { save: async () => {}, read: async () => null, remove: async () => {} }
+    expect(await dailyUpkeep(db, row, now, store)).toEqual({ deleted: 1, expired: 1, matinals: 0 })
     const left = await db.select({ id: items.id, action: items.action }).from(items)
     expect(left.sort((a, b) => a.id.localeCompare(b.id))).toEqual([
       { id: 'fresh', action: null },

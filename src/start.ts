@@ -11,6 +11,9 @@ import {
 } from './server/auth.functions.ts'
 import { accessFor, authConfig, isSession, readCookie, SESSION_COOKIE } from './server/auth/tokens.ts'
 
+// The server's clock is UTC once hosted: dates (today's session, the matinal) follow the owner's time zone instead.
+if (process.env.OCTOFEED_TIMEZONE) process.env.TZ = process.env.OCTOFEED_TIMEZONE
+
 // Defining src/start.ts turns off the default CSRF check on server functions, so it is added back here.
 const csrf = createCsrfMiddleware({ filter: (context) => context.handlerType === 'serverFn' })
 

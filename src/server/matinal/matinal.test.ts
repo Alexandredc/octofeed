@@ -2,11 +2,13 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Db } from '../../db/client.ts'
 import { matinals } from '../../db/schema.ts'
 import { createTestDb } from '../../test/db.ts'
+import { diskStore } from './audio-store.ts'
 import { parseRange } from './audio-response.ts'
 import { chapterFile, failInterruptedMatinals, generateMatinal, latestMatinal, MatinalError, matinalRoot, pruneMatinals } from './matinal.server.ts'
 import type { GenerateMatinalDeps } from './matinal.server.ts'
@@ -47,7 +49,7 @@ function deps(overrides: Partial<GenerateMatinalDeps> = {}): GenerateMatinalDeps
     date: '2026-12-02',
     locale: 'fr',
     voice: 'system',
-    root,
+    store: diskStore(root),
     pickItems: async () => [item('a'), item('b')],
     writeScript: async (items) => ({
       intro: 'Bonjour.',
@@ -71,9 +73,9 @@ describe('generateMatinal', () => {
       ['b', 'Title b', 'https://example.com/b', 'Example'],
       [null, '', null, null],
     ])
-    const file = await chapterFile(db, root, id, 1)
+    const file = await chapterFile(db, id, 1)
     expect(file?.mimeType).toBe('audio/mpeg')
-    expect(readFileSync(file!.path, 'utf8')).toBe('On parle de Title a.')
+    expect(readFileSync(join(root, id, file!.file), 'utf8')).toBe('On parle de Title a.')
   })
 
   it('falls back to a script from the summaries when the model fails', async () => {
@@ -116,25 +118,31 @@ describe('generateMatinal', () => {
     expect(await latestMatinal(db, '2026-12-02')).toMatchObject({ status: 'error', error: 'quota' })
   })
 
-  it('marks a matinal left generating by a stopped server as interrupted', async () => {
-    await db.insert(matinals).values({ id: 'stale', date: '2026-12-02', status: 'generating', voice: 'system' })
-    await failInterruptedMatinals(db)
+  it('marks a matinal still generating past its timeout as interrupted, and leaves a recent one alone', async () => {
+    const now = new Date('2026-12-02T08:00:00.000Z')
+    await db.insert(matinals).values({ id: 'stale', date: '2026-12-02', status: 'generating', voice: 'system', createdAt: '2026-12-02T07:40:00.000Z' })
+    await db.insert(matinals).values({ id: 'running', date: '2026-12-02', status: 'generating', voice: 'system', createdAt: '2026-12-02T07:58:00.000Z' })
+    await failInterruptedMatinals(db, now)
 
-    expect(await latestMatinal(db, '2026-12-02')).toMatchObject({ id: 'stale', status: 'error', error: 'interrupted' })
+    const rows = Object.fromEntries((await db.select().from(matinals)).map((row) => [row.id, [row.status, row.error]]))
+    expect(rows).toEqual({ stale: ['error', 'interrupted'], running: ['generating', null] })
   })
 
   it('serves only chapters of a ready matinal', async () => {
     const id = await generateMatinal(db, deps())
-    expect(await chapterFile(db, root, id, 9)).toBeNull()
-    expect(await chapterFile(db, root, 'unknown', 0)).toBeNull()
+    expect(await chapterFile(db, id, 9)).toBeNull()
+    expect(await chapterFile(db, 'unknown', 0)).toBeNull()
   })
 })
 
 describe('pruneMatinals', () => {
-  it('removes matinals older than a week and their audio', async () => {
-    const oldId = await generateMatinal(db, deps({ date: '2026-11-20' }))
-    const freshId = await generateMatinal(db, deps({ date: '2026-12-01' }))
-    await pruneMatinals(db, root, '2026-12-02')
+  it('removes the matinals made more than a day ago, and their audio', async () => {
+    const oldId = await generateMatinal(db, deps({ date: '2026-12-01' }))
+    const freshId = await generateMatinal(db, deps({ date: '2026-12-02' }))
+    await db.update(matinals).set({ createdAt: '2026-12-01T06:00:00.000Z' }).where(eq(matinals.id, oldId))
+    await db.update(matinals).set({ createdAt: '2026-12-02T06:00:00.000Z' }).where(eq(matinals.id, freshId))
+
+    expect(await pruneMatinals(db, diskStore(root), new Date('2026-12-02T09:00:00.000Z'))).toBe(1)
     expect((await db.select().from(matinals)).map((row) => row.id)).toEqual([freshId])
     expect(existsSync(join(root, oldId))).toBe(false)
     expect(existsSync(join(root, freshId))).toBe(true)

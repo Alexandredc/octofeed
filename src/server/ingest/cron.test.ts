@@ -48,6 +48,6 @@ describe('runDailyCron', () => {
     expect(steps.ingest).toHaveBeenCalledWith(expect.not.arrayContaining([expect.objectContaining({ type: 'x' })]))
     expect(steps.suggestSources).toHaveBeenCalled()
     expect(result).toMatchObject({ ingest: report, failed: ['session'] })
-    expect(result.upkeep).toEqual({ deleted: expect.any(Number), expired: expect.any(Number) })
+    expect(result.upkeep).toEqual({ deleted: expect.any(Number), expired: expect.any(Number), matinals: 0 })
   })
 })

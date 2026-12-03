@@ -1,5 +1,4 @@
-// Serves an audio file with byte ranges: browsers need them to seek in an <audio> element.
-import { readFile, stat } from 'node:fs/promises'
+// Serves a chapter's audio with byte ranges: browsers need them to seek in an <audio> element.
 
 /** The first range of a `Range: bytes=…` header, clamped to the file; null when absent or unusable. */
 export function parseRange(header: string | null, size: number): { start: number; end: number } | null {
@@ -19,24 +18,18 @@ export function parseRange(header: string | null, size: number): { start: number
   return start <= end && start < size ? { start, end } : null
 }
 
-export async function audioResponse(path: string, mimeType: string, rangeHeader: string | null): Promise<Response> {
-  let size: number
-  try {
-    size = (await stat(path)).size
-  } catch {
-    return new Response('Not found', { status: 404 })
-  }
+export function audioResponse(data: Uint8Array, mimeType: string, rangeHeader: string | null): Response {
+  const size = data.byteLength
   const headers = { 'Content-Type': mimeType, 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=86400' }
   const range = parseRange(rangeHeader, size)
-  const data = await readFile(path)
   if (rangeHeader && !range) {
     return new Response(null, { status: 416, headers: { ...headers, 'Content-Range': `bytes */${size}` } })
   }
   if (range) {
-    return new Response(data.subarray(range.start, range.end + 1), {
+    return new Response(Buffer.from(data.subarray(range.start, range.end + 1)), {
       status: 206,
       headers: { ...headers, 'Content-Range': `bytes ${range.start}-${range.end}/${size}`, 'Content-Length': String(range.end - range.start + 1) },
     })
   }
-  return new Response(data, { headers: { ...headers, 'Content-Length': String(size) } })
+  return new Response(Buffer.from(data), { headers: { ...headers, 'Content-Length': String(size) } })
 }

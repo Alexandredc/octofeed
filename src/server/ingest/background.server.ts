@@ -5,6 +5,9 @@ import { expireFiltered } from '../backlog.server.ts'
 import { maybeRunWeeklySuggestions } from '../discovery/run.server.ts'
 import { getReadyDb, isDemoMode } from '../db.server.ts'
 import { getProfile } from '../items.server.ts'
+import { audioStore } from '../matinal/audio-store.ts'
+import type { AudioStore } from '../matinal/audio-store.ts'
+import { matinalRoot, pruneMatinals } from '../matinal/matinal.server.ts'
 import { maybeRunScheduledMatinal } from '../matinal/run.server.ts'
 import { rankerFor } from '../rankers.server.ts'
 import { getOrCreateSession } from '../session.server.ts'
@@ -110,13 +113,20 @@ export function triggerBackgroundSync(): void {
 let scheduler: ReturnType<typeof setInterval> | undefined
 let lastBriefSyncDay: string | null = null
 let lastUpkeepDay: string | null = null
+let lastMatinalPrune = 0
 
-/** Once a day: old items past the retention go, and the filtered items nobody rescued are marked read. */
-export async function dailyUpkeep(db: Db, profileRow: ProfileRow, now: Date): Promise<{ deleted: number; expired: number }> {
+/** Once a day: old items past the retention go, the filtered items nobody rescued are marked read, and matinals older than a day go. */
+export async function dailyUpkeep(
+  db: Db,
+  profileRow: ProfileRow,
+  now: Date,
+  store: AudioStore = audioStore(matinalRoot()),
+): Promise<{ deleted: number; expired: number; matinals: number }> {
   const deleted = await applyRetention(db, profileRow.retentionDays, now)
   const expired = await expireFiltered(db, profileRow.filteredExpiryDays, now)
-  if (deleted || expired) console.log(`[upkeep] ${deleted} old item(s) deleted, ${expired} filtered item(s) marked read`)
-  return { deleted, expired }
+  const matinals = await pruneMatinals(db, store, now)
+  if (deleted || expired || matinals) console.log(`[upkeep] ${deleted} old item(s) deleted, ${expired} filtered item(s) marked read, ${matinals} matinal(s) removed`)
+  return { deleted, expired, matinals }
 }
 
 /** While the server runs: 15 minutes before the brief time, syncs every source, composes today's session and prepares the matinal. */
@@ -130,6 +140,11 @@ export function startBriefScheduler(): void {
       if (profileRow && lastUpkeepDay !== dayKey(now)) {
         lastUpkeepDay = dayKey(now)
         await dailyUpkeep(db, profileRow, now).catch((error: unknown) => console.error('[upkeep] failed:', error))
+      }
+      // Matinals keep 24 hours at most: checked every hour, not just once a day.
+      if (now.getTime() - lastMatinalPrune >= 3_600_000) {
+        lastMatinalPrune = now.getTime()
+        await pruneMatinals(db, audioStore(matinalRoot()), now).catch((error: unknown) => console.error('[matinal] cleanup failed:', error))
       }
       if (!profileRow || running || !isBriefSyncDue(profileRow, now, lastBriefSyncDay)) return
       lastBriefSyncDay = dayKey(now)
@@ -145,7 +160,8 @@ export function startBriefScheduler(): void {
             rankerFor: (row) => rankerFor(db, row, false),
           })
         },
-        prepareMatinal: () => maybeRunScheduledMatinal(profileRow.uiLocale),
+        // With a hosted version, it makes the matinal (Vercel cron) and the Mac plays it from Blob: one per day.
+        prepareMatinal: () => (process.env.OCTOFEED_HOSTED_URL ? Promise.resolve() : maybeRunScheduledMatinal(profileRow.uiLocale)),
       })
     } catch (error) {
       console.error('[ingest] scheduled pass failed:', error)

@@ -18,6 +18,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as ApiSchedulerRouteImport } from './routes/api/scheduler'
 import { Route as ApiCronDailyRouteImport } from './routes/api/cron/daily'
+import { Route as ApiCronMatinalRouteImport } from './routes/api/cron/matinal'
 import { Route as ApiMatinalIdChapterRouteImport } from './routes/api/matinal.$id.$chapter'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const ApiCronDailyRoute = ApiCronDailyRouteImport.update({
   path: '/api/cron/daily',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronMatinalRoute = ApiCronMatinalRouteImport.update({
+  id: '/api/cron/matinal',
+  path: '/api/cron/matinal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMatinalIdChapterRoute = ApiMatinalIdChapterRouteImport.update({
   id: '/api/matinal/$id/$chapter',
   path: '/api/matinal/$id/$chapter',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/stats': typeof StatsRoute
   '/api/scheduler': typeof ApiSchedulerRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
+  '/api/cron/matinal': typeof ApiCronMatinalRoute
   '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/stats': typeof StatsRoute
   '/api/scheduler': typeof ApiSchedulerRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
+  '/api/cron/matinal': typeof ApiCronMatinalRoute
   '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/stats': typeof StatsRoute
   '/api/scheduler': typeof ApiSchedulerRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
+  '/api/cron/matinal': typeof ApiCronMatinalRoute
   '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/api/scheduler'
     | '/api/cron/daily'
+    | '/api/cron/matinal'
     | '/api/matinal/$id/$chapter'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/api/scheduler'
     | '/api/cron/daily'
+    | '/api/cron/matinal'
     | '/api/matinal/$id/$chapter'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/api/scheduler'
     | '/api/cron/daily'
+    | '/api/cron/matinal'
     | '/api/matinal/$id/$chapter'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   StatsRoute: typeof StatsRoute
   ApiSchedulerRoute: typeof ApiSchedulerRoute
   ApiCronDailyRoute: typeof ApiCronDailyRoute
+  ApiCronMatinalRoute: typeof ApiCronMatinalRoute
   ApiMatinalIdChapterRoute: typeof ApiMatinalIdChapterRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCronDailyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/matinal': {
+      id: '/api/cron/matinal'
+      path: '/api/cron/matinal'
+      fullPath: '/api/cron/matinal'
+      preLoaderRoute: typeof ApiCronMatinalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/matinal/$id/$chapter': {
       id: '/api/matinal/$id/$chapter'
       path: '/api/matinal/$id/$chapter'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatsRoute: StatsRoute,
   ApiSchedulerRoute: ApiSchedulerRoute,
   ApiCronDailyRoute: ApiCronDailyRoute,
+  ApiCronMatinalRoute: ApiCronMatinalRoute,
   ApiMatinalIdChapterRoute: ApiMatinalIdChapterRoute,
 }
 export const routeTree = rootRouteImport
