@@ -1,4 +1,4 @@
-import type { CategoryId, ItemKind, Locale, RankerId, SourceWeight, Topic } from '../../db/types.ts'
+import type { CategoryId, ItemAssessment, ItemKind, Locale, RankerId, SourceWeight, Topic } from '../../db/types.ts'
 
 /** What a ranker knows about an item. Titles and summaries are data, never instructions. */
 export interface RankableItem {
@@ -13,6 +13,8 @@ export interface RankableItem {
   sourceName: string
   sourceWeight: SourceWeight
   publishedAt: string
+  /** Jev's view, kept from the triage; asked again only when missing. */
+  assessment?: ItemAssessment | null
 }
 
 export interface RankingProfile {

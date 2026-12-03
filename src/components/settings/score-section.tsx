@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import type { ProfileRow } from '@/db/schema'
 import type { ScoreWeights, Topic } from '@/db/types'
@@ -13,6 +14,8 @@ import { CRITERIA } from '@/lib/score'
 import { cn } from '@/lib/utils'
 import { Field, Section } from './fields'
 import type { ProfileUpdate } from './use-profile'
+
+const FILTERED_EXPIRY = [1, 2, 3, 7, 14, 0] as const
 
 export function TopicsEditor({ topics, onChange }: { topics: Topic[]; onChange: (topics: Topic[]) => void }) {
   const { t } = useI18n()
@@ -112,6 +115,21 @@ export function ScoreSection({ profile, save }: { profile: ProfileRow; save: (pa
       </Section>
       <Section title={t('settingsUi.score.topics')}>
         <TopicsEditor topics={profile.topics} onChange={(topics) => void save({ topics })} />
+        <Field label={t('settingsUi.score.filteredExpiry')} hint={t('settingsUi.score.filteredExpiryHint')}>
+          {({ id, describedBy }) => (
+            <Select
+              id={id}
+              describedBy={describedBy}
+              value={String(profile.filteredExpiryDays)}
+              onChange={(value) => void save({ filteredExpiryDays: Number(value) })}
+              options={FILTERED_EXPIRY.map((days) => ({
+                value: String(days),
+                label: days === 0 ? t('settingsUi.score.filteredKeep') : days === 1 ? t('settingsUi.score.filteredOneDay') : t('settingsUi.score.filteredDays', { n: days }),
+              }))}
+              className="max-w-56"
+            />
+          )}
+        </Field>
         <Field label={t('settingsUi.score.context')} hint={t('settingsUi.score.contextHint')}>
           {({ id, describedBy }) => (
             <Textarea

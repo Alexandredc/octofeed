@@ -156,7 +156,7 @@ export async function applyRetention(db: Db, days: number, now: Date): Promise<n
   const before = new Date(now.getTime() - days * 24 * 3600_000).toISOString()
   const deleted = await db
     .delete(items)
-    .where(and(lt(items.publishedAt, before), or(isNull(items.action), ne(items.action, 'saved'))))
+    .where(and(lt(items.publishedAt, before), isNull(items.savedAt), or(isNull(items.action), ne(items.action, 'saved'))))
     .returning({ id: items.id })
   return deleted.length
 }

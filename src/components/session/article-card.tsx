@@ -2,6 +2,8 @@ import { ArrowUpRight } from 'lucide-react'
 
 import { CATEGORY_LABEL, CATEGORY_TEXT } from '@/components/items/category'
 import { ScoreBadge } from '@/components/items/score-badge'
+import { SummaryNotice } from '@/components/items/summary-status'
+import type { SummaryStatus } from '@/components/items/use-summarized-item'
 import { useI18n } from '@/i18n/i18n-provider'
 import { domainOf, relativeTime } from '@/lib/format'
 import type { ItemView } from '@/lib/item-view'
@@ -21,7 +23,7 @@ export function SourceIcon({ name, className }: { name: string; className?: stri
   )
 }
 
-export function ArticleCard({ item, now }: { item: ItemView; now: Date }) {
+export function ArticleCard({ item, now, summaryStatus = 'ready' }: { item: ItemView; now: Date; summaryStatus?: SummaryStatus }) {
   const { t, locale } = useI18n()
   const domain = domainOf(item.url)
 
@@ -49,6 +51,7 @@ export function ArticleCard({ item, now }: { item: ItemView; now: Date }) {
         )}
         <h2 className="mt-2 text-[26px] leading-tight font-bold tracking-[-0.035em] sm:text-4xl">{item.title}</h2>
         {item.tldr && <p className="mt-4 text-[17px] leading-relaxed text-[#3F3F46] sm:text-[19px] dark:text-foreground/85">{item.tldr}</p>}
+        <SummaryNotice status={summaryStatus} className="mt-4" />
       </div>
 
       <div className="border-t border-border bg-surface px-5 py-6 sm:px-11 sm:py-8">

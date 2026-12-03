@@ -1,6 +1,6 @@
 # Octofeed
 
-Outil open source de veille tech du matin. Il agrège des flux RSS/Atom, des newsletters et un fil X, fait résumer et noter chaque contenu par une IA, puis compose une session de 15, 30 ou 60 minutes classée par Jev (ou un autre moteur de classement choisi par l'utilisateur).
+Outil open source de veille tech du matin. Il agrège des flux RSS/Atom, des newsletters et un fil X, fait noter, catégoriser et filtrer chaque contenu par Jev (le CLI d'IA en repli), écarte ce qui ne touche à aucun des sujets de l'utilisateur, fait résumer par le CLI d'IA les 20 prochains contenus à lire (les autres à l'ouverture), puis compose une session de 15, 30 ou 60 minutes classée par Jev (ou un autre moteur de classement choisi par l'utilisateur).
 
 Il tourne en local, sur la machine de l'utilisateur. Pas de backend propre au projet.
 Périmètre v1 : flux RSS/Atom + fil X (via RSSHub). Les newsletters viendront plus tard.

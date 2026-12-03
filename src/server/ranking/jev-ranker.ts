@@ -21,6 +21,7 @@ export const FIT_LEVELS = [
   'clearly about a priority topic',
 ] as const
 
+/** Kept as ItemAssessment in the database. */
 export interface JevAssessment {
   /** 0–3, see URGENCY_LEVELS. Fractional: probability-weighted. */
   urgency: number
@@ -72,6 +73,8 @@ export function createJevAssess(client: TypeSafeClient = new TypeSafeClient({ de
   }
 }
 
+/** At most this many items are asked to Jev while planning, so a session never waits on a large backlog. */
+const MAX_FRESH_ASSESSMENTS = 60
 const URGENT_THRESHOLD = 2.5
 const URGENT_MIN_CONFIDENCE = 0.5
 const LONG_THRESHOLD = 0.6
@@ -112,8 +115,18 @@ export function orderByAssessment(assessed: Assessed[]): Assessed[] {
 export function createJevRanker(assess: JevAssess = createJevAssess(), concurrency = 8): Ranker {
   return {
     id: 'jev',
-    async plan({ items, minutes, profile, locale }: RankInput): Promise<RankResult> {
-      const assessments = await mapWithConcurrency(items, concurrency, (item) => assess(item, profile))
+    async plan({ items: candidates, minutes, profile, locale }: RankInput): Promise<RankResult> {
+      // Jev's view is kept from the triage; only the items sorted without it are asked, the best ones first.
+      const missing = candidates
+        .filter((item) => !item.assessment)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, MAX_FRESH_ASSESSMENTS)
+      const asked = new Set(missing.map((item) => item.id))
+      const items = candidates.filter((item) => item.assessment || asked.has(item.id))
+      const fresh = new Map(
+        (await mapWithConcurrency(missing, concurrency, (item) => assess(item, profile))).map((jev, index) => [missing[index]!.id, jev]),
+      )
+      const assessments = items.map((item) => item.assessment ?? fresh.get(item.id)!)
       const assessed: Assessed[] = items.map((item, index) => {
         const jev = assessments[index] as JevAssessment
         return {

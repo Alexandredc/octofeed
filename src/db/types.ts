@@ -10,6 +10,19 @@ export type ApiRankerProvider = 'anthropic' | 'openai' | 'google' | 'mistral'
 export type RankerId = 'jev' | 'rules' | 'llm' | 'recent' | ApiRankerProvider
 /** Services whose API key can be saved from the settings. */
 export type ApiKeyProvider = 'jev' | ApiRankerProvider
+export type TriagedBy = 'jev' | 'cli'
+
+/** Jev's answers about an item, reused by the ranking. */
+export interface ItemAssessment {
+  /** 0–3: not time-sensitive … urgent. */
+  urgency: number
+  urgencyConfidence: number
+  /** 0–4: unrelated … clearly about a priority topic. */
+  fit: number
+  /** Probability of a long, in-depth read. */
+  depth: number
+}
+
 /** Speech APIs that can hold backup keys for the matinal. */
 export type VoiceKeyProvider = 'openai' | 'google'
 export type SyncStatus = 'ok' | 'slow' | 'error' | 'off'

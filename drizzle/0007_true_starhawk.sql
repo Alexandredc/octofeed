@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `filtered_expiry_days` integer DEFAULT 3 NOT NULL;

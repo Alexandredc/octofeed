@@ -17,6 +17,7 @@ interface SegmentedControlProps<T extends string | number> {
   onValueChange: (value: T) => void
   'aria-label': string
   className?: string
+  itemClassName?: string
 }
 
 /** Single-choice segmented control (15/30/60 min, 7/30/90 d…); numbers go through as strings. */
@@ -25,6 +26,7 @@ export function SegmentedControl<T extends string | number>({
   value,
   onValueChange,
   className,
+  itemClassName,
   ...props
 }: SegmentedControlProps<T>) {
   return (
@@ -42,7 +44,7 @@ export function SegmentedControl<T extends string | number>({
         <SegmentedControlItem
           key={String(option.value)}
           value={String(option.value)}
-          className="h-7 rounded-md px-3 text-[13px] font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:text-foreground"
+          className={cn('h-7 rounded-md px-3 text-[13px] font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:text-foreground', itemClassName)}
         >
           {option.label}
         </SegmentedControlItem>

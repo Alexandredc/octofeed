@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Topic } from '@/db/types'
 import { renderInApp } from '@/test/render'
 import { ModelSelect, ProviderPicker } from './ai-section'
-import { TopicsEditor } from './score-section'
+import { ScoreSection, TopicsEditor } from './score-section'
+import { seedDemo } from '@/db/demo/seed-demo'
+import { getProfile } from '@/server/items.server'
+import { createTestDb } from '@/test/db'
 import { Field, parseKeywords } from './fields'
 
 const testAiConnection = vi.fn()
@@ -48,6 +51,21 @@ describe('TopicsEditor', () => {
     renderInApp(<TopicsHarness initial={[{ label: 'GCP', level: 'followed' }]} />, { path: '/settings' })
     await userEvent.type(await screen.findByRole('textbox', { name: 'Ajouter un sujet' }), 'gcp{Enter}')
     expect(screen.getByTestId('topics')).toHaveTextContent('[{"label":"GCP","level":"followed"}]')
+  })
+})
+
+describe('ScoreSection', () => {
+  it('sets after how long the filtered items are marked read', async () => {
+    const db = await createTestDb()
+    await seedDemo(db, new Date('2026-12-02T07:00:00'), { history: false })
+    const profile = (await getProfile(db))!
+    const save = vi.fn(async () => {})
+    renderInApp(<ScoreSection profile={profile} save={save} />, { path: '/settings' })
+    const select = await screen.findByRole('combobox', { name: 'Contenus filtrés' })
+    expect(select).toHaveTextContent('Marqués comme lus après 3 jours')
+    await userEvent.click(select)
+    await userEvent.click(await screen.findByRole('option', { name: 'Gardés jusqu’à ce que je les lise' }))
+    expect(save).toHaveBeenCalledWith({ filteredExpiryDays: 0 })
   })
 })
 

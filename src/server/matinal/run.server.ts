@@ -4,6 +4,8 @@ import type { Locale } from '../../db/types.ts'
 import { translate } from '../../i18n/messages.ts'
 import { resolveCast } from '../../lib/matinal-cast.ts'
 import { getLanguageModel } from '../ai/model.ts'
+import { summarizerFor } from '../ingest/run.ts'
+import { summarizeItems } from '../ingest/summaries.ts'
 import { getProfile } from '../items.server.ts'
 import { rankerFor } from '../rankers.server.ts'
 import { voiceKeySecrets } from '../secrets/api-keys.server.ts'
@@ -63,13 +65,20 @@ async function buildMatinal(uiLocale: Locale): Promise<string> {
     voice,
     root,
     pickItems: async () => {
-      const session = await getOrCreateSession(db, {
+      const sessionOptions = {
         minutes: profileRow?.defaultMinutes ?? 30,
         uiLocale,
         now,
         demo,
-        rankerFor: (row) => rankerFor(db, row, demo),
-      })
+        rankerFor: (row: typeof profileRow) => rankerFor(db, row, demo),
+      }
+      let session = await getOrCreateSession(db, sessionOptions)
+      const missing = session.items.filter((item) => !item.summarized).map((item) => item.id)
+      // The script tells the summaries: items further down the queue are summarised now.
+      if (missing.length && !demo) {
+        await summarizeItems(db, missing, summarizerFor(profileRow), { retryFailed: true })
+        session = await getOrCreateSession(db, sessionOptions)
+      }
       const unread = session.items.filter((item) => item.action === null)
       return (unread.length ? unread : session.items).map((item) => ({
         id: item.id,

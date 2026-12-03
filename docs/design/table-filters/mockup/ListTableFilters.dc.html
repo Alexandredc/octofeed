@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Octofeed — liste, filtres dans l’en-tête du tableau</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAFAFA; color: #09090B; font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: flex-end; gap: 24px; border-bottom: 1px solid #E4E4E7">
+<h1 style="margin: 0 8px 10px 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em">Contenus</h1>
+<div role="tablist" aria-label="Vues" style="display: flex; align-items: flex-end; gap: 24px">
+<sc-for list="{{ views }}" as="v" hint-placeholder-count="4">
+<button role="tab" aria-selected="{{ v.on }}" onClick="{{ v.pick }}" style="{{ v.style }}">{{ v.label }} <span style="{{ v.countStyle }}">{{ v.count }}</span></button>
+</sc-for>
+</div>
+<span style="flex: 1"></span>
+<div style="display: flex; align-items: center; gap: 12px; padding-bottom: 8px">
+<sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; color: #5F5F68">{{ activeCount }} filtre(s) actif(s) · <button onClick="{{ clearAll }}" style="border: 0; background: transparent; padding: 0; font: inherit; color: #1D4ED8; font-weight: 500; cursor: pointer">Tout effacer</button></span>
+</sc-if>
+<button type="button" style="height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid #E4E4E7; background: #FFFFFF; color: #09090B; font: inherit; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H9L4 15a2 2 0 0 1 0-3l8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-7 8"></path></svg>Nettoyer la file</button>
+</div>
+</div>
+
+<div role="table" aria-label="Contenus" style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 14px">
+<div role="row" style="display: flex; align-items: stretch; height: 48px; border-bottom: 1px solid #E4E4E7; background: #FCFCFD; border-radius: 14px 14px 0 0; position: relative; z-index: 2">
+
+<div role="columnheader" style="{{ h.score.cell }}; width: 92px; flex: 0 0 auto; padding-left: 20px">
+<button onClick="{{ h.score.toggle }}" aria-haspopup="true" aria-expanded="{{ h.score.open }}" style="{{ h.score.btn }}">Score<sc-if value="{{ h.score.active }}" hint-placeholder-val="{{ false }}"><span style="{{ badge }}">≥ {{ minScore }}</span></sc-if><span style="{{ h.score.sortStyle }}">{{ h.score.sortGlyph }}</span></button>
+<sc-if value="{{ h.score.open }}" hint-placeholder-val="{{ false }}">
+<div role="menu" style="{{ pop }}; width: 220px; left: 12px">
+<span style="{{ popTitle }}">Trier</span>
+<button onClick="{{ sortScoreDesc }}" style="{{ item }}"><span style="flex: 1; text-align: left">Meilleurs scores d’abord</span>{{ checkScoreDesc }}</button>
+<span style="{{ popTitle }}; border-top: 1px solid #F4F4F5; margin-top: 4px; padding-top: 10px">Score minimum</span>
+<div style="display: flex; gap: 4px; padding: 4px 8px 8px; flex-wrap: wrap">
+<sc-for list="{{ scoreSteps }}" as="s" hint-placeholder-count="5"><button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div role="columnheader" style="flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 0 12px">
+<label style="{{ searchStyle }}">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input value="{{ query }}" onInput="{{ onQuery }}" placeholder="Titre — rechercher…" aria-label="Rechercher dans les titres" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 13px; color: #09090B">
+<kbd style="font-family: 'Geist Mono', monospace; font-size: 11px; padding: 0 5px; border: 1px solid #E4E4E7; border-radius: 4px; background: #FFFFFF; color: #5F5F68">/</kbd>
+</label>
+</div>
+
+<div role="columnheader" style="{{ h.source.cell }}; width: 190px; flex: 0 0 auto">
+<button onClick="{{ h.source.toggle }}" aria-haspopup="true" aria-expanded="{{ h.source.open }}" style="{{ h.source.btn }}">Source<sc-if value="{{ h.source.active }}" hint-placeholder-val="{{ false }}"><span style="{{ badge }}">{{ sourceBadge }}</span></sc-if><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="opacity: .6"><path d="M3 5h18M6 12h12M10 19h4"></path></svg></button>
+<sc-if value="{{ h.source.open }}" hint-placeholder-val="{{ true }}">
+<div role="menu" style="{{ pop }}; width: 260px; left: 0">
+<div style="display: flex; padding: 4px; margin: 2px 4px 6px; border-radius: 8px; background: #F4F4F5">
+<sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3"><button onClick="{{ k.pick }}" style="{{ k.style }}">{{ k.label }}</button></sc-for>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 8px 4px; padding: 0 10px; border-radius: 8px; border: 1px solid #E4E4E7; color: #5F5F68; font-size: 13px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Filtrer les sources…</label>
+<sc-for list="{{ sources }}" as="o" hint-placeholder-count="6">
+<button role="menuitemcheckbox" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="{{ item }}"><span style="{{ o.box }}">{{ o.tick }}</span><span style="{{ o.icon }}">{{ o.initial }}</span><span style="flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ o.label }}</span><span style="font-size: 12px; color: #5F5F68; font-variant-numeric: tabular-nums">{{ o.count }}</span></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<div role="columnheader" style="{{ h.cat.cell }}; width: 170px; flex: 0 0 auto">
+<button onClick="{{ h.cat.toggle }}" aria-haspopup="true" aria-expanded="{{ h.cat.open }}" style="{{ h.cat.btn }}">Catégorie<sc-if value="{{ h.cat.active }}" hint-placeholder-val="{{ false }}"><span style="{{ badge }}">{{ catBadge }}</span></sc-if><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="opacity: .6"><path d="M3 5h18M6 12h12M10 19h4"></path></svg></button>
+<sc-if value="{{ h.cat.open }}" hint-placeholder-val="{{ false }}">
+<div role="menu" style="{{ pop }}; width: 230px; left: 0">
+<sc-for list="{{ cats }}" as="o" hint-placeholder-count="7">
+<button role="menuitemcheckbox" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="{{ item }}"><span style="{{ o.box }}">{{ o.tick }}</span><span style="{{ o.dot }}"></span><span style="flex: 1; text-align: left">{{ o.label }}</span><span style="font-size: 12px; color: #5F5F68; font-variant-numeric: tabular-nums">{{ o.count }}</span></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<div role="columnheader" style="{{ h.len.cell }}; width: 104px; flex: 0 0 auto; justify-content: flex-end">
+<button onClick="{{ h.len.toggle }}" aria-haspopup="true" aria-expanded="{{ h.len.open }}" style="{{ h.len.btn }}">Durée<sc-if value="{{ h.len.active }}" hint-placeholder-val="{{ false }}"><span style="{{ badge }}">≤ {{ maxLen }}</span></sc-if><span style="{{ h.len.sortStyle }}">{{ h.len.sortGlyph }}</span></button>
+<sc-if value="{{ h.len.open }}" hint-placeholder-val="{{ false }}">
+<div role="menu" style="{{ pop }}; width: 200px; right: 0">
+<span style="{{ popTitle }}">Trier</span>
+<button onClick="{{ sortLenAsc }}" style="{{ item }}"><span style="flex: 1; text-align: left">Plus courts d’abord</span>{{ checkLenAsc }}</button>
+<span style="{{ popTitle }}; border-top: 1px solid #F4F4F5; margin-top: 4px; padding-top: 10px">Durée maximum</span>
+<sc-for list="{{ lenSteps }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.pick }}" style="{{ item }}"><span style="flex: 1; text-align: left">{{ s.label }}</span>{{ s.check }}</button></sc-for>
+</div>
+</sc-if>
+</div>
+
+<div role="columnheader" style="{{ h.recv.cell }}; width: 118px; flex: 0 0 auto; justify-content: flex-end; padding-right: 20px">
+<button onClick="{{ h.recv.toggle }}" aria-haspopup="true" aria-expanded="{{ h.recv.open }}" style="{{ h.recv.btn }}">Reçu<sc-if value="{{ h.recv.active }}" hint-placeholder-val="{{ false }}"><span style="{{ badge }}">{{ recvBadge }}</span></sc-if><span style="{{ h.recv.sortStyle }}">{{ h.recv.sortGlyph }}</span></button>
+<sc-if value="{{ h.recv.open }}" hint-placeholder-val="{{ false }}">
+<div role="menu" style="{{ pop }}; width: 200px; right: 12px">
+<span style="{{ popTitle }}">Trier</span>
+<button onClick="{{ sortRecent }}" style="{{ item }}"><span style="flex: 1; text-align: left">Plus récents d’abord</span>{{ checkRecent }}</button>
+<span style="{{ popTitle }}; border-top: 1px solid #F4F4F5; margin-top: 4px; padding-top: 10px">Période</span>
+<sc-for list="{{ recvSteps }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.pick }}" style="{{ item }}"><span style="flex: 1; text-align: left">{{ s.label }}</span>{{ s.check }}</button></sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<div role="row" style="display: flex; align-items: center; height: 44px; border-bottom: 1px solid #F4F4F5; font-size: 14px">
+<div role="cell" style="width: 92px; flex: 0 0 auto; padding-left: 20px; box-sizing: border-box"><span style="{{ r.chip }}">{{ r.score }}</span></div>
+<div role="cell" style="flex: 1 1 auto; min-width: 0; padding: 0 12px; display: flex; align-items: center; gap: 8px"><sc-if value="{{ r.ai }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Pertinent"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg></sc-if><span style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.title }}</span></div>
+<div role="cell" style="width: 190px; flex: 0 0 auto; padding: 0 12px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; color: #5F5F68; white-space: nowrap; overflow: hidden"><span style="{{ r.icon }}">{{ r.initial }}</span>{{ r.src }}</div>
+<div role="cell" style="width: 170px; flex: 0 0 auto; padding: 0 12px; box-sizing: border-box; color: #5F5F68">{{ r.cat }}</div>
+<div role="cell" style="width: 104px; flex: 0 0 auto; padding: 0 12px; box-sizing: border-box; text-align: right; color: #5F5F68; font-variant-numeric: tabular-nums">{{ r.min }} min</div>
+<div role="cell" style="width: 118px; flex: 0 0 auto; padding: 0 20px 0 12px; box-sizing: border-box; text-align: right; color: #5F5F68">il y a {{ r.age }}</div>
+</div>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 48px; text-align: center; color: #5F5F68">Aucun contenu ne correspond. <button onClick="{{ clearAll }}" style="border: 0; background: transparent; font: inherit; color: #1D4ED8; font-weight: 500; cursor: pointer">Effacer les filtres</button></div>
+</sc-if>
+<div style="display: flex; align-items: center; height: 44px; padding: 0 20px; font-size: 13px; color: #5F5F68"><span>{{ shownCount }} sur {{ viewCount }} contenus</span><span style="flex: 1"></span><span>Clique un en-tête pour trier ou filtrer</span></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'toRead', open: 'source', query: '', kind: 'all', sources: ['trigger', 'kdy'], cats: [], minScore: null, maxLen: null, recv: null, sort: { key: 'score', dir: 'desc' } };
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var SRC = [
+      { id: 'trigger', label: '@triggerdotdev', kind: 'x', count: 9 }, { id: 'kdy', label: '@kdy1dev', kind: 'x', count: 6 },
+      { id: 'hn', label: 'Hacker News', kind: 'article', count: 34 }, { id: 'sw', label: 'Simon Willison', kind: 'article', count: 5 },
+      { id: 'pg', label: 'Postgres Weekly', kind: 'article', count: 3 }, { id: 'gcp', label: 'Google Cloud Blog', kind: 'article', count: 4 }
+    ];
+    var CATS = [['ia', 'IA & agents', '#8B5CF6', 41], ['tooling', 'Dev tooling', '#71717A', 29], ['cloud', 'Cloud & GCP', '#06B6D4', 18], ['data', 'Data & Postgres', '#10B981', 12], ['secu', 'Sécurité', '#F43F5E', 9], ['front', 'Front-end', '#F97316', 11], ['orga', 'Équipe & orga', '#EAB308', 5]];
+    var ROWS = [
+      [73, 'Agents IA sur Trigger.dev declenchés par webhooks Clerk', 'trigger', 'ia', 1, 1, true],
+      [66, 'Framework E2E test par agents IA avec optimisations Rust/NAPI-RS', 'kdy', 'tooling', 1, 15, true],
+      [88, 'Coding agents : les patterns de sandboxing qui tiennent en production', 'sw', 'ia', 7, 2, true],
+      [84, 'Postgres 18 : ce que change l’I/O asynchrone', 'pg', 'data', 9, 9, false],
+      [61, 'Trigger.dev v4 : files d’attente et concurrence par tenant', 'trigger', 'cloud', 2, 20, false],
+      [76, 'Show HN : un moteur de workflows durables en TypeScript', 'hn', 'tooling', 5, 6, false],
+      [58, 'Cloud Run : nouvelles limites de mémoire pour les jobs', 'gcp', 'cloud', 4, 30, false],
+      [47, 'Benchmark de modèles open-weight sur du refactoring', 'hn', 'ia', 8, 12, false],
+      [70, 'SWC : le nouveau minifier passe en stable', 'kdy', 'front', 1, 40, false],
+      [39, 'Dix extensions d’éditeur indispensables', 'hn', 'tooling', 6, 50, false]
+    ].map(function (r) { var s = SRC.filter(function (x) { return x.id === r[2]; })[0]; return { score: r[0], title: r[1], srcId: r[2], src: s.label, kind: s.kind, cat: r[3], min: r[4], ageH: r[5], ai: r[6] }; });
+    var catLabel = {}; CATS.forEach(function (c) { catLabel[c[0]] = c[1]; });
+    var VIEWCOUNTS = { toRead: 125, relevant: 1, all: 1562, hidden: 64 };
+    var q = st.query.toLowerCase();
+    var filtered = ROWS.filter(function (r) {
+      if (st.kind !== 'all' && r.kind !== st.kind) return false;
+      if (st.sources.length && st.sources.indexOf(r.srcId) < 0) return false;
+      if (st.cats.length && st.cats.indexOf(r.cat) < 0) return false;
+      if (st.minScore != null && r.score < st.minScore) return false;
+      if (st.maxLen != null && r.min > st.maxLen) return false;
+      if (st.recv != null && r.ageH > st.recv) return false;
+      if (q && r.title.toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var sk = st.sort.key, sd = st.sort.dir === 'asc' ? 1 : -1;
+    filtered.sort(function (a, b) { var va = sk === 'score' ? a.score : sk === 'len' ? a.min : -a.ageH; var vb = sk === 'score' ? b.score : sk === 'len' ? b.min : -b.ageH; return (va - vb) * sd; });
+    var toggle = function (k) { return function () { self.setState({ open: self.state.open === k ? null : k }); }; };
+    var activeOf = { score: st.minScore != null, source: st.sources.length > 0 || st.kind !== 'all', cat: st.cats.length > 0, len: st.maxLen != null, recv: st.recv != null };
+    var header = function (k, sortKey) {
+      var open = st.open === k, active = activeOf[k], sorted = sortKey && st.sort.key === sortKey;
+      return {
+        open: open, active: active, toggle: toggle(k),
+        cell: 'position: relative; display: flex; align-items: center; padding: 0 12px; box-sizing: border-box; ' + (active ? 'background: #EFF4FF;' : ''),
+        btn: 'height: 30px; padding: 0 8px; margin-left: -8px; border-radius: 7px; border: 0; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; ' + (open ? 'background: #FFFFFF; box-shadow: 0 0 0 1px #E4E4E7; color: #09090B' : active ? 'background: transparent; color: #1E40AF' : 'background: transparent; color: #5F5F68'),
+        sortGlyph: sorted ? (st.sort.dir === 'asc' ? '↑' : '↓') : '↕',
+        sortStyle: 'font-size: 12px; ' + (sorted ? 'color: #1D4ED8; opacity: 1' : 'opacity: .45')
+      };
+    };
+    var checkSvg = '✓';
+    var seg = function (on) { return 'flex: 1; height: 28px; border-radius: 6px; border: 0; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #09090B; box-shadow: 0 1px 2px rgba(0,0,0,.1)' : 'background: transparent; color: #5F5F68'); };
+    var box = function (on) { return 'width: 16px; height: 16px; flex: 0 0 auto; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #FFFFFF; box-sizing: border-box; ' + (on ? 'background: #1D4ED8; border: 1px solid #1D4ED8' : 'background: #FFFFFF; border: 1.5px solid #D4D4D8'); };
+    var tog = function (key, id) { return function () { var a = self.state[key].slice(); var i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); var u = {}; u[key] = a; self.setState(u); }; };
+    var srcIcon = function (s, size) { return 'width: ' + size + 'px; height: ' + size + 'px; flex: 0 0 auto; border-radius: ' + (s.kind === 'x' ? '99px' : '5px') + '; display: inline-flex; align-items: center; justify-content: center; font-size: ' + Math.round(size * 0.5) + 'px; font-weight: 700; color: #FFFFFF; background: ' + (s.kind === 'x' ? '#09090B' : '#A1A1AA'); };
+    var pill = function (on) { return 'height: 28px; padding: 0 10px; border-radius: 99px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; ' + (on ? 'background: #1D4ED8; color: #FFFFFF; border: 1px solid #1D4ED8' : 'background: #FFFFFF; color: #09090B; border: 1px solid #E4E4E7'); };
+    var setSort = function (key, dir) { return function () { self.setState({ sort: { key: key, dir: dir } }); }; };
+    var nActive = (st.minScore != null) + (st.sources.length > 0) + (st.kind !== 'all') + (st.cats.length > 0) + (st.maxLen != null) + (st.recv != null) + (q ? 1 : 0);
+    return {
+      views: [['toRead', 'À lire'], ['relevant', 'Pertinents'], ['all', 'Tous'], ['hidden', 'Masqués']].map(function (v) {
+        var on = st.view === v[0];
+        return { label: v[1], count: VIEWCOUNTS[v[0]], on: on, pick: function () { self.setState({ view: v[0] }); },
+          style: 'margin-bottom: -1px; padding: 0 0 10px; border: 0; border-bottom: 2px solid ' + (on ? '#1D4ED8' : 'transparent') + '; background: transparent; font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; ' + (on ? 'font-weight: 600; color: #09090B' : 'color: #5F5F68'),
+          countStyle: on ? 'height: 20px; padding: 0 7px; border-radius: 99px; background: #EFF4FF; color: #1E40AF; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center' : 'font-size: 12px; color: #5F5F68' };
+      }),
+      h: { score: header('score', 'score'), source: header('source'), cat: header('cat'), len: header('len', 'len'), recv: header('recv', 'recent') },
+      hasFilters: nActive > 0, activeCount: nActive,
+      clearAll: function () { self.setState({ query: '', kind: 'all', sources: [], cats: [], minScore: null, maxLen: null, recv: null, open: null }); },
+      badge: 'height: 18px; padding: 0 6px; border-radius: 99px; background: #1D4ED8; color: #FFFFFF; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; display: inline-flex; align-items: center',
+      pop: 'position: absolute; top: 44px; z-index: 5; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 12px; box-shadow: 0 16px 32px rgba(9,9,11,.10); padding: 6px; display: flex; flex-direction: column; text-transform: none; letter-spacing: 0',
+      popTitle: 'padding: 6px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #5F5F68',
+      item: 'display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; font: inherit; font-size: 13px; color: #09090B; cursor: pointer; text-align: left',
+      query: st.query, onQuery: function (e) { self.setState({ query: e.target.value }); },
+      searchStyle: 'display: flex; align-items: center; gap: 8px; width: 100%; max-width: 360px; height: 32px; padding: 0 8px 0 10px; border-radius: 8px; box-sizing: border-box; color: #5F5F68; ' + (q ? 'background: #EFF4FF; border: 1px solid #C7D7FE' : 'background: #F4F4F5; border: 1px solid transparent'),
+      minScore: st.minScore, maxLen: st.maxLen,
+      sourceBadge: (st.kind !== 'all' ? (st.kind === 'x' ? 'X' : 'Articles') + (st.sources.length ? ' · ' : '') : '') + (st.sources.length ? st.sources.length : ''),
+      catBadge: st.cats.length,
+      recvBadge: st.recv === 24 ? '24 h' : st.recv === 72 ? '3 j' : '7 j',
+      kinds: [['all', 'Tout'], ['article', 'Articles'], ['x', 'X']].map(function (k) { return { label: k[1], style: seg(st.kind === k[0]), pick: function () { self.setState({ kind: k[0] }); } }; }),
+      sources: SRC.filter(function (s) { return st.kind === 'all' || s.kind === st.kind; }).map(function (s) { var on = st.sources.indexOf(s.id) >= 0; return { label: s.label, count: s.count, on: on, box: box(on), tick: on ? checkSvg : '', icon: srcIcon(s, 20), initial: s.kind === 'x' ? 'X' : s.label.charAt(0), pick: tog('sources', s.id) }; }),
+      cats: CATS.map(function (c) { var on = st.cats.indexOf(c[0]) >= 0; return { label: c[1], count: c[3], on: on, box: box(on), tick: on ? checkSvg : '', dot: 'width: 8px; height: 8px; border-radius: 99px; flex: 0 0 auto; background: ' + c[2], pick: tog('cats', c[0]) }; }),
+      scoreSteps: [null, 50, 60, 70, 80].map(function (n) { return { label: n == null ? 'Tous' : '≥ ' + n, style: pill(st.minScore === n), pick: function () { self.setState({ minScore: n }); } }; }),
+      sortScoreDesc: setSort('score', 'desc'), checkScoreDesc: st.sort.key === 'score' ? checkSvg : '',
+      sortLenAsc: setSort('len', 'asc'), checkLenAsc: st.sort.key === 'len' ? checkSvg : '',
+      sortRecent: setSort('recent', 'desc'), checkRecent: st.sort.key === 'recent' ? checkSvg : '',
+      lenSteps: [[null, 'Toutes'], [2, '≤ 2 min'], [5, '≤ 5 min'], [10, '≤ 10 min']].map(function (s) { return { label: s[1], check: st.maxLen === s[0] ? checkSvg : '', pick: function () { self.setState({ maxLen: s[0] }); } }; }),
+      recvSteps: [[null, 'Toutes'], [24, 'Dernières 24 h'], [72, '3 derniers jours'], [168, '7 derniers jours']].map(function (s) { return { label: s[1], check: st.recv === s[0] ? checkSvg : '', pick: function () { self.setState({ recv: s[0] }); } }; }),
+      rows: filtered.map(function (r) {
+        var s = SRC.filter(function (x) { return x.id === r.srcId; })[0];
+        return Object.assign({}, r, { cat: catLabel[r.cat], age: r.ageH + ' h', icon: srcIcon(s, 18), initial: s.kind === 'x' ? 'X' : s.label.charAt(0),
+          chip: 'display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 7px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; ' + (r.score >= 80 ? 'border: 1px solid #1D4ED8; color: #1D4ED8; background: #EFF4FF' : r.score >= 50 ? 'border: 1px solid #C7D7FE; color: #1D4ED8' : 'border: 1px solid #E4E4E7; color: #5F5F68') });
+      }),
+      empty: filtered.length === 0, shownCount: filtered.length, viewCount: VIEWCOUNTS[st.view]
+    };
+  }
+}
+</script>
+</body>
+</html>

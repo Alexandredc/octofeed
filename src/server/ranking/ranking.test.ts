@@ -116,6 +116,20 @@ describe('jev ranker', () => {
     const result = await ranker.plan(input([item('maybe'), item('fit')]))
     expect(result.itemIds).toEqual(['fit', 'maybe'])
   })
+
+  it('reuses the view kept from the triage and asks Jev only for the rest, best scores first', async () => {
+    const assess = vi.fn(async (_candidate: RankableItem) => ({ ...neutral, fit: 4 }))
+    const ranker = createJevRanker(assess)
+    const kept = item('kept', { assessment: { ...neutral, urgency: 3 }, readingMinutes: 1 })
+    const fresh = Array.from({ length: 70 }, (_, index) => item(`fresh-${index}`, { score: index, readingMinutes: 1 }))
+    const result = await ranker.plan(input([kept, ...fresh], 60))
+
+    expect(assess).toHaveBeenCalledTimes(60)
+    expect(assess.mock.calls.map(([candidate]) => candidate.id)).not.toContain('kept')
+    expect(assess.mock.calls.map(([candidate]) => candidate.id)).not.toContain('fresh-9')
+    expect(result.itemIds[0]).toBe('kept')
+    expect(result.itemIds).not.toContain('fresh-0')
+  })
 })
 
 describe('planWithFallback', () => {

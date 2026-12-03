@@ -35,6 +35,15 @@ export interface ItemView {
   thread: { post: string; conversationSummary: string; replies: XReply[] } | null
   action: ItemAction | null
   actedAt: string | null
+  /** When the reader saved it, if they did. */
+  savedAt: string | null
+  /** The reader's topic the item is about, as the triage found it. */
+  topic: string | null
+  /** Matches none of the reader's topics: out of the sessions, under "Filtered" in the list. */
+  filtered: boolean
+  topicConfidence: number | null
+  /** False until the AI summary is written; it is then written when the item is opened. */
+  summarized: boolean
 }
 
 export interface SessionView {

@@ -66,6 +66,11 @@ export async function loadItemViews(
         : null,
       action: item.action,
       actedAt: item.actedAt,
+      savedAt: item.savedAt,
+      topic: item.topic,
+      filtered: item.filtered,
+      topicConfidence: item.topicConfidence,
+      summarized: summary !== undefined,
     }
   })
 }
@@ -74,11 +79,11 @@ export function itemsWithSources(db: Db) {
   return db.select({ item: items, source: sources }).from(items).innerJoin(sources, eq(items.sourceId, sources.id))
 }
 
-/** Items a new session can use: scored, not handled yet, from active sources, recent. */
+/** Items a new session can use: scored, not noise, not handled yet, from active sources, recent. */
 export async function loadCandidates(db: Db, now: Date, maxAgeDays = 7) {
   const since = new Date(now.getTime() - maxAgeDays * 24 * 60 * 60 * 1000).toISOString()
   const rows = await itemsWithSources(db)
     .where(and(isNull(items.action), eq(sources.active, true), gte(items.publishedAt, since)))
     .orderBy(desc(items.publishedAt))
-  return rows.filter((row) => row.item.score !== null)
+  return rows.filter((row) => row.item.score !== null && !row.item.filtered)
 }

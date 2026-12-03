@@ -14,6 +14,8 @@ import {
 
 import type {
   ApiKeyProvider,
+  ItemAssessment,
+  TriagedBy,
   VoiceKeyProvider,
   ApiRankerProvider,
   CategoryId,
@@ -145,9 +147,23 @@ export const items = sqliteTable(
     density: integer('density'),
     action: text('action').$type<ItemAction>(),
     actedAt: text('acted_at'),
+    /** Kept by the reader, apart from whether it was read: shown under « Sauvegardés », never removed by the retention. */
+    savedAt: text('saved_at'),
     /** Failed AI analyses; the item is skipped after a few attempts. */
     analysisAttempts: integer('analysis_attempts').notNull().default(0),
     analysisError: text('analysis_error'),
+    /** Who scored and sorted the item: Jev, or the AI CLI when Jev is not set up. */
+    triagedBy: text('triaged_by').$type<TriagedBy>(),
+    /** The reader's topic the item is about, or null when it matches none. */
+    topic: text('topic'),
+    /** Off every topic of the reader: kept out of the sessions, shown under "Filtered" in the list. */
+    filtered: integer('filtered', { mode: 'boolean' }).notNull().default(false),
+    /** How sure the triage is of the topic (or of the lack of one). */
+    topicConfidence: real('topic_confidence'),
+    /** Jev's view for the ranking, kept so a session never asks again. */
+    assessment: text('assessment', { mode: 'json' }).$type<ItemAssessment>(),
+    /** Failed summaries; the item is then summarised only when opened. */
+    summaryAttempts: integer('summary_attempts').notNull().default(0),
   },
   (table) => [
     uniqueIndex('items_source_external_idx').on(table.sourceId, table.externalId),
@@ -214,6 +230,8 @@ export const profile = sqliteTable('profile', {
     .default(sql`'{"relevance":40,"novelty":25,"signal":20,"density":15}'`),
   /** Items older than this are deleted, unless kept for later. */
   retentionDays: integer('retention_days').notNull().default(90),
+  /** Unread filtered items are marked read after this many days; 0 keeps them. */
+  filteredExpiryDays: integer('filtered_expiry_days').notNull().default(3),
   onboardedAt: text('onboarded_at'),
   /** Model chosen for each API ranker; the provider's default when missing. */
   rankerModels: text('ranker_models', { mode: 'json' })

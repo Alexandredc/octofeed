@@ -45,6 +45,11 @@ function item(id: string, overrides: Partial<ItemView> = {}): ItemView {
     thread: null,
     action: null,
     actedAt: null,
+    savedAt: null,
+    topic: null,
+    filtered: false,
+    topicConfidence: null,
+    summarized: true,
     ...overrides,
   }
 }
@@ -89,6 +94,22 @@ describe('SessionScreen', () => {
     expect(recordItemAction).toHaveBeenCalledWith({
       data: expect.objectContaining({ itemId: 'a', action: 'skipped', sessionId: 'plan-1', rank: 1 }),
     })
+  })
+
+  it('goes back to the top of the page for the next card', async () => {
+    const scrollTo = vi.fn()
+    vi.stubGlobal('scrollTo', scrollTo)
+    vi.stubGlobal('scrollY', 900)
+    try {
+      renderInApp(<SessionScreen session={session([item('a'), item('b')])} />)
+      await screen.findByRole('heading', { name: 'Title a' })
+      scrollTo.mockClear()
+      await userEvent.keyboard('{ArrowRight}')
+      expect(await screen.findByRole('heading', { name: 'Title b' })).toBeInTheDocument()
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0 })
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('records "summary is enough" with the e key', async () => {

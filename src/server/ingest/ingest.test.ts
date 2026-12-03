@@ -1,11 +1,12 @@
-import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Db } from '../../db/client.ts'
-import { itemSummaries, items, sources } from '../../db/schema.ts'
+import { itemSummaries, items, profile, sources } from '../../db/schema.ts'
 import { createTestDb } from '../../test/db.ts'
-import type { AnalyzeItemInput, ItemAnalysis } from '../ai/analyze-item.ts'
-import { analyzePending } from './analyze.ts'
+import type { AnalyzeItemInput } from '../ai/analyze-item.ts'
+import { ensureProfile } from '../settings.server.ts'
+import { isNoise, resortFiltered, triagePending } from './triage.ts'
+import type { TriageResult } from './triage.ts'
 import type { Fetcher } from './discover.ts'
 import { dueSources, syncSource } from './sync.ts'
 
@@ -20,19 +21,6 @@ function rss(entries: { guid: string; title: string; date?: string; body?: strin
     )
     .join('')
   return `<rss version="2.0"><channel><title>Feed</title>${body}</channel></rss>`
-}
-
-const analysis: ItemAnalysis = {
-  title: 'Titre',
-  tldr: 'Résumé',
-  keyPoints: ['Un', 'Deux'],
-  whyForYou: 'Parce que',
-  category: 'data',
-  categoryConfidence: 0.8,
-  relevance: 40,
-  novelty: 25,
-  signal: 10,
-  density: 15,
 }
 
 let db: Db
@@ -111,33 +99,92 @@ describe('dueSources', () => {
   })
 })
 
-describe('analyzePending', () => {
-  it('stores the summary, category and weighted score', async () => {
-    const source = await addSource()
-    await syncSource(db, source, { fetcher: async () => new Response(rss([{ guid: 'a', title: 'A' }])), rsshubUrl: '', now: NOW })
+describe('triagePending', () => {
+  const topics = [{ label: 'Postgres', level: 'priority' as const }]
+  const sorted = (overrides: Partial<TriageResult> = {}): TriageResult => ({
+    relevance: 40,
+    novelty: 25,
+    signal: 10,
+    density: 15,
+    category: 'data',
+    categoryConfidence: 0.8,
+    topic: 'Postgres',
+    topicConfidence: 0.9,
+    assessment: { urgency: 1, urgencyConfidence: 0.7, fit: 4, depth: 0.2 },
+    by: 'jev',
+    ...overrides,
+  })
 
-    const analyze = vi.fn(async (_input: AnalyzeItemInput) => analysis)
-    expect(await analyzePending(db, { analyze })).toBe(1)
+  async function addItems(...titles: string[]) {
+    await ensureProfile(db, 'fr')
+    await db.update(profile).set({ topics })
+    const [existing] = await db.select().from(sources)
+    const source = existing ?? (await addSource())
+    const entries = titles.map((title) => ({ guid: title, title }))
+    await syncSource(db, source, { fetcher: async () => new Response(rss(entries)), rsshubUrl: '', now: NOW })
+  }
 
-    const [item] = await db.select().from(items)
-    expect(item).toMatchObject({ category: 'data', score: 90, relevance: 40 })
-    const [summary] = await db.select().from(itemSummaries).where(eq(itemSummaries.itemId, item!.id))
-    expect(summary).toMatchObject({ locale: 'fr', title: 'Titre', keyPoints: ['Un', 'Deux'] })
-    expect(analyze).toHaveBeenCalledWith(expect.objectContaining({ title: 'A', sourceName: 'Feed' }))
+  it('stores the score, category, topic and Jev view, and hides what matches no topic', async () => {
+    await addItems('Postgres 19', 'Football')
+    const jev = vi.fn(async (input: AnalyzeItemInput) =>
+      input.title === 'Football' ? sorted({ topic: null, topicConfidence: 0.95, relevance: 0 }) : sorted(),
+    )
+    const cli = vi.fn()
+    expect(await triagePending(db, { jev, cli })).toBe(2)
+
+    const rows = Object.fromEntries((await db.select().from(items)).map((row) => [row.content?.split('\n')[0], row]))
+    expect(rows['Postgres 19']).toMatchObject({ score: 90, category: 'data', topic: 'Postgres', filtered: false, triagedBy: 'jev', assessment: { fit: 4 } })
+    expect(rows.Football).toMatchObject({ topic: null, filtered: true, topicConfidence: 0.95 })
+    expect(cli).not.toHaveBeenCalled()
+    expect(await db.select().from(itemSummaries)).toEqual([])
+  })
+
+  it('keeps an item when Jev is not sure it matches no topic', async () => {
+    await addItems('Maybe')
+    await triagePending(db, { jev: async () => sorted({ topic: null, topicConfidence: 0.4 }), cli: vi.fn() })
+    expect((await db.select().from(items))[0]).toMatchObject({ filtered: false })
+    expect(isNoise({ topic: null, topicConfidence: 0.9 }, [])).toBe(false)
+  })
+
+  it('falls back to the CLI without Jev or when Jev fails, and sorts again with Jev later', async () => {
+    await addItems('A')
+    const cli = vi.fn(async () => sorted({ by: 'cli', assessment: null, relevance: 20 }))
+    await triagePending(db, { jev: null, cli })
+    expect((await db.select().from(items))[0]).toMatchObject({ triagedBy: 'cli', assessment: null })
+
+    // Jev set up later: the item the CLI sorted gets Jev's score.
+    await triagePending(db, { jev: async () => sorted(), cli })
+    expect((await db.select().from(items))[0]).toMatchObject({ triagedBy: 'jev', score: 90 })
+    expect(cli).toHaveBeenCalledTimes(1)
+
+    await addItems('B')
+    const failing = vi.fn(async () => {
+      throw new Error('Jev down')
+    })
+    await triagePending(db, { jev: failing, cli })
+    expect(cli).toHaveBeenCalledTimes(2)
+  })
+
+  it('sorts the filtered items again after the topics change', async () => {
+    await addItems('Football', 'Postgres')
+    await triagePending(db, { jev: async (input) => (input.title === 'Football' ? sorted({ topic: null }) : sorted()), cli: vi.fn() })
+    expect(await resortFiltered(db)).toBe(1)
+
+    const jev = vi.fn(async () => sorted({ topic: 'Postgres' }))
+    await triagePending(db, { jev, cli: vi.fn() })
+    expect(jev).toHaveBeenCalledTimes(1)
+    expect((await db.select().from(items)).every((row) => !row.filtered)).toBe(true)
   })
 
   it('counts failures and gives up after three attempts', async () => {
-    const source = await addSource()
-    await syncSource(db, source, { fetcher: async () => new Response(rss([{ guid: 'a', title: 'A' }])), rsshubUrl: '', now: NOW })
-    const analyze = vi.fn(async () => {
+    await addItems('A')
+    const cli = vi.fn(async () => {
       throw new Error('CLI not logged in')
     })
+    for (let i = 0; i < 4; i++) await triagePending(db, { jev: null, cli })
 
-    for (let i = 0; i < 4; i++) await analyzePending(db, { analyze })
-
-    expect(analyze).toHaveBeenCalledTimes(3)
-    const [item] = await db.select().from(items)
-    expect(item).toMatchObject({ score: null, analysisAttempts: 3, analysisError: 'CLI not logged in' })
+    expect(cli).toHaveBeenCalledTimes(3)
+    expect((await db.select().from(items))[0]).toMatchObject({ score: null, analysisAttempts: 3, analysisError: 'CLI not logged in' })
   })
 })
 

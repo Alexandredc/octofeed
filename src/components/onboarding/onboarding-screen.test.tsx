@@ -37,6 +37,7 @@ const profile: ProfileRow = {
   x: { mode: 'rsshub', rsshubUrl: 'http://localhost:1200', lists: [] },
   scoreWeights: { relevance: 40, novelty: 25, signal: 20, density: 15 },
   retentionDays: 90,
+  filteredExpiryDays: 3,
   onboardedAt: null,
   lastSuggestionsAt: null,
   matinal: { auto: true, voice: 'system' },

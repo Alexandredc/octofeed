@@ -4,7 +4,7 @@
 
 [English](README.md) · Français · [Site](https://alexandredc.github.io/octofeed/fr/)
 
-Octofeed rassemble tes flux RSS/Atom et ton fil X, fait résumer, catégoriser et noter chaque contenu par une IA, puis compose une session de lecture de 15, 30 ou 60 minutes classée pour toi. Tu la parcours une carte à la fois, et tu retournes travailler.
+Octofeed rassemble tes flux RSS/Atom et ton fil X, fait noter et catégoriser chaque contenu par Jev (ou ton CLI d'IA), écarte ce qui ne touche à aucun de tes sujets, résume à l'avance les 20 prochains contenus à lire, puis compose une session de lecture de 15, 30 ou 60 minutes classée pour toi. Tu la parcours une carte à la fois, et tu retournes travailler.
 
 Tout tourne sur ta machine. L'IA qui lit tes flux est le CLI Claude Code ou Codex que tu utilises déjà : pas de clé d'IA en plus, et aucune donnée envoyée à un serveur à nous (il n'y en a pas).
 
@@ -23,13 +23,14 @@ Tout tourne sur ta machine. L'IA qui lit tes flux est le CLI Claude Code ou Code
 ## Fonctionnement
 
 ```
-flux + X (RSSHub) ──► ingestion ──► analyse IA ──────────────────► classement ────────► session
-                      toutes les     résumé, catégorie,              règles, Jev,         15 / 30 / 60 min
-                      5 min          score /100 (CLI local)          ton CLI ou une API
+flux + X (RSSHub) ──► ingestion ──► tri ─────────────────────► classement ────► session
+                      toutes les     score /100, catégorie,       règles, Jev,     15 / 30 / 60 min
+                      5 min          bruit écarté (Jev, ou CLI)   ton CLI, API     résumés des 20 suivants (CLI)
 ```
 
 - **L'ingestion** tourne tant que l'app est ouverte (au plus toutes les 5 minutes), 15 minutes avant l'heure de ton brief, ou via `pnpm sync` dans une tâche cron.
-- **L'analyse** utilise le modèle « rapide » de ton CLI. Il tourne sans outils, sans fichiers de réglages et dans un dossier vide ; le contenu des flux est cloisonné comme donnée non fiable dans le prompt, jamais traité comme une instruction.
+- **Le tri** passe par Jev quand une clé est configurée (une fraction de seconde par contenu), sinon par ton CLI. Un contenu qui ne touche à aucun de tes sujets est filtré : il reste visible dans Liste › Filtrés, avec la raison.
+- **Les résumés** ne sont écrits à l'avance que pour les 20 prochains contenus à lire ; les autres le sont quand tu les ouvres. Ils utilisent le modèle « rapide » de ton CLI. Il tourne sans outils, sans fichiers de réglages et dans un dossier vide ; le contenu des flux est cloisonné comme donnée non fiable dans le prompt, jamais traité comme une instruction.
 - **Le classement** passe par une seule interface `Ranker` : les moteurs sont interchangeables.
 
 ## Confidentialité et sécurité

@@ -67,11 +67,13 @@ describe('applyRetention', () => {
     await seedDemo(db, NOW, { history: false })
     await db.update(items).set({ publishedAt: '2026-01-01T00:00:00.000Z' }).where(eq(items.id, 'a1'))
     await db.update(items).set({ publishedAt: '2026-01-01T00:00:00.000Z', action: 'saved' }).where(eq(items.id, 'a2'))
+    await db.update(items).set({ publishedAt: '2026-01-01T00:00:00.000Z', action: 'read_full', savedAt: '2026-01-02T00:00:00.000Z' }).where(eq(items.id, 'a3'))
 
     expect(await applyRetention(db, 90, NOW)).toBe(1)
     const ids = (await db.select({ id: items.id }).from(items)).map((row) => row.id)
     expect(ids).not.toContain('a1')
     expect(ids).toContain('a2')
+    expect(ids).toContain('a3')
   })
 })
 

@@ -4,7 +4,7 @@
 
 English · [Français](README.fr.md) · [Website](https://alexandredc.github.io/octofeed/)
 
-Octofeed gathers your RSS/Atom feeds and your X timeline, has an AI summarise, categorise and score every item, then builds a 15, 30 or 60-minute reading session ranked for you. You go through it one card at a time, then get back to work.
+Octofeed gathers your RSS/Atom feeds and your X timeline, has Jev (or your AI CLI) score and categorise every item, sets aside what matches none of your topics, summarises the next 20 items to read ahead of time, then builds a 15, 30 or 60-minute reading session ranked for you. You go through it one card at a time, then get back to work.
 
 It runs on your machine. The AI that reads your feeds is the Claude Code or Codex CLI you already use: no extra AI key, no data sent to a server of ours (there isn't one).
 
@@ -23,13 +23,14 @@ It runs on your machine. The AI that reads your feeds is the Claude Code or Code
 ## How it works
 
 ```
-feeds + X (RSSHub) ──► ingestion ──► AI analysis ──────────────► ranking ──────────► session
-                       every 5 min     summary, category,          rules, Jev,         15 / 30 / 60 min
-                       while open      score /100 (local CLI)      your CLI or an API
+feeds + X (RSSHub) ──► ingestion ──► triage ──────────────────► ranking ────────► session
+                       every 5 min     score /100, category,       rules, Jev,      15 / 30 / 60 min
+                       while open      noise set aside (Jev/CLI)   your CLI, API    next 20 summarised (CLI)
 ```
 
 - **Ingestion** runs while the app is open (at most every 5 minutes), 15 minutes before your brief time, or from `pnpm sync` in a cron job.
-- **Analysis** uses the "fast" model of your CLI. It runs without tools, without settings files and in an empty folder; feed content is fenced as untrusted data in the prompt, never treated as instructions.
+- **Triage** goes through Jev when a key is set (a fraction of a second per item), otherwise through your CLI. An item that matches none of your topics is filtered: it stays visible under List › Filtered, with the reason.
+- **Summaries** are written ahead only for the next 20 items to read; the others when you open them. They use the "fast" model of your CLI. It runs without tools, without settings files and in an empty folder; feed content is fenced as untrusted data in the prompt, never treated as instructions.
 - **Ranking** goes through a single `Ranker` interface, so engines are interchangeable.
 
 ## Privacy and security

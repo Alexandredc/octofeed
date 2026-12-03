@@ -50,6 +50,7 @@ export async function getOrCreateSession(db: Db, options: GetSessionOptions): Pr
     const candidates = await loadCandidates(db, options.now)
     const views = await loadItemViews(db, candidates, summaryLocale)
     const weights = new Map(candidates.map((row) => [row.item.id, row.source.weight]))
+    const assessments = new Map(candidates.map((row) => [row.item.id, row.item.assessment]))
     const planned = await planWithFallback(
       options.rankerFor(profileRow),
       {
@@ -64,6 +65,7 @@ export async function getOrCreateSession(db: Db, options: GetSessionOptions): Pr
           sourceName: view.sourceName,
           sourceWeight: weights.get(view.id) ?? 'normal',
           publishedAt: view.publishedAt,
+          assessment: assessments.get(view.id) ?? null,
         })),
         minutes: options.minutes,
         profile: { context: profileRow?.context ?? '', topics: profileRow?.topics ?? [] },
@@ -154,7 +156,10 @@ export async function recordAction(db: Db, input: RecordActionInput, now: Date =
   if (input.action === 'unread') {
     await db.update(items).set({ action: null, actedAt: null }).where(eq(items.id, input.itemId))
   } else if (input.action !== 'opened' && input.action !== 'more_like_this' && input.action !== 'less_like_this') {
-    await db.update(items).set({ action: input.action, actedAt: at }).where(eq(items.id, input.itemId))
+    await db
+      .update(items)
+      .set({ action: input.action, actedAt: at, ...(input.action === 'saved' && { savedAt: at }) })
+      .where(eq(items.id, input.itemId))
   }
   await db.insert(itemEvents).values({
     itemId: input.itemId,
@@ -170,6 +175,13 @@ export async function recordAction(db: Db, input: RecordActionInput, now: Date =
       .set({ startedAt: at })
       .where(and(eq(sessionPlans.id, input.sessionId), isNull(sessionPlans.startedAt)))
   }
+}
+
+/** Saves an item, or takes it out of the saved ones. Its read state does not change. */
+export async function setSaved(db: Db, itemId: string, saved: boolean, now: Date = new Date()): Promise<string | null> {
+  const savedAt = saved ? now.toISOString() : null
+  await db.update(items).set({ savedAt }).where(eq(items.id, itemId))
+  return savedAt
 }
 
 /** Marks every given item still unread as read in one go; counted as skipped, since none was opened. */

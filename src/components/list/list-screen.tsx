@@ -1,58 +1,35 @@
-import { Check, CheckCheck, Ellipsis, RotateCcw, Search, Sparkles } from 'lucide-react'
+import { Bookmark, Check, RotateCcw, Sparkles } from 'lucide-react'
+import { useRouter } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 
 import { CATEGORY_LABEL } from '@/components/items/category'
 import { ScoreBadge } from '@/components/items/score-badge'
 import { isTypingTarget } from '@/components/session/use-session-keys'
-import {
-  AlertDialog,
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from '@ui-sdk/react/alert-dialog'
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu'
-import { Meter } from '@ui-sdk/react/meter'
+import { Tabs, TabsPanel } from '@ui-sdk/react/tabs'
 
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { SearchSelect } from '@/components/ui/search-select'
-import { SegmentedControl } from '@/components/ui/segmented-control'
-import { Toggle } from '@/components/ui/toggle'
+import { toast } from '@/components/ui/toaster'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { CATEGORY_IDS } from '@/db/types'
 import type { ItemAction } from '@/db/types'
 import { useI18n } from '@/i18n/i18n-provider'
 import { relativeTime } from '@/lib/format'
 import type { ItemView } from '@/lib/item-view'
 import { cn } from '@/lib/utils'
 import type { ListView } from '@/server/list.server'
-import { markItemsRead, recordItemAction } from '@/server/session.functions'
+import { addTopic, keepFilteredItem } from '@/server/item-summary.functions'
+import { recordItemAction, setItemSaved } from '@/server/session.functions'
+import { BacklogCleanup } from './backlog-cleanup'
+import { ColumnHeader } from './filters/column-header'
+import { CategoryFilter, columnBadges, LengthFilter, ReceivedFilter, ScoreFilter, SourceFilter } from './filters/filter-sections'
+import { clearFilters, countActiveFilters, DEFAULT_LIST_FILTERS, inView, LIST_TABS, optionCounts, SORT_DIRECTION, viewCounts, visibleItems } from './filters/list-filters'
+import type { ListFilters, ListTab, SortKey } from './filters/list-filters'
+import { ListToolbar, TitleSearch, useIsNarrow } from './filters/list-toolbar'
+import { MobileFilters } from './filters/mobile-filters'
 import { ItemPreview } from './item-preview'
 
-type KindFilter = 'all' | 'article' | 'x'
-type ReadFilter = 'unread' | 'all'
-
-/** Lowest score the "Relevant" filter keeps: the amber band starts at 50, green at 80. */
-export const RELEVANT_MIN_SCORE = 70
-
-export function isRelevant(item: ItemView, inSession: Set<string>): boolean {
-  return inSession.has(item.id) || (item.score ?? 0) >= RELEVANT_MIN_SCORE
-}
-
-/** Value of the source filter that keeps every source. */
-export const ALL_SOURCES = 'all'
-
-export function filterItems(items: ItemView[], query: string, kind: KindFilter, sourceId: string = ALL_SOURCES): ItemView[] {
-  const needle = query.trim().toLowerCase()
-  return items.filter((item) => {
-    if (kind !== 'all' && item.kind !== kind) return false
-    if (sourceId !== ALL_SOURCES && item.sourceId !== sourceId) return false
-    if (!needle) return true
-    return [item.title, item.tldr ?? '', item.sourceName, item.author ?? ''].some((field) => field.toLowerCase().includes(needle))
-  })
-}
+export { isRelevant, RELEVANT_MIN_SCORE } from './filters/list-filters'
 
 /** The sources that have items in the list, sorted by name. */
 export function sourcesOf(items: ItemView[], locale: string): { value: string; label: string }[] {
@@ -63,37 +40,55 @@ export function sourcesOf(items: ItemView[], locale: string): { value: string; l
     .sort((a, b) => a.label.localeCompare(b.label, locale, { sensitivity: 'base' }))
 }
 
-export function ListScreen({ list }: { list: ListView }) {
+export function ListScreen({
+  list,
+  filters: controlled,
+  onFiltersChange,
+}: {
+  list: ListView
+  /** Kept in the URL by the route; held here when the screen is used on its own. */
+  filters?: ListFilters
+  onFiltersChange?: (next: ListFilters) => void
+}) {
   const { t, locale } = useI18n()
   const [items, setItems] = useState(list.items)
-  const [query, setQuery] = useState('')
-  const [kind, setKind] = useState<KindFilter>('all')
-  const [sourceId, setSourceId] = useState<string>(ALL_SOURCES)
-  const [readFilter, setReadFilter] = useState<ReadFilter>('unread')
-  const [relevantOnly, setRelevantOnly] = useState(false)
+  const [topics, setTopics] = useState(list.topics ?? [])
+  const router = useRouter()
+  // A reload of the list (after a topic was added) brings the items sorted again.
+  const [loadedItems, setLoadedItems] = useState(list.items)
+  if (loadedItems !== list.items) {
+    setLoadedItems(list.items)
+    setItems(list.items)
+    setTopics(list.topics ?? [])
+  }
+  const [ownFilters, setOwnFilters] = useState(DEFAULT_LIST_FILTERS)
+  const filters = controlled ?? ownFilters
   const [previewId, setPreviewId] = useState<string | null>(null)
+  const [cleanupOpen, setCleanupOpen] = useState(false)
   const [focused, setFocused] = useState(0)
   const rows = useRef<(HTMLTableRowElement | null)[]>([])
   const now = useMemo(() => new Date(), [])
   const inSession = useMemo(() => new Set(list.sessionItemIds), [list.sessionItemIds])
 
-  const visible = useMemo(
-    () =>
-      filterItems(items, query, kind, sourceId).filter(
-        (item) =>
-          (readFilter === 'all' || item.action === null) &&
-          (!relevantOnly || isRelevant(item, inSession)),
-      ),
-    [items, query, kind, sourceId, readFilter, relevantOnly, inSession],
-  )
-  const inScope = useMemo(
-    () => filterItems(items, query, kind, sourceId).filter((item) => !relevantOnly || isRelevant(item, inSession)),
-    [items, query, kind, sourceId, relevantOnly, inSession],
-  )
-  const sourceOptions = useMemo(
-    () => [{ value: ALL_SOURCES, label: t('listUi.allSources') }, ...sourcesOf(items, locale)],
-    [items, locale, t],
-  )
+  const narrow = useIsNarrow()
+  const visible = useMemo(() => visibleItems(items, filters, inSession, now), [items, filters, inSession, now])
+  const counts = useMemo(() => viewCounts(items, filters, inSession, now), [items, filters, inSession, now])
+  const sourceOptions = useMemo(() => {
+    const counted = optionCounts(items, filters, inSession, 'sources', (item) => item.sourceId, now)
+    const kinds = new Map(items.map((item) => [item.sourceId, item.kind] as const))
+    return sourcesOf(items, locale).map((source) => ({
+      id: source.value,
+      label: source.label,
+      kind: kinds.get(source.value) ?? 'article',
+      count: counted.get(source.value) ?? 0,
+    }))
+  }, [items, filters, inSession, locale, now])
+  const categoryOptions = useMemo(() => {
+    const counted = optionCounts(items, filters, inSession, 'categories', (item) => item.category, now)
+    return CATEGORY_IDS.map((id) => ({ id, label: t(CATEGORY_LABEL[id]), count: counted.get(id) ?? 0 }))
+  }, [items, filters, inSession, t, now])
+  const badges = columnBadges(filters, t)
+  const sortOf = (key: SortKey) => (filters.sort === key ? SORT_DIRECTION[key] : null)
   const preview = items.find((item) => item.id === previewId) ?? null
   const keepFocus = useRef(false)
   const [scrolled, setScrolled] = useState(false)
@@ -124,14 +119,65 @@ export function ListScreen({ list }: { list: ListView }) {
     )
   }
 
-  function markAllInScope() {
-    const ids = new Set(inScope.filter((item) => item.action === null).map((item) => item.id))
-    if (ids.size === 0) return
+
+  function applyCleanup(itemIds: string[], undone: boolean) {
+    const ids = new Set(itemIds)
     keepFocus.current = true
-    setItems((current) => current.map((entry) => (ids.has(entry.id) ? { ...entry, action: 'skipped' } : entry)))
-    void markItemsRead({ data: { itemIds: [...ids] } }).catch((error: unknown) =>
-      console.error('Could not mark the items as read', error),
-    )
+    setItems((current) => current.map((entry) => (ids.has(entry.id) ? { ...entry, action: undone ? null : 'skipped' } : entry)))
+  }
+
+  function filterReason(item: ItemView) {
+    const reason = t('listUi.filteredReason', { confidence: Math.round((item.topicConfidence ?? 0) * 100) })
+    return item.category ? `${reason} ${t('listUi.filteredCategory', { category: t(CATEGORY_LABEL[item.category]) })}` : reason
+  }
+
+  /** The item's category as a topic to add, unless the reader already follows it. */
+  function topicToAdd(item: ItemView): string | null {
+    if (!item.category) return null
+    const label = t(CATEGORY_LABEL[item.category])
+    return topics.some((topic) => topic.toLocaleLowerCase() === label.toLocaleLowerCase()) ? null : label
+  }
+
+  async function addCategoryTopic(label: string) {
+    const pending = toast.loading(t('listUi.topicAdding', { topic: label }))
+    try {
+      const result = await addTopic({ data: { label } })
+      setTopics(result.topics)
+      toast.dismiss(pending)
+      toast.success(t('listUi.topicAdded', { topic: label }))
+      setPreviewId(null)
+      await router.invalidate()
+    } catch (error) {
+      console.error('Could not add the topic', error)
+      toast.dismiss(pending)
+      toast.error(t('listUi.topicError'))
+    }
+  }
+
+  function keep(item: ItemView) {
+    setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, filtered: false } : entry)))
+    void keepFilteredItem({ data: { itemId: item.id } }).catch((error: unknown) => console.error('Could not keep the item', error))
+  }
+
+  function writeSaved(itemId: string, savedAt: string | null, previous: string | null) {
+    const setSavedAt = (value: string | null) => setItems((current) => current.map((entry) => (entry.id === itemId ? { ...entry, savedAt: value } : entry)))
+    if (previewId === null && filters.view === 'saved') keepFocus.current = true
+    setSavedAt(savedAt)
+    void setItemSaved({ data: { itemId, saved: savedAt !== null, ...(savedAt && { at: savedAt }) } }).catch((error: unknown) => {
+      console.error('Could not save the item', error)
+      setSavedAt(previous)
+      toast.error(t('listUi.saveError'))
+    })
+  }
+
+  function toggleSaved(item: ItemView) {
+    const next = item.savedAt === null ? new Date().toISOString() : null
+    writeSaved(item.id, next, item.savedAt)
+    // One toast per item: saving it again replaces the previous one, and its undo.
+    toast.success(next ? t('listUi.savedToast') : t('listUi.unsavedToast'), {
+      id: `saved-${item.id}`,
+      action: { label: t('listUi.cleanup.undo'), onAction: () => writeSaved(item.id, item.savedAt, next) },
+    })
   }
 
   function toggleRead(item: ItemView) {
@@ -143,9 +189,10 @@ export function ListScreen({ list }: { list: ListView }) {
     mark(item, 'read_full')
   }
 
-  function changeReadFilter(next: ReadFilter) {
-    setReadFilter(next)
+  function changeFilters(next: ListFilters) {
     setFocused(0)
+    if (onFiltersChange) onFiltersChange(next)
+    else setOwnFilters(next)
   }
 
   function move(to: number) {
@@ -162,95 +209,80 @@ export function ListScreen({ list }: { list: ListView }) {
     else if (event.key === 'Enter' && item) setPreviewId(item.id)
     else if (event.key === 'o' && item) open(item)
     else if (event.key === 'e' && item) toggleRead(item)
+    else if (event.key === 's' && item) toggleSaved(item)
     else return
     event.preventDefault()
   }
 
   return (
     <main className="mx-auto max-w-[1280px] px-4 pb-6 sm:px-8">
+      <Tabs value={filters.view} onValueChange={(view) => changeFilters({ ...filters, view: view as ListTab })}>
       <div
         data-stuck={scrolled ? '' : undefined}
-        className="sticky top-(--app-header-height,59px) z-[5] -mx-4 mb-3 flex flex-wrap items-center gap-3 border-b border-transparent bg-surface/95 px-4 pt-6 pb-3 backdrop-blur-sm transition-[border-color,box-shadow] sm:-mx-8 sm:px-8 data-stuck:border-border data-stuck:shadow-[0_8px_16px_-12px_rgba(9,9,11,0.18)]"
+        className="sticky top-(--app-header-height,59px) z-[5] -mx-4 mb-4 flex flex-col gap-3 border-b border-transparent bg-surface/95 px-4 pt-6 pb-3 backdrop-blur-sm transition-[border-color,box-shadow] sm:-mx-8 sm:px-8 data-stuck:border-border data-stuck:shadow-[0_8px_16px_-12px_rgba(9,9,11,0.18)]"
       >
-        <h1 className="text-lg font-semibold tracking-[-0.02em]">{t('session.allItems')}</h1>
-        <label className="relative w-full sm:ml-4 sm:w-auto sm:max-w-[320px] sm:min-w-44 sm:flex-1">
-          <span className="sr-only">{t('session.search')}</span>
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setFocused(0)
-            }}
-            placeholder={t('session.searchPh')}
-            className="h-9 pl-8"
-          />
-        </label>
-        <SegmentedControl
-          aria-label={t('listUi.kindFilter')}
-          value={kind}
-          onValueChange={(next) => {
-            setKind(next)
-            setFocused(0)
-          }}
-          options={[
-            { value: 'all', label: t('session.all') },
-            { value: 'article', label: t('session.articles') },
-            { value: 'x', label: 'X' },
-          ]}
-        />
-        <SearchSelect
-          aria-label={t('listUi.sourceFilter')}
-          searchLabel={t('listUi.sourceSearch')}
-          searchPlaceholder={t('listUi.sourceSearchPh')}
-          emptyText={t('listUi.sourceNone')}
-          value={sourceId}
-          onChange={(next) => {
-            setSourceId(next)
-            setFocused(0)
-          }}
-          options={sourceOptions}
-          className="w-auto max-w-56 min-w-40"
-        />
-        <SegmentedControl
-          aria-label={t('listUi.readFilter')}
-          value={readFilter}
-          onValueChange={changeReadFilter}
-          options={[
-            { value: 'unread', label: t('listUi.unread') },
-            { value: 'all', label: t('listUi.everything') },
-          ]}
-        />
-        <Toggle
-          pressed={relevantOnly}
-          onPressedChange={(pressed) => {
-            setRelevantOnly(pressed)
-            setFocused(0)
-          }}
-          title={t('listUi.relevantHint', { min: RELEVANT_MIN_SCORE })}
-          className="h-9 px-3 text-sm font-medium"
-        >
-          <Sparkles aria-hidden="true" />
-          {t('listUi.relevantOnly')}
-        </Toggle>
-        <ReadGauge items={inScope} />
-        <MarkAllRead count={inScope.filter((item) => item.action === null).length} onConfirm={markAllInScope} />
+        <ListToolbar filters={filters} onChange={changeFilters} counts={counts} onCleanQueue={() => setCleanupOpen(true)} />
+        {narrow && (
+          <div className="flex items-center gap-2">
+            <TitleSearch value={filters.query} onChange={(query) => changeFilters({ ...filters, query })} className="h-11" />
+            <MobileFilters filters={filters} onChange={changeFilters} sources={sourceOptions} categories={categoryOptions} shown={visible.length} />
+          </div>
+        )}
+        <BacklogCleanup open={cleanupOpen} onOpenChange={setCleanupOpen} onCleaned={applyCleanup} initialKind={filters.kind} />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+      {LIST_TABS.map((tab) => (
+      <TabsPanel key={tab} value={tab} className="outline-none">
+      {tab === filters.view && (
+      <div className="rounded-[14px] border border-border bg-card">
+      {narrow ? (
+        <ul aria-label={t('listUi.toolbar.title')} className="divide-y divide-border">
+          {visible.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => setPreviewId(item.id)}
+                className={cn('flex w-full items-start gap-3 px-4 py-3 text-left outline-none focus-visible:bg-brand-soft', item.action && 'text-muted-foreground')}
+              >
+                <ScoreBadge score={item.score} breakdown={item.breakdown} variant="chip" />
+                <span className="min-w-0 flex-1">
+                  <span className={cn('line-clamp-2 text-sm', !item.action && 'font-medium text-foreground')}>{item.title}</span>
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    {[item.kind === 'x' ? (item.author ?? item.sourceName) : item.sourceName, item.category ? t(CATEGORY_LABEL[item.category]) : null, t('listUi.minutes', { n: item.readingMinutes }), relativeTime(item.publishedAt, now, locale)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+      <div className="overflow-x-auto rounded-t-[14px]">
         <table className="w-full min-w-[860px] border-collapse text-[13px]">
           <thead>
-            <tr className="h-9 border-b border-border bg-muted/40 text-left text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+            <tr className="h-12 border-b border-border bg-muted/30 text-left">
               <th scope="col" className="w-7 pl-4">
                 <span className="sr-only">{t('listUi.inSessionDot')}</span>
               </th>
-              <th scope="col" className="w-14 pr-1 pl-2">{t('listUi.colScore')}</th>
-              <th scope="col" className="px-2">{t('session.colTitle')}</th>
-              <th scope="col" className="w-48 px-2">{t('listUi.colSource')}</th>
-              <th scope="col" className="w-32 px-2">{t('session.colCat')}</th>
-              <th scope="col" className="w-16 px-2 text-right">{t('session.colLen')}</th>
-              <th scope="col" className="w-28 pr-4 pl-2 text-right">{t('session.colRecv')}</th>
+              <ColumnHeader label={t('listUi.toolbar.cols.score')} className="w-[92px] pl-2" sortable sort={sortOf('score')} badge={badges.score}>
+                <ScoreFilter filters={filters} onChange={changeFilters} />
+              </ColumnHeader>
+              <th scope="col" className="px-2 font-normal">
+                <TitleSearch value={filters.query} onChange={(query) => changeFilters({ ...filters, query })} className="max-w-[360px]" />
+              </th>
+              <ColumnHeader label={t('listUi.toolbar.cols.source')} className="w-[190px]" badge={badges.source}>
+                <SourceFilter filters={filters} onChange={changeFilters} sources={sourceOptions} />
+              </ColumnHeader>
+              <ColumnHeader label={t('listUi.toolbar.cols.category')} className="w-[170px]" badge={badges.category}>
+                <CategoryFilter filters={filters} onChange={changeFilters} categories={categoryOptions} />
+              </ColumnHeader>
+              <ColumnHeader label={t('listUi.toolbar.cols.length')} className="w-[104px]" align="end" sortable sort={sortOf('length')} badge={badges.length}>
+                <LengthFilter filters={filters} onChange={changeFilters} />
+              </ColumnHeader>
+              <ColumnHeader label={t('listUi.toolbar.cols.received')} className="w-[118px] pr-4" align="end" sortable sort={sortOf('recent')} badge={badges.received}>
+                <ReceivedFilter filters={filters} onChange={changeFilters} />
+              </ColumnHeader>
             </tr>
           </thead>
           <tbody onKeyDown={onKeyDown}>
@@ -266,7 +298,7 @@ export function ListScreen({ list }: { list: ListView }) {
                   onFocus={() => setFocused(index)}
                   aria-label={t('listUi.rowLabel', { kind: kindLabel, title: item.title, score: item.score ?? '—' })}
                   className={cn(
-                    'group/row h-10 border-b border-[#F4F4F5] outline-none transition-colors last:border-0 hover:bg-muted/40 focus-visible:bg-brand-soft dark:border-border',
+                    'group/row h-11 border-b border-[#F4F4F5] outline-none transition-colors last:border-0 hover:bg-muted/40 focus-visible:bg-brand-soft dark:border-border',
                     item.action && 'text-muted-foreground',
                   )}
                 >
@@ -287,6 +319,8 @@ export function ListScreen({ list }: { list: ListView }) {
                     <ScoreBadge score={item.score} breakdown={item.breakdown} variant="chip" />
                   </td>
                   <td className="max-w-0 px-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                    <SummaryMark summarized={item.summarized} />
                     <button
                       type="button"
                       tabIndex={-1}
@@ -295,12 +329,14 @@ export function ListScreen({ list }: { list: ListView }) {
                         setPreviewId(item.id)
                       }}
                       className={cn(
-                        'block w-full truncate text-left transition-colors hover:text-primary',
+                        'block min-w-0 flex-1 truncate text-left transition-colors hover:text-primary',
                         item.action ? 'font-normal' : 'font-medium text-foreground',
                       )}
                     >
                       {item.title}
                     </button>
+                    <SaveToggle item={item} onToggle={() => toggleSaved(item)} />
+                    </div>
                   </td>
                   <td className="max-w-0 truncate px-2 text-muted-foreground">
                     {item.kind === 'x' ? (
@@ -314,7 +350,15 @@ export function ListScreen({ list }: { list: ListView }) {
                       item.sourceName
                     )}
                   </td>
-                  <td className="truncate px-2 text-muted-foreground">{item.category ? t(CATEGORY_LABEL[item.category]) : '—'}</td>
+                  <td className="truncate px-2 text-muted-foreground" title={item.filtered ? filterReason(item) : undefined}>
+                    {item.filtered
+                      ? item.category
+                        ? t('listUi.offTopicCategory', { category: t(CATEGORY_LABEL[item.category]) })
+                        : t('listUi.offTopic')
+                      : item.category
+                        ? t(CATEGORY_LABEL[item.category])
+                        : '—'}
+                  </td>
                   <td className="px-2 text-right text-xs text-muted-foreground tabular-nums">{t('listUi.minutes', { n: item.readingMinutes })}</td>
                   {/* The read toggle takes the date's place while the row is hovered or focused. */}
                   <td className="relative pr-4 pl-2 text-right text-xs text-muted-foreground tabular-nums">
@@ -347,16 +391,40 @@ export function ListScreen({ list }: { list: ListView }) {
             })}
           </tbody>
         </table>
+      </div>
+      )}
         {visible.length === 0 && (
           <p className="px-4 py-10 text-center text-muted-foreground">
             {items.length === 0
               ? t('listUi.empty')
-              : readFilter === 'unread' && !query && items.every((item) => item.action !== null)
+              : filters.view === 'saved' && countActiveFilters(filters) === 0
+                ? t('listUi.savedEmpty')
+              : countActiveFilters(filters) === 0 && filters.view === 'toRead' && items.every((item) => item.action !== null || item.filtered)
                 ? t('listUi.allRead')
                 : t('listUi.noMatch')}
+            {countActiveFilters(filters) > 0 && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  onClick={() => changeFilters(clearFilters(filters))}
+                  className="rounded-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {t('listUi.toolbar.clearFilters')}
+                </button>
+              </>
+            )}
           </p>
         )}
+        <div className="flex h-11 items-center gap-4 border-t border-border px-4 text-[13px] text-muted-foreground">
+          <span>{t('listUi.toolbar.footer', { shown: visible.length, total: items.filter((item) => inView(item, filters.view, inSession)).length })}</span>
+          <span className="ml-auto max-md:hidden">{t('listUi.toolbar.footerHint')}</span>
+        </div>
       </div>
+      )}
+      </TabsPanel>
+      ))}
+      </Tabs>
 
       <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
@@ -374,86 +442,61 @@ export function ListScreen({ list }: { list: ListView }) {
           rows.current[focused]?.focus()
         }}
         onToggleRead={toggleRead}
+        onToggleSaved={toggleSaved}
         onOpenOriginal={open}
+        onKeep={keep}
+        onSummarized={(view) =>
+          setItems((current) => current.map((entry) => (entry.id === view.id ? { ...entry, title: view.title, tldr: view.tldr, summarized: true } : entry)))
+        }
+        filterReason={preview?.filtered ? filterReason(preview) : null}
+        topicToAdd={preview?.filtered ? topicToAdd(preview) : null}
+        onAddTopic={(label) => void addCategoryTopic(label)}
       />
     </main>
   )
 }
 
-const GAUGE_RADIUS = 8
-const GAUGE_LENGTH = 2 * Math.PI * GAUGE_RADIUS
 
-/** Tiny gauge of what is left to read among the items the other filters keep. */
-function ReadGauge({ items }: { items: ItemView[] }) {
+
+/** The row's bookmark: always shown once saved, otherwise while the row is hovered or focused. */
+function SaveToggle({ item, onToggle }: { item: ItemView; onToggle: () => void }) {
   const { t } = useI18n()
-  const total = items.length
-  const unread = items.filter((item) => item.action === null).length
-  const read = total - unread
-  const percent = total === 0 ? 0 : Math.round((read / total) * 100)
-
+  const saved = item.savedAt !== null
+  const label = saved ? t('listUi.unsave') : t('listUi.save')
   return (
-    <div className="ml-auto flex items-center gap-2 text-[13px] font-medium text-foreground tabular-nums">
-      <Meter value={read} min={0} max={Math.max(total, 1)} aria-label={t('listUi.readGauge', { read, total })}>
-        <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 shrink-0 -rotate-90">
-          <circle cx="10" cy="10" r={GAUGE_RADIUS} fill="none" strokeWidth="3.5" className="stroke-brand-border" />
-          {/* Hidden at 0 %, where the round cap would still draw a dot. */}
-          <circle
-            cx="10"
-            cy="10"
-            r={GAUGE_RADIUS}
-            fill="none"
-            strokeWidth="3.5"
-            strokeOpacity={read === 0 ? 0 : 1}
-            strokeLinecap="round"
-            strokeDasharray={GAUGE_LENGTH}
-            strokeDashoffset={GAUGE_LENGTH * (1 - percent / 100)}
-            className="stroke-primary transition-[stroke-dashoffset] duration-300"
-          />
-        </svg>
-      </Meter>
-      <span>{unread === 1 ? t('listUi.toReadOne') : t('listUi.toRead', { count: unread })}</span>
-    </div>
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-pressed={saved}
+      aria-label={label}
+      title={label}
+      onClick={onToggle}
+      className={cn(
+        'flex size-7 shrink-0 items-center justify-center rounded-md outline-none transition-[opacity,colors] hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
+        saved
+          ? 'text-primary'
+          : 'text-muted-foreground opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100',
+      )}
+    >
+      <Bookmark aria-hidden="true" className={cn('size-3.5', saved && 'fill-current')} />
+    </button>
   )
 }
 
-/** List actions behind a "⋯" menu; marking everything read asks for confirmation first. */
-function MarkAllRead({ count, onConfirm }: { count: number; onConfirm: () => void }) {
+/** Whether the AI summary is ready, or will be written when the item is opened. */
+function SummaryMark({ summarized }: { summarized: boolean }) {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
-
+  const label = summarized ? t('listUi.summaryReady') : t('listUi.summaryLater')
   return (
-    <>
-      <Menu>
-        <MenuTrigger
-          render={<Button variant="outline" size="icon" className="size-9" aria-label={t('listUi.moreActions')} />}
-        >
-          <Ellipsis aria-hidden="true" />
-        </MenuTrigger>
-        <MenuContent className="z-50 min-w-48 rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0">
-          <MenuItem
-            value="mark-all-read"
-            disabled={count === 0}
-            onSelect={() => setOpen(true)}
-            className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-muted [&_svg]:size-4"
-          >
-            <CheckCheck aria-hidden="true" />
-            {t('listUi.markAllRead')}
-          </MenuItem>
-        </MenuContent>
-      </Menu>
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogBackdrop className="fixed inset-0 z-40 bg-black/30 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <AlertDialogContent className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-background p-5 transition-[opacity,scale] data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-          <AlertDialogTitle className="text-base font-semibold">{t('listUi.markAllTitle', { count })}</AlertDialogTitle>
-          <AlertDialogDescription className="mt-2 text-sm text-muted-foreground">{t('listUi.markAllText')}</AlertDialogDescription>
-          <div className="mt-5 flex justify-end gap-2">
-            <AlertDialogClose render={<Button variant="outline" className="h-9 px-3.5" />}>{t('listUi.cancel')}</AlertDialogClose>
-            <AlertDialogClose value="confirm" render={<Button className="h-9 px-3.5" onClick={onConfirm} />}>
-              {t('listUi.markAllConfirm')}
-            </AlertDialogClose>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+    <Tooltip>
+      <TooltipTrigger
+        render={<span role="img" aria-label={label} />}
+        className="flex size-4 shrink-0 items-center justify-center rounded outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <Sparkles aria-hidden="true" className={cn('size-3.5', summarized ? 'text-primary' : 'text-muted-foreground/35')} />
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
+

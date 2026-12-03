@@ -31,3 +31,14 @@ export const CATEGORY_PILL: Record<CategoryId, string> = {
   front: 'bg-cat-frontend-bg text-cat-frontend-fg',
   orga: 'bg-cat-team-bg text-cat-team-fg',
 }
+
+/** Colour dot per category, in the list's filter menus. */
+export const CATEGORY_DOT: Record<CategoryId, string> = {
+  ia: 'bg-cat-ai-fg',
+  cloud: 'bg-cat-cloud-fg',
+  data: 'bg-cat-data-fg',
+  secu: 'bg-cat-security-fg',
+  tooling: 'bg-cat-tooling-fg',
+  front: 'bg-cat-frontend-fg',
+  orga: 'bg-cat-team-fg',
+}

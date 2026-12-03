@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { finishSession, recordItemAction } from '@/server/session.functions'
 import { TrialReviews } from '@/components/settings/trial-reviews'
 import { ArticleCard } from './article-card'
+import { useSummarizedItem } from '@/components/items/use-summarized-item'
 import { RebuildSessionButton } from './rebuild-session-button'
 import { EndOfSession } from './end-of-session/end-of-session'
 import { SessionProgress } from './session-progress'
@@ -93,6 +94,17 @@ export function SessionScreen({ session, lengthControl }: { session: SessionView
     window.open(current.url, '_blank', 'noopener,noreferrer')
     record(current, 'read_full', 0)
   }
+
+  const [barEnd, setBarEnd] = useState<HTMLDivElement | null>(null)
+  const barStuck = useStuckToBottom(barEnd)
+  const shownIndex = useRef(index)
+
+  // The next card is read from its top, not from where the last one was left.
+  useEffect(() => {
+    if (shownIndex.current === index) return
+    shownIndex.current = index
+    if (window.scrollY > 0) window.scrollTo({ top: 0 })
+  }, [index])
 
   useSessionKeys((key: SessionKey) => {
     if (key === 'previous') goTo(index - 1)
@@ -203,11 +215,15 @@ export function SessionScreen({ session, lengthControl }: { session: SessionView
           }}
           onTouchEnd={onTouchEnd}
         >
-          {current.kind === 'x' ? <XCard item={current} now={now} /> : <ArticleCard item={current} now={now} />}
+          <ItemCard item={current} now={now} />
         </div>
 
-        {/* Desktop and tablet actions */}
-        <div className="mt-5 hidden flex-wrap items-center gap-2 sm:flex">
+        {/* Desktop and tablet actions: they stay at the bottom of the window while a long card scrolls under them. */}
+        <div
+          data-stuck={barStuck ? '' : undefined}
+          className="sticky bottom-0 z-10 -mx-8 mt-2 hidden border-t border-transparent bg-surface/95 px-8 pt-3 pb-3 backdrop-blur-sm transition-[border-color,box-shadow] sm:block data-stuck:border-border data-stuck:shadow-[0_-8px_16px_-12px_rgba(9,9,11,0.18)]"
+        >
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="icon-lg" aria-label={t('session.prevAria')} disabled={index === 0} onClick={() => goTo(index - 1)} className="size-11">
             <ArrowLeft aria-hidden="true" />
           </Button>
@@ -235,7 +251,9 @@ export function SessionScreen({ session, lengthControl }: { session: SessionView
             <ArrowRight aria-hidden="true" />
           </Button>
         </div>
-        <p className="mt-3 hidden text-right text-xs text-muted-foreground sm:block">{t('sessionUi.keyHints')}</p>
+        <p className="mt-3 text-right text-xs text-muted-foreground">{t('sessionUi.keyHints')}</p>
+        </div>
+        <div ref={setBarEnd} aria-hidden="true" className="h-px" />
       </div>
 
       {/* Mobile action bar */}
@@ -255,6 +273,20 @@ export function SessionScreen({ session, lengthControl }: { session: SessionView
   )
 }
 
+/** Whether a `sticky bottom-0` bar is pinned to the window: the marker right after it is then below the fold. */
+function useStuckToBottom(marker: HTMLElement | null): boolean {
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    if (!marker || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry) setStuck(!entry.isIntersecting && entry.boundingClientRect.top > 0)
+    })
+    observer.observe(marker)
+    return () => observer.disconnect()
+  }, [marker])
+  return stuck
+}
+
 function EmptyState({ title, art, children }: { title: string; art?: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
@@ -267,4 +299,11 @@ function EmptyState({ title, art, children }: { title: string; art?: React.React
       {children}
     </main>
   )
+}
+
+/** The card of the item being read, with its summary written on the spot if the queue has not got to it. */
+function ItemCard({ item, now }: { item: ItemView; now: Date }) {
+  const { item: shown, status } = useSummarizedItem(item)
+  if (!shown) return null
+  return shown.kind === 'x' ? <XCard item={shown} now={now} summaryStatus={status} /> : <ArticleCard item={shown} now={now} summaryStatus={status} />
 }

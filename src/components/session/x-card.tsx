@@ -1,6 +1,8 @@
 import { Bookmark, Heart, MessageCircle, Repeat2, Share } from 'lucide-react'
 
 import { ScoreBadge } from '@/components/items/score-badge'
+import { SummaryNotice } from '@/components/items/summary-status'
+import type { SummaryStatus } from '@/components/items/use-summarized-item'
 import { useI18n } from '@/i18n/i18n-provider'
 import { relativeTime } from '@/lib/format'
 import type { ItemView } from '@/lib/item-view'
@@ -36,7 +38,7 @@ function XLogoSlot() {
 
 const ICONS = [MessageCircle, Repeat2, Heart, Bookmark, Share]
 
-export function XCard({ item, now }: { item: ItemView; now: Date }) {
+export function XCard({ item, now, summaryStatus = 'ready' }: { item: ItemView; now: Date; summaryStatus?: SummaryStatus }) {
   const { t, locale } = useI18n()
   const handle = item.author ?? item.sourceName
   const author = item.thread?.replies.find((reply) => reply.handle === handle && reply.role === 'author')
@@ -60,6 +62,7 @@ export function XCard({ item, now }: { item: ItemView; now: Date }) {
       </header>
 
       <p className="mt-4 text-[17px] leading-normal whitespace-pre-line">{post}</p>
+      <SummaryNotice status={summaryStatus} className="mt-3" />
 
       <div aria-hidden="true" className="mt-4 flex max-w-md justify-between text-[#536471] dark:text-muted-foreground">
         {ICONS.map((Icon, index) => (

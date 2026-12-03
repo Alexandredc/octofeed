@@ -11,7 +11,8 @@ import { LOCALE_COOKIE, readLocale } from '../i18n/locale.functions.ts'
 import { getLanguageModel, isCliAvailable } from './ai/model.ts'
 import { modelsFor } from './ai/models.ts'
 import { getReadyDb, isDemoMode } from './db.server.ts'
-import { ingestionState, runIngestionNow } from './ingest/background.server.ts'
+import { getProfile } from './items.server.ts'
+import { ingestionState, resortAfterTopicsChange, runIngestionNow } from './ingest/background.server.ts'
 import { discoverSource } from './ingest/discover.ts'
 import { runIngestion } from './ingest/run.ts'
 import { buildOpml, parseOpml } from './opml.ts'
@@ -83,6 +84,7 @@ export const saveProfile = createServerFn({ method: 'POST' })
           density: z.number().int().min(0).max(100),
         }),
         retentionDays: z.number().int().min(7).max(3650),
+        filteredExpiryDays: z.number().int().min(0).max(30),
         onboardedAt: z.string().nullable(),
         matinal: z.object({
           auto: z.boolean(),
@@ -94,7 +96,9 @@ export const saveProfile = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const db = await getReadyDb()
+    const before = data.topics ? (await getProfile(db))?.topics : undefined
     const row = await updateProfile(db, data)
+    if (data.topics && JSON.stringify(before) !== JSON.stringify(data.topics)) void resortAfterTopicsChange()
     if (data.uiLocale) setCookie(LOCALE_COOKIE, data.uiLocale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
     if (data.retentionDays) await applyRetention(db, data.retentionDays, new Date())
     return row
