@@ -36,7 +36,7 @@ feeds + X (RSSHub) ──► ingestion ──► triage ────────
 ## Privacy and security
 
 - Local first: a SQLite file in `data/`, a dev server on `localhost`.
-- API keys typed in the settings are encrypted (AES-256-GCM) with a key kept in `data/.secret-key`, and never sent back to the browser.
+- API keys come from environment variables only (`.env`). The settings show whether each one is set, never the key.
 - Your X session token goes straight to Docker for RSSHub; Octofeed does not store it.
 - The audio matinal stays on your machine (`data/matinal/`, kept a week). With the OpenAI or Gemini voice, the script text is sent to that service to be read aloud; the Mac's voice works offline.
 - Demo mode (`pnpm demo`) makes no external call at all.
@@ -79,6 +79,7 @@ From a clone, `bash scripts/install.sh` does the same without cloning again. For
 | `octofeed logs` | Show the server log (`-f` to follow it) |
 | `octofeed demo` | Start on demo data, offline |
 | `octofeed sync` | One ingestion pass, for cron or launchd |
+| `octofeed relay start` / `status` / `stop` | Hosted Octofeed only: run RSSHub on this Mac, open to `OCTOFEED_HOSTED_URL`, so the hosted pages open here bring the X posts in |
 | `octofeed update` | Pull the latest version, install, migrate and rebuild |
 | `octofeed build` | Rebuild the app |
 
@@ -92,8 +93,9 @@ Everything can be set from the Settings screen. `.env` (copied from `.env.exampl
 |---|---|
 | `DATABASE_URL` | SQLite file, `file:data/octofeed.db` by default |
 | `RSSHUB_URL` | RSSHub instance for X, `http://localhost:1200` by default |
-| `TYPESAFE_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `MISTRAL_API_KEY` | Ranking engine keys, if you prefer `.env` to the settings |
-| `OCTOFEED_SECRET_KEY` | 32-byte base64 key encrypting saved API keys; defaults to `data/.secret-key` |
+| `TYPESAFE_API_KEY`, `AI_GATEWAY_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `MISTRAL_API_KEY` | Keys for Jev, Vercel AI Gateway and the ranking engines |
+| `GOOGLE_VOICE_BACKUP_KEYS`, `OPENAI_VOICE_BACKUP_KEYS` | Backup keys for the matinal voices, as `Name=key,Other=key` |
+| `OCTOFEED_ORIGIN`, `OCTOFEED_SESSION_SECRET`, `OCTOFEED_SETUP_CODE` | Hosted version only: turns on passkey sign-in (yours only), signs the session, and allows creating the first passkey |
 
 ## X through RSSHub
 
@@ -145,7 +147,7 @@ src/
     ranking/           ranking engines behind the Ranker interface
     discovery/         AI source suggestions and trials
     ai/                CLI models and prompts
-    secrets/           encrypted API keys
+    secrets/           API keys read from the environment
   db/                  Drizzle schema, client, demo data
   i18n/                fr.json and en.json
 drizzle/               SQL migrations

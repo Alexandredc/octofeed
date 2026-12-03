@@ -61,7 +61,7 @@ describe('nextTopicState', () => {
 
 describe('OnboardingScreen', () => {
   it('walks through the five steps and saves along the way', async () => {
-    renderInApp(<OnboardingScreen initial={{ profile, sources: [], detected: { 'claude-code': true, codex: false } }} />, {
+    renderInApp(<OnboardingScreen initial={{ profile, sources: [], detected: { 'claude-code': true, codex: false, gateway: false } }} />, {
       path: '/onboarding',
     })
     expect(await screen.findByRole('heading', { name: 'Bienvenue sur Octofeed' })).toBeInTheDocument()

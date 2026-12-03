@@ -25,10 +25,18 @@ dist-ssr/
 .wrangler/
 *.local
 
-# Key that encrypts the API keys saved from the settings
+# Key that encrypted the API keys once saved in the base (no longer used)
 data/.secret-key
 
 # Background server of the octofeed command
 data/octofeed.pid
 data/*.log
 data/matinal/
+
+# Backup of .env made when the API keys moved out of the base
+data/.env.*
+
+# Vercel build output and project link
+.vercel/
+.vercel
+.env*

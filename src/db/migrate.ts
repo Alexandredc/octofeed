@@ -4,6 +4,6 @@ import type { Db } from './client.ts'
 
 export const MIGRATIONS_FOLDER = 'drizzle'
 
-export async function runMigrations(db: Db): Promise<void> {
-  await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER })
+export async function runMigrations(db: Db, migrationsFolder: string = MIGRATIONS_FOLDER): Promise<void> {
+  await migrate(db, { migrationsFolder })
 }

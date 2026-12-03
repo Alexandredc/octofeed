@@ -45,7 +45,7 @@ export interface EndOfSessionProps {
 
 function Stat({ value, label, unit, accent }: { value: number; label: string; unit?: string; accent?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-col-reverse">
+    <div className="flex min-w-0 flex-col-reverse items-center rounded-xl border border-border bg-card px-3 py-3.5 text-center sm:items-start sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left">
       <dt className="text-[13px] text-muted-foreground">{label}</dt>
       <dd className={cn('text-3xl leading-tight font-semibold tracking-[-0.03em] tabular-nums sm:text-4xl', accent && 'text-primary dark:text-brand-soft-foreground')}>
         {value}
@@ -55,7 +55,7 @@ function Stat({ value, label, unit, accent }: { value: number; label: string; un
   )
 }
 
-/** Session finished: navy orbit panel on the left (above on phones and tablets), the numbers on the right. */
+/** Session finished: navy orbit panel on the left (above on tablets, left out on phones), the numbers on the right. */
 export function EndOfSession({ date, minutes, items, streakDays, onReplay, extra }: EndOfSessionProps) {
   const { t, locale } = useI18n()
   const viewList = useRef<HTMLAnchorElement>(null)
@@ -81,11 +81,11 @@ export function EndOfSession({ date, minutes, items, streakDays, onReplay, extra
 
   return (
     <main className="flex min-h-[calc(100dvh-var(--app-header-height,59px))] flex-col bg-background lg:flex-row">
-      <div className="flex h-[300px] shrink-0 items-center justify-center overflow-hidden bg-[#0B1F4D] sm:h-[360px] lg:h-auto lg:w-1/2 lg:max-w-[720px]">
+      <div className="hidden shrink-0 items-center justify-center overflow-hidden bg-[#0B1F4D] sm:flex sm:h-[360px] lg:h-auto lg:w-1/2 lg:max-w-[720px]">
         <OrbitIllustration topics={topics} label={t('sessionEnd.illustration')} className="h-full w-full max-w-[720px]" />
       </div>
 
-      <section className="of-fadeup flex flex-1 flex-col justify-center gap-6 px-6 pt-8 pb-28 sm:px-12 sm:pb-12 lg:px-14 xl:px-24">
+      <section className="of-fadeup flex flex-1 flex-col items-center justify-center gap-6 px-5 pt-8 pb-28 text-center sm:items-stretch sm:px-12 sm:pb-12 sm:text-left lg:px-14 xl:px-24">
         <p className="text-[13px] font-semibold tracking-[0.08em] text-primary uppercase dark:text-brand-soft-foreground">
           {t('sessionEnd.kicker', { date: dateLabel, minutes })}
         </p>
@@ -98,18 +98,21 @@ export function EndOfSession({ date, minutes, items, streakDays, onReplay, extra
 
         <p className="max-w-[460px] text-base leading-relaxed text-muted-foreground sm:text-lg">{subtitle}</p>
 
-        <dl aria-label={t('sessionEnd.statsLabel')} className="grid grid-cols-2 gap-x-8 gap-y-5 border-y border-border py-5 sm:flex sm:flex-wrap sm:gap-8">
+        <dl
+          aria-label={t('sessionEnd.statsLabel')}
+          className="grid w-full max-w-sm grid-cols-2 gap-2.5 sm:flex sm:max-w-none sm:flex-wrap sm:gap-8 sm:border-y sm:border-border sm:py-5"
+        >
           <Stat value={seen} label={t('sessionEnd.itemsSeen')} />
           <Stat value={saved} label={t('sessionEnd.saved')} />
           <Stat value={readingMinutes} unit="min" label={t('sessionEnd.reading')} />
           <Stat value={streakDays} label={streakDays === 1 ? t('sessionEnd.streakOne') : t('sessionEnd.streak')} accent />
         </dl>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link ref={viewList} to="/list" className={cn(buttonVariants(), 'h-11 px-5 text-sm')}>
+        <div className="flex w-full max-w-sm flex-col gap-2.5 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center [&>*]:w-full sm:[&>*]:w-auto">
+          <Link ref={viewList} to="/list" className={cn(buttonVariants(), 'h-12 px-5 text-[15px] sm:h-11 sm:text-sm')}>
             {t('sessionEnd.viewList')}
           </Link>
-          <Button variant="outline" className="h-11 px-5 text-sm" onClick={onReplay}>
+          <Button variant="outline" className="h-12 px-5 text-[15px] sm:h-11 sm:text-sm" onClick={onReplay}>
             {t('sessionEnd.replay')}
           </Button>
           {extra}

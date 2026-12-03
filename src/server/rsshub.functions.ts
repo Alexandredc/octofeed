@@ -6,6 +6,7 @@ import { getReadyDb, isDemoMode } from './db.server.ts'
 import { getRsshubState, installRsshub, RSSHUB_URL, stopRsshub } from './rsshub/docker.server.ts'
 import type { InstallResult, RsshubState } from './rsshub/docker.server.ts'
 import { updateProfile } from './settings.server.ts'
+import { hostedOrigin } from './rsshub/relay.server.ts'
 
 export const getRsshubStatus = createServerFn({ method: 'GET' }).handler(async (): Promise<RsshubState | { docker: 'demo' }> => {
   if (isDemoMode()) return { docker: 'demo' }
@@ -17,7 +18,7 @@ export const setupRsshub = createServerFn({ method: 'POST' })
   .validator(z.object({ token: z.string().max(200), replaceOther: z.boolean() }))
   .handler(async ({ data }): Promise<InstallResult> => {
     if (isDemoMode()) return { ok: false, error: 'demo' }
-    const result = await installRsshub({ token: data.token, replaceOther: data.replaceOther })
+    const result = await installRsshub({ token: data.token, replaceOther: data.replaceOther, allowOrigin: hostedOrigin(process.env.OCTOFEED_HOSTED_URL) })
     if (result.ok) {
       const db = await getReadyDb()
       const profile = await getProfile(db)

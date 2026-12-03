@@ -28,7 +28,7 @@ export function BriefSection({
 }) {
   const { t } = useI18n()
   const voice = profile.matinal.voice
-  const hasKey = (provider: MatinalVoice) => apiKeys.some((key) => key.provider === provider && key.source !== null)
+  const hasKey = (provider: MatinalVoice) => apiKeys.some((key) => key.provider === provider && key.set)
   const missingKey = voice !== 'system' && !hasKey(voice)
   // Only voices that can actually speak: the Mac's, and the services with a key. The current one stays listed.
   const voices = MATINAL_VOICES.filter((value) => value === 'system' || hasKey(value) || value === voice)
@@ -141,6 +141,8 @@ export function DataSection({
   )
 }
 
+const REPOSITORY_URL = 'https://github.com/Alexandredc/octofeed'
+
 export function AboutSection() {
   const { t } = useI18n()
   return (
@@ -149,7 +151,17 @@ export function AboutSection() {
         <dt className="text-muted-foreground">{t('settingsUi.about.version')}</dt>
         <dd className="font-mono">0.1.0</dd>
         <dt className="text-muted-foreground">{t('settingsUi.about.license')}</dt>
-        <dd>{t('settingsUi.about.licenseValue')}</dd>
+        <dd>
+          <a href={`${REPOSITORY_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer noopener" className="font-medium text-primary hover:underline">
+            {t('settingsUi.about.licenseValue')}
+          </a>
+        </dd>
+        <dt className="text-muted-foreground">{t('settingsUi.about.source')}</dt>
+        <dd className="min-w-0">
+          <a href={REPOSITORY_URL} target="_blank" rel="noreferrer noopener" className="break-all font-medium text-primary hover:underline">
+            github.com/Alexandredc/octofeed
+          </a>
+        </dd>
       </dl>
     </Section>
   )

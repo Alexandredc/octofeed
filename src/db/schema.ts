@@ -13,10 +13,8 @@ import {
 } from 'drizzle-orm/sqlite-core'
 
 import type {
-  ApiKeyProvider,
   ItemAssessment,
   TriagedBy,
-  VoiceKeyProvider,
   ApiRankerProvider,
   CategoryId,
   ItemAction,
@@ -75,32 +73,21 @@ export const sources = sqliteTable('sources', {
   createdAt: text('created_at').notNull().default(now),
 })
 
-/** API keys typed in the settings, encrypted with the local secret key; never sent to the browser. */
-export const apiKeys = sqliteTable('api_keys', {
-  provider: text('provider').$type<ApiKeyProvider>().primaryKey(),
-  /** AES-256-GCM: base64 of iv + auth tag + ciphertext. */
-  secret: text('secret').notNull(),
-  /** Last four characters, to recognise the key in the settings. */
-  hint: text('hint').notNull(),
-  /** A name the user gives the key, to tell several apart. */
+/** The owner's passkeys: once hosted, only these can sign in. */
+export const passkeys = sqliteTable('passkeys', {
+  /** Credential id, base64url. */
+  id: text('id').primaryKey(),
+  /** COSE public key, base64url. */
+  publicKey: text('public_key').notNull(),
+  counter: integer('counter').notNull().default(0),
+  transports: text('transports', { mode: 'json' }).$type<string[]>().notNull().default(sql`'[]'`),
+  /** Browser and system it was made on, to tell several apart. */
   label: text('label'),
-  updatedAt: text('updated_at').notNull().default(now),
+  createdAt: text('created_at').notNull().default(now),
+  lastUsedAt: text('last_used_at'),
 })
 
-/** More keys for a speech API, tried in order once the main key has used up its quota. */
-export const backupApiKeys = sqliteTable(
-  'backup_api_keys',
-  {
-    id: text('id').primaryKey(),
-    provider: text('provider').$type<VoiceKeyProvider>().notNull(),
-    label: text('label').notNull(),
-    /** AES-256-GCM, as in api_keys. */
-    secret: text('secret').notNull(),
-    hint: text('hint').notNull(),
-    createdAt: text('created_at').notNull().default(now),
-  },
-  (table) => [index('backup_api_keys_provider_idx').on(table.provider)],
-)
+export type PasskeyRow = typeof passkeys.$inferSelect
 
 /** Sources the AI proposed, each checked to be a live feed; dismissed ones are never proposed again. */
 export const sourceSuggestions = sqliteTable(

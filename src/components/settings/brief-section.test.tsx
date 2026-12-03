@@ -21,12 +21,12 @@ async function demoProfile(): Promise<ProfileRow> {
 }
 
 const noKeys: ApiKeyStatus[] = [
-  { provider: 'openai', source: null, hint: null },
-  { provider: 'google', source: null, hint: null },
+  { provider: 'openai', envVar: 'OPENAI_API_KEY', set: false, hint: null },
+  { provider: 'google', envVar: 'GOOGLE_GENERATIVE_AI_API_KEY', set: false, hint: null },
 ]
 const openaiKey: ApiKeyStatus[] = [
-  { provider: 'openai', source: 'app', hint: 'abcd' },
-  { provider: 'google', source: null, hint: null },
+  { provider: 'openai', envVar: 'OPENAI_API_KEY', set: true, hint: 'abcd' },
+  { provider: 'google', envVar: 'GOOGLE_GENERATIVE_AI_API_KEY', set: false, hint: null },
 ]
 
 describe('BriefSection matinal', () => {

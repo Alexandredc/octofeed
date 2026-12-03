@@ -36,7 +36,7 @@ flux + X (RSSHub) ──► ingestion ──► tri ─────────�
 ## Confidentialité et sécurité
 
 - Local d'abord : un fichier SQLite dans `data/`, un serveur de dev sur `localhost`.
-- Les clés d'API saisies dans les réglages sont chiffrées (AES-256-GCM) avec une clé gardée dans `data/.secret-key`, et ne sont jamais renvoyées au navigateur.
+- Les clés d'API viennent uniquement des variables d'environnement (`.env`). Les réglages montrent si chacune est définie, jamais la clé.
 - Ton jeton de session X part directement à Docker pour RSSHub ; Octofeed ne le garde pas.
 - La matinale audio reste sur ta machine (`data/matinal/`, gardée une semaine). Avec la voix OpenAI ou Gemini, le texte du script est envoyé à ce service pour être lu ; la voix du Mac fonctionne hors ligne.
 - Le mode démo (`pnpm demo`) ne fait aucun appel externe.
@@ -79,6 +79,7 @@ Depuis un clone, `bash scripts/install.sh` fait la même chose sans recloner. Po
 | `octofeed logs` | Affiche le journal du serveur (`-f` pour le suivre) |
 | `octofeed demo` | Démarre sur les données de démo, hors ligne |
 | `octofeed sync` | Une passe d'ingestion, pour cron ou launchd |
+| `octofeed relay start` / `status` / `stop` | Version hébergée seulement : lance RSSHub sur ce Mac, ouvert à `OCTOFEED_HOSTED_URL`, pour que les pages hébergées ouvertes ici apportent les posts X |
 | `octofeed update` | Récupère la dernière version, installe, migre et rebuild |
 | `octofeed build` | Rebuild l'app |
 
@@ -92,8 +93,9 @@ Tout se règle depuis l'écran Réglages. Le fichier `.env` (copié depuis `.env
 |---|---|
 | `DATABASE_URL` | Fichier SQLite, `file:data/octofeed.db` par défaut |
 | `RSSHUB_URL` | Instance RSSHub pour X, `http://localhost:1200` par défaut |
-| `TYPESAFE_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `MISTRAL_API_KEY` | Clés des moteurs de classement, si tu préfères `.env` aux réglages |
-| `OCTOFEED_SECRET_KEY` | Clé de 32 octets en base64 qui chiffre les clés enregistrées ; par défaut `data/.secret-key` |
+| `TYPESAFE_API_KEY`, `AI_GATEWAY_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `MISTRAL_API_KEY` | Clés de Jev, du Gateway Vercel et des moteurs de classement |
+| `GOOGLE_VOICE_BACKUP_KEYS`, `OPENAI_VOICE_BACKUP_KEYS` | Clés de secours des voix de la matinale, au format `Nom=clé,Autre=clé` |
+| `OCTOFEED_ORIGIN`, `OCTOFEED_SESSION_SECRET`, `OCTOFEED_SETUP_CODE` | Version hébergée seulement : active la connexion par passkey (réservée à la tienne), signe la session, et autorise la création de la première passkey |
 
 ## X via RSSHub
 
@@ -145,7 +147,7 @@ src/
     ranking/           moteurs de classement derrière l'interface Ranker
     discovery/         suggestions de sources et périodes d'essai
     ai/                modèles CLI et prompts
-    secrets/           clés d'API chiffrées
+    secrets/           clés d'API lues dans l'environnement
   db/                  schéma Drizzle, client, données de démo
   i18n/                fr.json et en.json
 drizzle/               migrations SQL

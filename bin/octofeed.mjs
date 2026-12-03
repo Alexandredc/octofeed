@@ -29,6 +29,8 @@ Commands:
   status        Is it running, on which port, since when.
   logs          Show the server log (-f to follow it).
   sync          One ingestion pass: due sources + AI analysis (for cron/launchd).
+  relay         X for the hosted Octofeed: RSSHub on this Mac, open to the hosted site
+                (relay start | status | stop; --origin <url>, --replace).
   update        Pull the latest version, install, migrate and rebuild.
   build         Rebuild the app.
   help          Show this help.
@@ -206,6 +208,10 @@ switch (command) {
     break
   case 'demo':
     await start({ port, open, demo: true, foreground })
+    break
+  case 'relay':
+    // Everything after "relay" goes to the relay script (start, status, stop and their options).
+    node('scripts/relay.ts', args.slice(args.indexOf('relay') + 1))
     break
   case 'stop':
     await stop()
