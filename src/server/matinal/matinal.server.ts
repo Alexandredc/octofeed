@@ -1,7 +1,6 @@
 // Builds the audio matinal: script, then one audio file per chapter, tracked in the `matinals` table.
 import { randomUUID } from 'node:crypto'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
-import { basename, dirname, extname, join, resolve } from 'node:path'
+import { basename, dirname, extname, resolve } from 'node:path'
 
 import { and, desc, eq, lt } from 'drizzle-orm'
 
@@ -10,13 +9,15 @@ import { DEFAULT_DATABASE_URL } from '../../db/client.ts'
 import { matinals } from '../../db/schema.ts'
 import type { CategoryId, Locale, MatinalChapter, MatinalStatus, MatinalVoice } from '../../db/types.ts'
 import type { CastVoice } from '../../lib/matinal-cast.ts'
+import type { AudioStore } from './audio-store.ts'
 import { estimateSeconds, plainScript } from './script.ts'
 import type { MatinalItem, MatinalScript, ScriptCast } from './script.ts'
 import { isQuotaError, joinAudio } from './voice.ts'
 import type { Speak, SpokenAudio } from './voice.ts'
 
 export const MAX_ITEMS = 7
-const KEEP_DAYS = 7
+/** A matinal is about today: past a day, it and its audio go. */
+export const KEEP_HOURS = 24
 
 /** Audio lives next to the database, one folder per database so demo and real data never mix. */
 export function matinalRoot(databaseUrl: string = process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL): string {
@@ -52,7 +53,7 @@ export interface GenerateMatinalDeps {
   date: string
   locale: Locale
   voice: MatinalVoice
-  root: string
+  store: AudioStore
   pickItems: () => Promise<MatinalItem[]>
   /** Null in demo mode: the script is then built from the summaries alone. */
   writeScript: ((items: MatinalItem[], cast?: ScriptCast) => Promise<MatinalScript>) | null
@@ -84,7 +85,6 @@ function scriptCast(items: MatinalItem[], cast: GenerationCast): ScriptCast {
 export async function generateMatinal(db: Db, deps: GenerateMatinalDeps): Promise<string> {
   const id = randomUUID()
   await db.insert(matinals).values({ id, date: deps.date, status: 'generating', voice: deps.voice })
-  const folder = join(deps.root, id)
   let timedOut = false
   let timer: ReturnType<typeof setTimeout> | undefined
   // A speech or model call that hangs must not leave the matinal "in preparation" forever.
@@ -139,7 +139,6 @@ export async function generateMatinal(db: Db, deps: GenerateMatinalDeps): Promis
           return speak(text, hostVoice)
         }
       }
-      await mkdir(folder, { recursive: true })
       const chapters: MatinalChapter[] = []
       for (const [index, { handoff, voice, ...part }] of parts.entries()) {
         if (timedOut) throw new MatinalError('timeout', 'The matinal took too long')
@@ -155,7 +154,7 @@ export async function generateMatinal(db: Db, deps: GenerateMatinalDeps): Promis
         }
         const text = handoff ? `${handoff} ${part.text}` : part.text
         const file = `${index}.${audio.extension}`
-        await writeFile(join(folder, file), audio.data)
+        await deps.store.save(id, file, audio.data, audio.mimeType)
         chapters.push({ ...part, text, file, mimeType: audio.mimeType, seconds: estimateSeconds(text) })
       }
     return chapters
@@ -165,7 +164,7 @@ export async function generateMatinal(db: Db, deps: GenerateMatinalDeps): Promis
     await db.update(matinals).set({ status: 'ready', chapters }).where(eq(matinals.id, id))
   } catch (error) {
     console.error('[matinal] generation failed:', error)
-    await rm(folder, { recursive: true, force: true })
+    await deps.store.remove(id).catch((cleanup: unknown) => console.error('[matinal] could not remove the audio:', cleanup))
     await db.update(matinals).set({ status: 'error', error: errorCode(error) }).where(eq(matinals.id, id))
   } finally {
     clearTimeout(timer)
@@ -181,9 +180,17 @@ function errorCode(error: unknown): string {
   return isQuotaError(error) ? 'quota' : 'failed'
 }
 
-/** A matinal still "generating" while nothing makes it was cut short by a server stop: it is marked interrupted. */
-export async function failInterruptedMatinals(db: Db): Promise<void> {
-  await db.update(matinals).set({ status: 'error', error: 'interrupted' }).where(eq(matinals.status, 'generating'))
+/**
+ * A matinal still "generating" past its own timeout was cut short (a server stop, a hosted function frozen): it is
+ * marked interrupted. Judged by age, since the Mac and the hosted version share the base and neither sees the
+ * other's runs.
+ */
+export async function failInterruptedMatinals(db: Db, now: Date = new Date()): Promise<void> {
+  const before = new Date(now.getTime() - MATINAL_TIMEOUT_MS - 60_000).toISOString()
+  await db
+    .update(matinals)
+    .set({ status: 'error', error: 'interrupted' })
+    .where(and(eq(matinals.status, 'generating'), lt(matinals.createdAt, before)))
 }
 
 export class MatinalError extends Error {
@@ -195,23 +202,22 @@ export class MatinalError extends Error {
   }
 }
 
-/** Removes matinals older than a week, and their audio. */
-export async function pruneMatinals(db: Db, root: string, today: string): Promise<void> {
-  const cutoff = new Date(`${today}T00:00:00`)
-  cutoff.setDate(cutoff.getDate() - KEEP_DAYS)
-  const day = cutoff.toISOString().slice(0, 10)
-  const old = await db.select({ id: matinals.id }).from(matinals).where(lt(matinals.date, day))
-  for (const { id } of old) await rm(join(root, id), { recursive: true, force: true })
-  if (old.length) await db.delete(matinals).where(lt(matinals.date, day))
+/** Removes the matinals made more than a day ago, and their audio. */
+export async function pruneMatinals(db: Db, store: AudioStore, now: Date = new Date()): Promise<number> {
+  const before = new Date(now.getTime() - KEEP_HOURS * 3_600_000).toISOString()
+  const old = await db.select({ id: matinals.id }).from(matinals).where(lt(matinals.createdAt, before))
+  for (const { id } of old) await store.remove(id)
+  if (old.length) await db.delete(matinals).where(lt(matinals.createdAt, before))
+  return old.length
 }
 
-/** The file of one chapter, read from the database so a request can never name an arbitrary path. */
-export async function chapterFile(db: Db, root: string, id: string, chapter: number) {
+/** The file of one chapter, read from the database so a request can never name an arbitrary file. */
+export async function chapterFile(db: Db, id: string, chapter: number) {
   const [row] = await db
     .select({ chapters: matinals.chapters })
     .from(matinals)
     .where(and(eq(matinals.id, id), eq(matinals.status, 'ready')))
   const entry = row?.chapters[chapter]
   if (!entry) return null
-  return { path: join(root, id, entry.file), mimeType: entry.mimeType }
+  return { file: entry.file, mimeType: entry.mimeType }
 }

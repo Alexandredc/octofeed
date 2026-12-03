@@ -13,6 +13,7 @@ import { getOrCreateSession, localDay } from '../session.server.ts'
 import { failInterruptedMatinals, generateMatinal, latestMatinal, MatinalError, matinalRoot, pruneMatinals } from './matinal.server.ts'
 import type { MatinalView } from './matinal.server.ts'
 import type { GenerationCast } from './matinal.server.ts'
+import { audioStore } from './audio-store.ts'
 import { writeMatinalScript } from './script.ts'
 import { apiSpeaker, systemSpeaker } from './voice.ts'
 
@@ -50,20 +51,20 @@ async function buildMatinal(uiLocale: Locale): Promise<string> {
   const profileRow = await getProfile(db)
   const now = new Date()
   const date = localDay(now)
-  const root = matinalRoot()
+  const store = audioStore(matinalRoot())
   const locale: Locale = profileRow?.summaryLocale === 'fr' || profileRow?.summaryLocale === 'en' ? profileRow.summaryLocale : uiLocale
   // Demo mode makes no external call: the Mac's voice only, and a script from the summaries.
   const voice = demo ? 'system' : (profileRow?.matinal.voice ?? 'system')
 
   const cast: GenerationCast | null = voice === 'system' ? null : castFor(voice, profileRow?.matinal.cast?.[voice], locale)
 
-  await pruneMatinals(db, root, date).catch((error: unknown) => console.error('[matinal] cleanup failed:', error))
+  await pruneMatinals(db, store, now).catch((error: unknown) => console.error('[matinal] cleanup failed:', error))
 
   return generateMatinal(db, {
     date,
     locale,
     voice,
-    root,
+    store,
     pickItems: async () => {
       const sessionOptions = {
         minutes: profileRow?.defaultMinutes ?? 30,
