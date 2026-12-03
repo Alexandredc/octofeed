@@ -16,6 +16,15 @@ export const CLAUDE_MODELS: ModelOption[] = [
   { id: 'fable', label: 'Fable', description: 'most capable' },
 ]
 
+/** A short pick of the AI Gateway catalogue (ids from https://ai-gateway.vercel.sh/v1/models). */
+export const GATEWAY_MODELS: ModelOption[] = [
+  { id: 'anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5', description: 'fast, about 1 $ a month for the summaries' },
+  { id: 'anthropic/claude-sonnet-5.5', label: 'Claude Sonnet 5.5', description: 'balanced' },
+  { id: 'google/gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite', description: 'fast' },
+  { id: 'openai/gpt-oss-20b', label: 'gpt-oss-20b', description: 'cheapest' },
+  { id: 'mistral/mistral-nemo', label: 'Mistral Nemo', description: 'cheapest' },
+]
+
 export const CODEX_FALLBACK: ModelOption[] = [{ id: 'gpt-6-astra', label: 'GPT-6-Astra' }]
 
 type ListCodexModels = () => Promise<{ models: { id: string; displayName?: string; description?: string | null; hidden?: boolean }[] }>
@@ -45,5 +54,6 @@ export function resetModelCache() {
 }
 
 export async function modelsFor(provider: AiProvider): Promise<ModelOption[]> {
+  if (provider === 'gateway') return GATEWAY_MODELS
   return provider === 'codex' ? codexModels() : CLAUDE_MODELS
 }

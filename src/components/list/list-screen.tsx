@@ -28,6 +28,7 @@ import type { ListFilters, ListTab, SortKey } from './filters/list-filters'
 import { ListToolbar, TitleSearch, useIsNarrow } from './filters/list-toolbar'
 import { MobileFilters } from './filters/mobile-filters'
 import { ItemPreview } from './item-preview'
+import { SwipeToRead } from './swipe-to-read'
 
 export { isRelevant, RELEVANT_MIN_SCORE } from './filters/list-filters'
 
@@ -184,6 +185,16 @@ export function ListScreen({
     mark(item, item.action ? null : 'summary_enough')
   }
 
+  /** Swiped on a phone: the same toggle, with a toast to take a slip of the thumb back. */
+  function swipeRead(item: ItemView) {
+    const previous = item.action
+    toggleRead(item)
+    toast.success(previous ? t('listUi.swipedUnread') : t('listUi.swipedRead'), {
+      id: `read-${item.id}`,
+      action: { label: t('listUi.cleanup.undo'), onAction: () => mark(item, previous) },
+    })
+  }
+
   function open(item: ItemView) {
     window.open(item.url, '_blank', 'noopener,noreferrer')
     mark(item, 'read_full')
@@ -239,6 +250,7 @@ export function ListScreen({
         <ul aria-label={t('listUi.toolbar.title')} className="divide-y divide-border">
           {visible.map((item) => (
             <li key={item.id}>
+              <SwipeToRead read={item.action !== null} label={item.action ? t('listUi.markUnreadShort') : t('listUi.markReadShort')} onSwipe={() => swipeRead(item)}>
               <button
                 type="button"
                 onClick={() => setPreviewId(item.id)}
@@ -254,6 +266,7 @@ export function ListScreen({
                   </span>
                 </span>
               </button>
+              </SwipeToRead>
             </li>
           ))}
         </ul>

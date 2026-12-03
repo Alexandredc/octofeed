@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -444,6 +444,51 @@ describe('ListScreen', () => {
     await userEvent.click(within(preview).getByRole('button', { name: 'Sauvegarder' }))
     expect(setItemSaved).toHaveBeenLastCalledWith({ data: expect.objectContaining({ itemId: 'a', saved: true }) })
     expect(within(preview).getByRole('button', { name: 'Sauvegardé' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('marks an item read with a swipe on a phone, and takes it back from the toast', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width'), media: query, addEventListener: () => {}, removeEventListener: () => {} }))
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+        takeRecords() {
+          return []
+        }
+      },
+    )
+    try {
+      renderInApp(
+        <>
+          <ListScreen list={{ items: [item('a'), item('b')], sessionItemIds: [] }} />
+          <Toaster />
+        </>,
+        { path: '/list' },
+      )
+      const card = (await screen.findByRole('button', { name: /Title a/ })).parentElement!
+      fireEvent.pointerDown(card, { clientX: 300, pointerId: 1, pointerType: 'touch' })
+      fireEvent.pointerMove(card, { clientX: 260, pointerId: 1, pointerType: 'touch' })
+      fireEvent.pointerMove(card, { clientX: 80, pointerId: 1, pointerType: 'touch' })
+      fireEvent.pointerUp(card, { clientX: 80, pointerId: 1, pointerType: 'touch' })
+      await waitFor(() => expect(recordItemAction).toHaveBeenCalledWith({ data: { itemId: 'a', action: 'summary_enough' } }))
+      expect(screen.queryByText('Title a')).not.toBeInTheDocument()
+      await screen.findByText('Marqué comme lu.')
+      await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+      expect(recordItemAction).toHaveBeenLastCalledWith({ data: { itemId: 'a', action: 'unread' } })
+      expect(await screen.findByText('Title a')).toBeInTheDocument()
+
+      // A short drag stays a tap: nothing is marked.
+      recordItemAction.mockClear()
+      const other = screen.getByRole('button', { name: /Title b/ }).parentElement!
+      fireEvent.pointerDown(other, { clientX: 300, pointerId: 2, pointerType: 'touch' })
+      fireEvent.pointerMove(other, { clientX: 280, pointerId: 2, pointerType: 'touch' })
+      fireEvent.pointerUp(other, { clientX: 280, pointerId: 2, pointerType: 'touch' })
+      expect(recordItemAction).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('shows whether the AI summary is ready on each row', async () => {

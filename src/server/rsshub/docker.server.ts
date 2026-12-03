@@ -23,12 +23,13 @@ export interface DockerResult {
 
 export type DockerRunner = (args: string[], options?: { env?: Record<string, string>; timeoutMs?: number }) => Promise<DockerResult>
 
+// No parameter property: scripts/relay.ts runs this file under Node, which only strips types.
 export class DockerError extends Error {
-  constructor(
-    readonly code: 'not_installed' | 'not_running' | 'failed',
-    message: string,
-  ) {
+  readonly code: 'not_installed' | 'not_running' | 'failed'
+
+  constructor(code: 'not_installed' | 'not_running' | 'failed', message: string) {
     super(message)
+    this.code = code
   }
 }
 
@@ -115,6 +116,8 @@ export interface InstallOptions {
   token: string
   /** Replace another RSSHub container that already uses the port (for example one started by hand). */
   replaceOther: boolean
+  /** The hosted site's origin, when there is one (OCTOFEED_HOSTED_URL). */
+  allowOrigin?: string | null
   docker?: DockerRunner
   probe?: Probe
   sleep?: (ms: number) => Promise<void>
@@ -143,6 +146,8 @@ export async function installRsshub(options: InstallOptions): Promise<InstallRes
     if (state.container) await docker(['rm', '-f', RSSHUB_CONTAINER])
 
     await docker(['pull', RSSHUB_IMAGE], { timeoutMs: 15 * 60_000 })
+    // Once Octofeed is hosted, its pages read RSSHub from this Mac (the X relay): RSSHub must allow that origin.
+    const allowOrigin = options.allowOrigin ?? null
     await docker(
       [
         'run', '-d',
@@ -150,9 +155,10 @@ export async function installRsshub(options: InstallOptions): Promise<InstallRes
         '--restart', 'unless-stopped',
         '-p', `127.0.0.1:${RSSHUB_PORT}:1200`,
         '-e', 'TWITTER_AUTH_TOKEN',
+        ...(allowOrigin ? ['-e', 'ALLOW_ORIGIN'] : []),
         RSSHUB_IMAGE,
       ],
-      { env: { TWITTER_AUTH_TOKEN: token }, timeoutMs: 60_000 },
+      { env: { TWITTER_AUTH_TOKEN: token, ...(allowOrigin && { ALLOW_ORIGIN: allowOrigin }) }, timeoutMs: 60_000 },
     )
   } catch (error) {
     if (error instanceof DockerError) return { ok: false, error: error.code === 'failed' ? 'failed' : error.code, detail: error.message }

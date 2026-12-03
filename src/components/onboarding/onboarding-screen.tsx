@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { LogoMark } from '@/components/brand/logo-mark'
-import { ModelSelect, ProviderPicker, PROVIDERS, TestConnection } from '@/components/settings/ai-section'
+import { ModelSelect, ProviderPicker, PROVIDERS, TestConnection, GatewayKey } from '@/components/settings/ai-section'
 import { Field} from '@/components/settings/fields'
 import { DaysPicker } from '@/components/settings/general-section'
 import { XHomeButton } from '@/components/settings/x-home-button'
@@ -222,6 +222,7 @@ function ModelStep({ profile, save, detected }: StepProps & { detected: Record<A
           void save({ ai: { provider, fastModel: defaults.fast, briefModel: defaults.brief } })
         }}
       />
+      {profile.ai.provider === 'gateway' && <GatewayKey />}
       <Field label={t('settingsUi.ai.fastModel')} hint={t('settingsUi.ai.fastHint')} className="max-w-sm">
         {({ id, describedBy }) => (
           <ModelSelect

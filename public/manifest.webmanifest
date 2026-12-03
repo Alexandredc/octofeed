@@ -1,11 +1,25 @@
 {
+  "id": "/",
   "name": "Octofeed",
   "short_name": "Octofeed",
+  "description": "Ta veille tech du matin, triée et résumée.",
+  "lang": "fr",
   "start_url": "/session",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#FAFAFA",
+  "orientation": "portrait",
+  "background_color": "#0B1F4D",
   "theme_color": "#0B1F4D",
+  "categories": ["news", "productivity"],
   "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/octofeed-app-icon-dark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Session", "url": "/session", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Liste", "url": "/list", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sauvegardés", "url": "/list?view=saved", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

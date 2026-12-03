@@ -9,7 +9,7 @@ export type CategoryId = 'ia' | 'cloud' | 'data' | 'secu' | 'tooling' | 'front' 
 export type ApiRankerProvider = 'anthropic' | 'openai' | 'google' | 'mistral'
 export type RankerId = 'jev' | 'rules' | 'llm' | 'recent' | ApiRankerProvider
 /** Services whose API key can be saved from the settings. */
-export type ApiKeyProvider = 'jev' | ApiRankerProvider
+export type ApiKeyProvider = 'jev' | 'gateway' | ApiRankerProvider
 export type TriagedBy = 'jev' | 'cli'
 
 /** Jev's answers about an item, reused by the ranking. */
@@ -31,7 +31,8 @@ export type SourceWeight = 'boost' | 'normal' | 'reduce'
 export type SuggestionStatus = 'pending' | 'adopted' | 'dismissed'
 export type ItemAction = 'summary_enough' | 'read_full' | 'saved' | 'skipped'
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
-export type AiProvider = 'claude-code' | 'codex'
+/** The local AI CLIs, or Vercel AI Gateway (an API key, works when hosted). */
+export type AiProvider = 'claude-code' | 'codex' | 'gateway'
 /** Who reads the audio matinal: the Mac's own voices, or a speech API with a saved key. */
 export type MatinalVoice = 'system' | 'openai' | 'google'
 export type MatinalStatus = 'generating' | 'ready' | 'error'

@@ -72,7 +72,7 @@ describe('ScoreSection', () => {
 describe('ProviderPicker', () => {
   it('shows which CLIs are installed and reports the choice', async () => {
     const onChange = vi.fn()
-    renderInApp(<ProviderPicker value="claude-code" detected={{ 'claude-code': true, codex: false }} onChange={onChange} />, {
+    renderInApp(<ProviderPicker value="claude-code" detected={{ 'claude-code': true, codex: false, gateway: false }} onChange={onChange} />, {
       path: '/settings',
     })
     const claude = await screen.findByRole('radio', { name: /Claude Code/ })

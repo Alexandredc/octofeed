@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 
 import { LogoMark } from '@/components/brand/logo-mark'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
+import { XRelayStatus } from '@/components/layout/x-relay-status'
 import { HeaderPlayer } from '@/components/matinal/header-player'
 import { HelpMenu } from '@/components/help/help-menu'
 import { useI18n } from '@/i18n/i18n-provider'
@@ -33,7 +34,7 @@ export function AppHeader({ control }: { control?: ReactNode }) {
   }, [])
 
   return (
-    <header ref={header} className="sticky top-0 z-10 border-b border-border bg-background">
+    <header ref={header} className="sticky top-0 z-10 border-b border-border bg-background pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-8">
         <Link to="/session" className="flex items-center gap-2.5 rounded-lg">
           <span className="flex size-8 items-center justify-center rounded-lg bg-logo-navy">
@@ -67,6 +68,7 @@ export function AppHeader({ control }: { control?: ReactNode }) {
         <HeaderPlayer />
 
         <div className="flex items-center gap-0.5">
+          <XRelayStatus />
           <HelpMenu />
           <ThemeToggle />
           <Link

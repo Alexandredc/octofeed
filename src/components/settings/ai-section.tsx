@@ -1,4 +1,3 @@
-import { useRouter } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -12,6 +11,7 @@ import { RadioCards } from '@/components/ui/radio-cards'
 import { Select } from '@/components/ui/select'
 import { useI18n } from '@/i18n/i18n-provider'
 import { cn } from '@/lib/utils'
+import { getApiKeyStatuses } from '@/server/api-keys.functions'
 import { listAiModels, testAiConnection } from '@/server/settings.functions'
 import { Field, Section, SwitchRow } from './fields'
 import type { ProfileUpdate } from './use-profile'
@@ -19,7 +19,30 @@ import type { ProfileUpdate } from './use-profile'
 export const PROVIDERS: { id: AiProvider; name: string; defaults: { fast: string; brief: string } }[] = [
   { id: 'claude-code', name: 'Claude Code', defaults: { fast: 'haiku', brief: 'sonnet' } },
   { id: 'codex', name: 'Codex CLI', defaults: { fast: 'gpt-6-astra', brief: 'gpt-6-astra' } },
+  { id: 'gateway', name: 'Vercel AI Gateway', defaults: { fast: 'anthropic/claude-haiku-5.5', brief: 'anthropic/claude-sonnet-5.5' } },
 ]
+
+/** The Gateway's key, with what happens without it; loads its own status so onboarding can use it too. */
+export function GatewayKey() {
+  const { t } = useI18n()
+  const [status, setStatus] = useState<ApiKeyStatus | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    getApiKeyStatuses()
+      .then((all) => !cancelled && setStatus(all.find((entry) => entry.provider === 'gateway') ?? null))
+      .catch((error: unknown) => console.error('Could not read the AI Gateway key', error))
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  if (!status) return null
+  return (
+    <div className="space-y-2">
+      <ApiKeyField status={status} model={null} />
+      <p className="text-[13px] text-muted-foreground">{t('settingsUi.ai.gatewayFallback')}</p>
+    </div>
+  )
+}
 
 /** Radio cards for the AI provider, each flagged when its CLI is on the PATH. */
 export function ProviderPicker({
@@ -37,7 +60,7 @@ export function ProviderPicker({
       aria-label={t('settingsUi.ai.provider')}
       value={value}
       onValueChange={onChange}
-      className="sm:grid-cols-2"
+      className="sm:grid-cols-3"
       options={PROVIDERS.map((provider) => ({
         value: provider.id,
         content: (
@@ -45,7 +68,13 @@ export function ProviderPicker({
             <span className="block font-semibold">{provider.name}</span>
             <span className={cn('mt-1 flex items-center gap-1.5 text-xs', detected[provider.id] ? 'text-status-ok' : 'text-muted-foreground')}>
               <span aria-hidden="true" className={cn('size-[7px] rounded-full', detected[provider.id] ? 'bg-status-ok' : 'bg-status-off')} />
-              {detected[provider.id] ? t('settingsUi.ai.detected') : t('settingsUi.ai.notDetected')}
+              {provider.id === 'gateway'
+                ? detected.gateway
+                  ? t('settingsUi.ai.keyReady')
+                  : t('settingsUi.ai.keyMissing')
+                : detected[provider.id]
+                  ? t('settingsUi.ai.detected')
+                  : t('settingsUi.ai.notDetected')}
             </span>
           </>
         ),
@@ -129,8 +158,8 @@ export function AiSection({
   profile,
   save,
   detected,
-  apiKeys: initialKeys,
-  voiceKeys: initialVoiceKeys,
+  apiKeys,
+  voiceKeys,
 }: {
   profile: ProfileRow
   save: (patch: ProfileUpdate) => Promise<void>
@@ -139,14 +168,6 @@ export function AiSection({
   voiceKeys: Record<VoiceKeyProvider, VoiceKey[]>
 }) {
   const { t } = useI18n()
-  const router = useRouter()
-  const [apiKeys, setKeyStatuses] = useState(initialKeys)
-  const [voiceKeys, setVoiceKeys] = useState(initialVoiceKeys)
-  // Other sections, like the matinal voice in Brief, read the keys from the loader.
-  function setApiKeys(next: ApiKeyStatus[]) {
-    setKeyStatuses(next)
-    void router.invalidate()
-  }
   const modelFor = (provider: ApiRankerProvider) => profile.rankerModels[provider] ?? defaultApiModel(provider)
   const rankerKey = profile.ranker === 'jev' || isApiRanker(profile.ranker) ? apiKeys.find((key) => key.provider === profile.ranker) : undefined
 
@@ -159,6 +180,7 @@ export function AiSection({
     <div className="space-y-5">
       <Section title={t('settingsUi.ai.provider')} description={t('settingsUi.ai.noKeys')}>
         <ProviderPicker value={profile.ai.provider} detected={detected} onChange={changeProvider} />
+        {profile.ai.provider === 'gateway' && <GatewayKey />}
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t('settingsUi.ai.fastModel')} hint={t('settingsUi.ai.fastHint')}>
             {({ id, describedBy }) => (
@@ -201,8 +223,7 @@ export function AiSection({
           <ApiKeyField
             key={rankerKey.provider}
             status={rankerKey}
-            onChange={setApiKeys}
-            model={rankerKey.provider === 'jev' ? null : modelFor(rankerKey.provider)}
+            model={rankerKey.provider === 'jev' || rankerKey.provider === 'gateway' ? null : modelFor(rankerKey.provider)}
           />
         )}
         {isApiRanker(profile.ranker) && (
@@ -233,15 +254,7 @@ export function AiSection({
 
       <Section title={t('matinal.keysTitle')} description={t('matinal.keysIntro')}>
         {VOICE_PROVIDERS.map((provider) => (
-          <VoiceKeys
-            key={provider}
-            provider={provider}
-            keys={voiceKeys[provider]}
-            onChange={({ statuses, ...lists }) => {
-              setVoiceKeys(lists)
-              setApiKeys(statuses)
-            }}
-          />
+          <VoiceKeys key={provider} provider={provider} keys={voiceKeys[provider]} />
         ))}
       </Section>
     </div>

@@ -39,7 +39,7 @@ export function refreshSummaries(): void {
       do {
         summarizeAgain = false
         const db = await getReadyDb()
-        await fillSummaryQueue(db, summarizerFor(await getProfile(db)))
+        await fillSummaryQueue(db, summarizerFor(db, await getProfile(db)))
       } while (summarizeAgain)
     } catch (error) {
       console.error('[summaries] could not fill the queue:', error)

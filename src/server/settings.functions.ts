@@ -8,7 +8,7 @@ import { itemEvents, itemSummaries, items, sessionPlans, sources } from '../db/s
 import { CATEGORY_IDS } from '../db/types.ts'
 import type { CategoryId } from '../db/types.ts'
 import { LOCALE_COOKIE, readLocale } from '../i18n/locale.functions.ts'
-import { getLanguageModel, isCliAvailable } from './ai/model.ts'
+import { gatewayModel, getLanguageModel, isCliAvailable } from './ai/model.ts'
 import { modelsFor } from './ai/models.ts'
 import { getReadyDb, isDemoMode } from './db.server.ts'
 import { getProfile } from './items.server.ts'
@@ -16,7 +16,8 @@ import { ingestionState, resortAfterTopicsChange, runIngestionNow } from './inge
 import { discoverSource } from './ingest/discover.ts'
 import { runIngestion } from './ingest/run.ts'
 import { buildOpml, parseOpml } from './opml.ts'
-import { apiKeyStatuses, voiceKeys } from './secrets/api-keys.server.ts'
+import { authConfig } from './auth/tokens.ts'
+import { apiKeyStatuses, getApiKey, voiceKeys } from './secrets/api-keys.server.ts'
 import {
   addSource,
   applyRetention,
@@ -40,21 +41,23 @@ const matinalCastSchema = z.object({
 
 export const getSettings = createServerFn({ method: 'GET' }).handler(async () => {
   const db = await getReadyDb()
-  const [profileRow, sourceList, claude, codex] = await Promise.all([
+  const [profileRow, sourceList, claude, codex, gatewayKey] = await Promise.all([
     ensureProfile(db, readLocale()),
     listSourcesWithStats(db, new Date()),
     isCliAvailable('claude-code'),
     isCliAvailable('codex'),
+    getApiKey('gateway'),
   ])
   return {
     profile: profileRow,
     sources: sourceList,
-    detected: { 'claude-code': claude, codex },
-    apiKeys: await apiKeyStatuses(db),
-    voiceKeys: { openai: await voiceKeys(db, 'openai'), google: await voiceKeys(db, 'google') },
+    detected: { 'claude-code': claude, codex, gateway: gatewayKey !== null },
+    apiKeys: apiKeyStatuses(),
+    voiceKeys: { openai: voiceKeys('openai'), google: voiceKeys('google') },
     ingestion: ingestionState(),
     databaseUrl: process.env.DATABASE_URL ?? 'file:data/octofeed.db',
     demo: isDemoMode(),
+    signInEnabled: authConfig() !== null,
   }
 })
 
@@ -75,7 +78,7 @@ export const saveProfile = createServerFn({ method: 'POST' })
         ranker: rankerSchema,
         rankerFallbackToRules: z.boolean(),
         rankerModels: z.partialRecord(z.enum(['anthropic', 'openai', 'google', 'mistral']), z.string().min(1).max(100)),
-        ai: z.object({ provider: z.enum(['claude-code', 'codex']), fastModel: z.string().min(1), briefModel: z.string().min(1) }),
+        ai: z.object({ provider: z.enum(['claude-code', 'codex', 'gateway']), fastModel: z.string().min(1), briefModel: z.string().min(1) }),
         x: z.object({ mode: z.enum(['rsshub', 'api', 'none']), rsshubUrl: z.string().optional(), lists: z.array(z.string()) }),
         scoreWeights: z.object({
           relevance: z.number().int().min(0).max(100),
@@ -196,12 +199,21 @@ export const exportJson = createServerFn({ method: 'GET' }).handler(async () => 
 })
 
 export const testAiConnection = createServerFn({ method: 'POST' })
-  .validator(z.object({ provider: z.enum(['claude-code', 'codex']), model: z.string().min(1) }))
+  .validator(z.object({ provider: z.enum(['claude-code', 'codex', 'gateway']), model: z.string().min(1) }))
   .handler(async ({ data }) => {
     if (isDemoMode()) return { ok: false as const, error: 'demo' }
     try {
+      // The Gateway is tested on its own, without the CLI fallback that would hide a bad key.
+      let model
+      if (data.provider === 'gateway') {
+        const apiKey = getApiKey('gateway')
+        if (!apiKey) return { ok: false as const, error: 'missing key' }
+        model = gatewayModel(apiKey, data.model)
+      } else {
+        model = getLanguageModel(data.provider, data.model)
+      }
       const { text } = await generateText({
-        model: getLanguageModel(data.provider, data.model),
+        model,
         prompt: 'Reply with the single word OK.',
         abortSignal: AbortSignal.timeout(90_000),
       })
@@ -212,5 +224,5 @@ export const testAiConnection = createServerFn({ method: 'POST' })
   })
 
 export const listAiModels = createServerFn({ method: 'GET' })
-  .validator(z.object({ provider: z.enum(['claude-code', 'codex']) }))
+  .validator(z.object({ provider: z.enum(['claude-code', 'codex', 'gateway']) }))
   .handler(({ data }) => modelsFor(data.provider))

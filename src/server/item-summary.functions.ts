@@ -25,7 +25,7 @@ export const summarizeItemNow = createServerFn({ method: 'POST' })
   .handler(async ({ data }): Promise<ItemView | null> => {
     if (isDemoMode()) return viewOf(data.itemId)
     const db = await getReadyDb()
-    await summarizeItems(db, [data.itemId], summarizerFor(await getProfile(db)), { retryFailed: true })
+    await summarizeItems(db, [data.itemId], summarizerFor(db, await getProfile(db)), { retryFailed: true })
     return viewOf(data.itemId)
   })
 

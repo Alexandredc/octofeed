@@ -64,6 +64,20 @@
       "when": 1796332557127,
       "tag": "0008_bored_vivisector",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796336588805,
+      "tag": "0009_tiny_komodo",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796337438138,
+      "tag": "0010_lucky_random",
+      "breakpoints": true
     }
   ]
 }

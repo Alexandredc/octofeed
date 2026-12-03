@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import type { SettingsData } from '@/server/settings.functions'
 import { AiSection } from './ai-section'
 import { GeneralSection } from './general-section'
+import { AccessSection } from './access-section'
 import { AboutSection, BriefSection, DataSection } from './other-sections'
 import { ScoreSection } from './score-section'
 import { SourcesSection } from './sources-section'
@@ -62,7 +63,12 @@ export function SettingsScreen({ data, section, theme }: { data: SettingsData; s
           {section === 'ai' && <AiSection profile={profile} save={save} detected={data.detected} apiKeys={data.apiKeys} voiceKeys={data.voiceKeys} />}
           {section === 'score' && <ScoreSection profile={profile} save={save} />}
           {section === 'brief' && <BriefSection profile={profile} save={save} apiKeys={data.apiKeys} />}
-          {section === 'data' && <DataSection profile={profile} save={save} databaseUrl={data.databaseUrl} />}
+          {section === 'data' && (
+            <div className="space-y-5">
+              <DataSection profile={profile} save={save} databaseUrl={data.databaseUrl} />
+              {data.signInEnabled && <AccessSection />}
+            </div>
+          )}
           {section === 'about' && <AboutSection />}
         </div>
       </div>

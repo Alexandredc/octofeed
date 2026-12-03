@@ -6,7 +6,7 @@ import type { Db } from '../../db/client.ts'
 import { profile } from '../../db/schema.ts'
 import type { ProfileRow, SourceRow } from '../../db/schema.ts'
 import { summarizeItem } from '../ai/analyze-item.ts'
-import { getLanguageModel } from '../ai/model.ts'
+import { resolveModel } from '../ai/model.ts'
 import { getApiKey } from '../secrets/api-keys.server.ts'
 import type { Fetcher } from './discover.ts'
 import { fillSummaryQueue } from './summaries.ts'
@@ -34,22 +34,23 @@ export interface IngestReport {
 }
 
 /** The fast CLI model of the settings, for the fallback sort and the summaries. */
-function fastModel(profileRow: ProfileRow | undefined) {
-  return getLanguageModel(profileRow?.ai.provider ?? 'claude-code', profileRow?.ai.fastModel ?? 'haiku')
+function fastModel(db: Db, profileRow: ProfileRow | undefined) {
+  return resolveModel(db, profileRow?.ai, 'fast')
 }
 
 /** Jev when a key is saved or in `.env`, the AI CLI otherwise. */
 export async function triageFor(db: Db, profileRow: ProfileRow | undefined): Promise<{ jev: Triage | null; cli: Triage }> {
-  const apiKey = await getApiKey(db, 'jev')
+  const apiKey = getApiKey('jev')
   return {
     jev: apiKey ? jevTriage(new TypeSafeClient({ apiKey, defaultModel: 'jev-latest' })) : null,
-    cli: cliTriage(fastModel(profileRow)),
+    cli: cliTriage(await fastModel(db, profileRow)),
   }
 }
 
-export function summarizerFor(profileRow: ProfileRow | undefined): Summarize {
-  const model = fastModel(profileRow)
-  return (input) => summarizeItem(model, input)
+/** The model is resolved on the first summary, so a pass with nothing to summarise asks for nothing. */
+export function summarizerFor(db: Db, profileRow: ProfileRow | undefined): Summarize {
+  let model: ReturnType<typeof fastModel> | undefined
+  return async (input) => summarizeItem(await (model ??= fastModel(db, profileRow)), input)
 }
 
 export async function runIngestion(db: Db, options: IngestOptions = {}): Promise<IngestReport> {
@@ -61,7 +62,7 @@ export async function runIngestion(db: Db, options: IngestOptions = {}): Promise
   const results = await syncSources(db, list, { fetcher: options.fetcher ?? fetch, rsshubUrl, now })
 
   const analyzed = await triagePending(db, options.triage ?? (await triageFor(db, profileRow)))
-  await fillSummaryQueue(db, options.summarize ?? summarizerFor(profileRow), now).catch((error: unknown) =>
+  await fillSummaryQueue(db, options.summarize ?? summarizerFor(db, profileRow), now).catch((error: unknown) =>
     console.error('[summaries] could not fill the queue:', error),
   )
 

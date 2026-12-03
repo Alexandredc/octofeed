@@ -3,7 +3,7 @@ import { getReadyDb, isDemoMode } from '../db.server.ts'
 import type { Locale } from '../../db/types.ts'
 import { translate } from '../../i18n/messages.ts'
 import { resolveCast } from '../../lib/matinal-cast.ts'
-import { getLanguageModel } from '../ai/model.ts'
+import { resolveModel } from '../ai/model.ts'
 import { summarizerFor } from '../ingest/run.ts'
 import { summarizeItems } from '../ingest/summaries.ts'
 import { getProfile } from '../items.server.ts'
@@ -76,7 +76,7 @@ async function buildMatinal(uiLocale: Locale): Promise<string> {
       const missing = session.items.filter((item) => !item.summarized).map((item) => item.id)
       // The script tells the summaries: items further down the queue are summarised now.
       if (missing.length && !demo) {
-        await summarizeItems(db, missing, summarizerFor(profileRow), { retryFailed: true })
+        await summarizeItems(db, missing, summarizerFor(db, profileRow), { retryFailed: true })
         session = await getOrCreateSession(db, sessionOptions)
       }
       const unread = session.items.filter((item) => item.action === null)
@@ -95,9 +95,9 @@ async function buildMatinal(uiLocale: Locale): Promise<string> {
     },
     writeScript: demo
       ? null
-      : (items, scriptCast) =>
+      : async (items, scriptCast) =>
           writeMatinalScript(
-            getLanguageModel(profileRow?.ai.provider ?? 'claude-code', profileRow?.ai.briefModel ?? 'sonnet'),
+            await resolveModel(db, profileRow?.ai, 'brief'),
             items,
             {
               locale,
@@ -108,7 +108,7 @@ async function buildMatinal(uiLocale: Locale): Promise<string> {
           ),
     speaker: async () => {
       if (voice === 'system') return systemSpeaker(locale)
-      const keys = await voiceKeySecrets(db, voice)
+      const keys = voiceKeySecrets(voice)
       if (keys.length === 0) throw new MatinalError('no-key', `No ${voice} API key`)
       return apiSpeaker(voice, keys, locale, cast?.host.id, (from, to) =>
         console.warn(`[matinal] ${voice} key ${from + 1} is out of quota, trying key ${to + 1} of ${keys.length}`),

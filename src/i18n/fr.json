@@ -420,7 +420,9 @@
     "savedToast": "Sauvegardé. Retrouve-le dans l’onglet « Sauvegardés ».",
     "saveError": "La sauvegarde a échoué.",
     "savedEmpty": "Aucun contenu sauvegardé. Garde un article ou un post X avec le marque-page d’une ligne, ou la touche s.",
-    "unsavedToast": "Retiré des sauvegardes."
+    "unsavedToast": "Retiré des sauvegardes.",
+    "swipedRead": "Marqué comme lu.",
+    "swipedUnread": "Marqué comme non lu."
   },
   "settingsUi": {
     "nav": "Rubriques des réglages",
@@ -540,7 +542,7 @@
       "testing": "Test…",
       "testOk": "Connexion OK",
       "testFailed": "Échec : {error}",
-      "noKeys": "Aucune clé d’API : l’app utilise le CLI déjà connecté sur ta machine.",
+      "noKeys": "Les CLI utilisent le compte déjà connecté sur ta machine. Le Gateway Vercel passe par une clé d’API et marche aussi une fois Octofeed hébergé.",
       "jevKey": "Clé Jev",
       "jevOk": "TYPESAFE_API_KEY est définie.",
       "jevMissing": "TYPESAFE_API_KEY manque dans .env : le classement passera par les règles fixes.",
@@ -549,7 +551,10 @@
       "rankerModel": "Modèle de classement",
       "rankerKeyOk": "Clé {name} : prête (…{hint}).",
       "rankerKeyMissing": "Ajoute ta clé {name} dans « Clés API » ci-dessous, sinon le classement passera par les règles fixes.",
-      "rankerEngine": "Moteur de classement"
+      "rankerEngine": "Moteur de classement",
+      "keyReady": "clé enregistrée",
+      "keyMissing": "clé à ajouter",
+      "gatewayFallback": "Sur ce Mac, si la clé manque ou si un appel échoue (crédit épuisé, quota), le CLI d’IA installé prend le relais."
     },
     "score": {
       "weights": "Poids des critères",
@@ -590,9 +595,9 @@
     "about": {
       "version": "Version",
       "license": "Licence",
-      "licenseValue": "[À DÉFINIR]",
+      "licenseValue": "MIT",
       "source": "Code source",
-      "description": "Octofeed fait ta veille tech du matin, en local."
+      "description": "Octofeed fait ta veille tech du matin. Projet open source, sous licence MIT."
     },
     "rsshub": {
       "title": "Lancer RSSHub depuis Octofeed",
@@ -643,35 +648,22 @@
       "hideForm": "Masquer"
     },
     "apiKeys": {
-      "title": "Clés API",
-      "description": "Pour les moteurs de classement en ligne. Les clés sont chiffrées dans ta base locale et ne quittent jamais ta machine, sauf vers le service concerné.",
       "names": {
         "jev": "Jev (TypeSafe AI)",
         "anthropic": "Claude (Anthropic)",
         "openai": "OpenAI",
         "google": "Gemini (Google)",
-        "mistral": "Mistral"
+        "mistral": "Mistral",
+        "gateway": "Vercel AI Gateway"
       },
-      "saved": "Enregistrée · …{hint}",
-      "fromEnv": "Lue dans .env · …{hint}",
-      "missing": "Aucune clé",
-      "inputLabel": "Clé {name}",
-      "placeholder": "Colle ta clé ici",
-      "save": "Enregistrer",
-      "replace": "Remplacer",
-      "remove": "Supprimer",
-      "removeConfirm": "Supprimer la clé {name} enregistrée dans l’app ?",
       "test": "Tester",
-      "testing": "Test…",
       "testOk": "La clé fonctionne avec {model}.",
       "testFailed": "Échec : {error}",
       "getKey": "Obtenir une clé",
-      "error": "La clé n’a pas pu être enregistrée.",
-      "tooShort": "Cette clé semble incomplète.",
       "fieldLabel": "Clé API {name}",
-      "missingHint": "Colle ta clé pour activer ce moteur. Elle est chiffrée dans ta base locale.",
-      "cancel": "Annuler",
-      "keepsCurrent": "La clé actuelle (…{hint}) reste active tant que tu n’en enregistres pas une autre."
+      "fromEnv": "Définie · …{hint} ·",
+      "missingEnv": "Manquante ·",
+      "envHint": "Ajoute {name} à .env sur ton Mac (ou aux variables du projet Vercel), puis redémarre Octofeed."
     },
     "voiceKeys": {
       "title": "Clés {name}",
@@ -679,15 +671,10 @@
       "defaultName": "Clé {n}",
       "first": "Utilisée en premier",
       "backup": "Secours {n}",
-      "addBackup": "Ajouter une clé de secours",
-      "add": "Ajouter",
-      "nameLabel": "Nom de la clé",
-      "keyLabel": "Clé API",
-      "rename": "Renommer {name}",
-      "remove": "Supprimer {name}",
-      "removeConfirm": "Supprimer la clé « {name} » ? Si c’est la première, la suivante prend sa place.",
       "fallbackHint": "Quand le quota d’une clé est atteint, la matinale passe à la suivante, dans cet ordre.",
-      "googleProjects": "Chez Google, le quota est compté par projet : crée chaque clé dans un projet différent, sinon elles s’épuisent ensemble."
+      "googleProjects": "Chez Google, le quota est compté par projet : crée chaque clé dans un projet différent, sinon elles s’épuisent ensemble.",
+      "none": "Aucune clé pour l’instant.",
+      "envHint": "La clé principale vient de {main}, les clés de secours de {backups}, au format Nom=clé,Autre=clé."
     }
   },
   "onboarding": {
@@ -896,7 +883,7 @@
     },
     "voiceNeedsKey": "Cette voix n’a plus de clé d’API : ajoute-la dans Réglages › IA, ou choisis la voix du Mac.",
     "keysTitle": "Voix de la matinale",
-    "keysIntro": "Pour une voix plus naturelle que celle du Mac, ajoute une clé OpenAI ou Gemini, puis choisis la voix dans Réglages › Brief. Seul le texte du script est envoyé au service.",
+    "keysIntro": "Pour une voix plus naturelle que celle du Mac, ajoute une clé OpenAI ou Gemini dans .env, puis choisis la voix dans Réglages › Brief. Seul le texte du script est envoyé au service.",
     "moreVoices": "Ajoute une clé OpenAI ou Gemini dans Réglages › IA pour d’autres voix.",
     "closePanel": "Fermer le panneau",
     "stop": "Arrêter la matinale",
@@ -1010,5 +997,45 @@
       "save": "garder pour plus tard",
       "open": "ouvrir l’original"
     }
+  },
+  "auth": {
+    "title": "Connexion",
+    "intro": "Octofeed est privé. Connecte-toi avec ta passkey.",
+    "signIn": "Se connecter avec ma passkey",
+    "waiting": "En attente de ta passkey…",
+    "setupTitle": "Crée ta passkey",
+    "setupIntro": "Première visite : la passkey que tu crées maintenant sera la seule à pouvoir ouvrir Octofeed.",
+    "setupCode": "Code d’installation",
+    "setupCodeHint": "La valeur de OCTOFEED_SETUP_CODE dans les variables du projet Vercel.",
+    "create": "Créer ma passkey",
+    "cancelled": "Connexion annulée. Réessaie quand tu veux.",
+    "wrongCode": "Ce code d’installation n’est pas le bon.",
+    "unknownPasskey": "Cette passkey n’est pas enregistrée pour Octofeed.",
+    "failed": "La connexion a échoué. Réessaie.",
+    "signOut": "Se déconnecter",
+    "addPasskey": "Ajouter une passkey",
+    "passkeyAdded": "Passkey ajoutée.",
+    "accessTitle": "Accès",
+    "accessIntro": "Octofeed est protégé par ta passkey. Ajoute-en une autre pour un nouvel appareil hors de ton trousseau."
+  },
+  "xRelay": {
+    "label": "Relais X",
+    "title": "Relais X",
+    "updated": "Dernière mise à jour {when}.",
+    "never": "Jamais mis à jour.",
+    "summary": {
+      "fresh": "X est à jour.",
+      "stale": "X date un peu.",
+      "old": "X n’est plus à jour."
+    },
+    "here": {
+      "ok": "Ce navigateur relaie X depuis ton Mac, toutes les 5 minutes tant que la page est ouverte.",
+      "unreachable": "Ce navigateur n’arrive pas à joindre RSSHub sur ce Mac. Lance la commande ci-dessous, puis réessaie.",
+      "phone": "Sur téléphone, X arrive par ton Mac : garde Octofeed ouvert dans Chrome ou Firefox sur le Mac.",
+      "unknown": "Vérification du relais sur ce navigateur…"
+    },
+    "how": "Vercel ne peut pas lire X : ton Mac le récupère avec RSSHub et l’envoie ici, tant qu’Octofeed y est ouvert.",
+    "relayNow": "Relancer maintenant",
+    "relaying": "Relais en cours…"
   }
 }

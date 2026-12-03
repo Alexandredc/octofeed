@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
 import { readLocale } from '../i18n/locale.functions.ts'
-import { getReadyDb, isDemoMode } from './db.server.ts'
+import { isDemoMode } from './db.server.ts'
 import { matinalRunning, startMatinal, todayMatinal } from './matinal/run.server.ts'
 import { translate } from '../i18n/messages.ts'
 import { castVoice } from '../lib/matinal-cast.ts'
@@ -34,7 +34,7 @@ export const previewVoice = createServerFn({ method: 'POST' })
     const key = `${data.provider}:${voice.id}:${locale}`
     const cached = previews.get(key)
     if (cached) return cached
-    const keys = await voiceKeySecrets(await getReadyDb(), data.provider)
+    const keys = voiceKeySecrets(data.provider)
     if (keys.length === 0) throw new Error('No API key for this voice')
     const audio = await apiSpeaker(data.provider, keys, locale, voice.id)(translate(locale, 'matinal.previewText', { name: voice.name }))
     const preview = { audio: Buffer.from(audio.data).toString('base64'), mimeType: audio.mimeType }

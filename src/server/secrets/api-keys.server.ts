@@ -1,199 +1,89 @@
-// API keys typed in the settings, encrypted at rest with a key that stays on this machine.
-import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto'
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-
-import { and, asc, desc, eq } from 'drizzle-orm'
-
-import type { Db } from '../../db/client.ts'
-import { DEFAULT_DATABASE_URL } from '../../db/client.ts'
-import { apiKeys, backupApiKeys } from '../../db/schema.ts'
+// API keys come from the environment only: `.env` on the Mac, the project's variables on Vercel.
+// The settings show whether each one is set, never the key itself.
 import type { ApiKeyProvider, VoiceKeyProvider } from '../../db/types.ts'
 
-export const API_KEY_PROVIDERS: ApiKeyProvider[] = ['jev', 'anthropic', 'openai', 'google', 'mistral']
+type Env = Record<string, string | undefined>
 
-/** Environment variables still honoured, for keys kept in `.env`. */
+export const API_KEY_PROVIDERS: ApiKeyProvider[] = ['jev', 'gateway', 'anthropic', 'openai', 'google', 'mistral']
+
 export const API_KEY_ENV: Record<ApiKeyProvider, string> = {
   jev: 'TYPESAFE_API_KEY',
+  gateway: 'AI_GATEWAY_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY',
   openai: 'OPENAI_API_KEY',
   google: 'GOOGLE_GENERATIVE_AI_API_KEY',
   mistral: 'MISTRAL_API_KEY',
 }
 
-/**
- * 32-byte key from `OCTOFEED_SECRET_KEY` (base64), or a file created next to the local database.
- * Hosting later (Turso) needs the environment variable, since there is no local file there.
- */
-export function loadSecretKey(env: NodeJS.ProcessEnv = process.env): Buffer {
-  if (env.OCTOFEED_SECRET_KEY) {
-    const key = Buffer.from(env.OCTOFEED_SECRET_KEY, 'base64')
-    if (key.length !== 32) throw new Error('OCTOFEED_SECRET_KEY must be 32 bytes, base64-encoded')
-    return key
-  }
-  const url = env.DATABASE_URL ?? DEFAULT_DATABASE_URL
-  const folder = url.startsWith('file:') ? dirname(resolve(url.slice('file:'.length))) : resolve('data')
-  const file = resolve(folder, '.secret-key')
-  if (!existsSync(file)) {
-    mkdirSync(folder, { recursive: true })
-    writeFileSync(file, randomBytes(32).toString('base64'), { mode: 0o600 })
-  }
-  chmodSync(file, 0o600)
-  return Buffer.from(readFileSync(file, 'utf8').trim(), 'base64')
-}
-
-export function encryptSecret(plain: string, key: Buffer): string {
-  const iv = randomBytes(12)
-  const cipher = createCipheriv('aes-256-gcm', key, iv)
-  const data = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()])
-  return Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64')
-}
-
-export function decryptSecret(sealed: string, key: Buffer): string {
-  const raw = Buffer.from(sealed, 'base64')
-  const decipher = createDecipheriv('aes-256-gcm', key, raw.subarray(0, 12))
-  decipher.setAuthTag(raw.subarray(12, 28))
-  return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString('utf8')
+/** Backup keys of a speech API, tried in order once the main key hits its quota: `Name=key,Other=key`. */
+export const VOICE_BACKUP_ENV: Record<VoiceKeyProvider, string> = {
+  openai: 'OPENAI_VOICE_BACKUP_KEYS',
+  google: 'GOOGLE_VOICE_BACKUP_KEYS',
 }
 
 export interface ApiKeyStatus {
   provider: ApiKeyProvider
-  /** Where the key comes from: saved in the app, the environment, or nowhere. */
-  source: 'app' | 'env' | null
+  /** The variable the key is read from. */
+  envVar: string
+  set: boolean
+  /** Last four characters, to tell keys apart. */
   hint: string | null
 }
 
-export async function saveApiKey(db: Db, provider: ApiKeyProvider, value: string, key: Buffer = loadSecretKey()): Promise<void> {
-  const trimmed = value.trim()
-  const row = { provider, secret: encryptSecret(trimmed, key), hint: trimmed.slice(-4), updatedAt: new Date().toISOString() }
-  await db.insert(apiKeys).values(row).onConflictDoUpdate({ target: apiKeys.provider, set: row })
+const clean = (value: string | undefined) => value?.trim() || null
+
+export function getApiKey(provider: ApiKeyProvider, env: Env = process.env): string | null {
+  return clean(env[API_KEY_ENV[provider]])
 }
 
-export async function deleteApiKey(db: Db, provider: ApiKeyProvider): Promise<void> {
-  await db.delete(apiKeys).where(eq(apiKeys.provider, provider))
-}
-
-/** The key to use: the one saved in the app first, then the environment. */
-export async function getApiKey(
-  db: Db,
-  provider: ApiKeyProvider,
-  env: NodeJS.ProcessEnv = process.env,
-  loadKey: () => Buffer = loadSecretKey,
-): Promise<string | null> {
-  const [row] = await db.select().from(apiKeys).where(eq(apiKeys.provider, provider))
-  if (row) return decryptSecret(row.secret, loadKey())
-  return env[API_KEY_ENV[provider]] || null
-}
-
-export async function apiKeyStatuses(db: Db, env: NodeJS.ProcessEnv = process.env): Promise<ApiKeyStatus[]> {
-  const rows = await db.select({ provider: apiKeys.provider, hint: apiKeys.hint }).from(apiKeys)
+export function apiKeyStatuses(env: Env = process.env): ApiKeyStatus[] {
   return API_KEY_PROVIDERS.map((provider) => {
-    const saved = rows.find((row) => row.provider === provider)
-    if (saved) return { provider, source: 'app', hint: saved.hint }
-    const fromEnv = env[API_KEY_ENV[provider]]
-    return { provider, source: fromEnv ? 'env' : null, hint: fromEnv ? fromEnv.slice(-4) : null }
+    const value = getApiKey(provider, env)
+    return { provider, envVar: API_KEY_ENV[provider], set: value !== null, hint: value ? value.slice(-4) : null }
   })
 }
 
 /** One key of a speech API, as the settings list it: never the key itself. */
 export interface VoiceKey {
-  /** `main` for the provider's key in api_keys (also used by the ranking), else the backup's id. */
+  /** `main` for the provider's own variable, `backup-<n>` for the backups. */
   id: string
   label: string | null
   hint: string
-  source: 'app' | 'env'
+  envVar: string
 }
 
-/** The keys of a speech API in the order the matinal tries them: the main key, then the backups by age. */
-export async function voiceKeys(db: Db, provider: VoiceKeyProvider, env: NodeJS.ProcessEnv = process.env): Promise<VoiceKey[]> {
-  const [main] = await db.select().from(apiKeys).where(eq(apiKeys.provider, provider))
-  const fromEnv = env[API_KEY_ENV[provider]]
-  const first: VoiceKey[] = main
-    ? [{ id: 'main', label: main.label, hint: main.hint, source: 'app' }]
-    : fromEnv
-      ? [{ id: 'main', label: null, hint: fromEnv.slice(-4), source: 'env' }]
-      : []
-  const backups = await db
-    .select({ id: backupApiKeys.id, label: backupApiKeys.label, hint: backupApiKeys.hint })
-    .from(backupApiKeys)
-    .where(eq(backupApiKeys.provider, provider))
-    .orderBy(asc(backupApiKeys.createdAt), asc(backupApiKeys.id))
-  return [...first, ...backups.map((backup) => ({ ...backup, source: 'app' as const }))]
+/** `Perso=sk-1,Pro=sk-2` → named keys, in that order; an entry without `=` is a key without a name. */
+export function parseBackupKeys(value: string | undefined): { label: string | null; secret: string }[] {
+  if (!value) return []
+  return value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      const at = entry.indexOf('=')
+      return at > 0 ? { label: entry.slice(0, at).trim(), secret: entry.slice(at + 1).trim() } : { label: null, secret: entry }
+    })
+    .filter((entry) => entry.secret)
+}
+
+function voiceEntries(provider: VoiceKeyProvider, env: Env) {
+  const main = getApiKey(provider, env)
+  return [
+    ...(main ? [{ id: 'main', label: null, secret: main, envVar: API_KEY_ENV[provider] }] : []),
+    ...parseBackupKeys(env[VOICE_BACKUP_ENV[provider]]).map((backup, index) => ({
+      id: `backup-${index + 1}`,
+      ...backup,
+      envVar: VOICE_BACKUP_ENV[provider],
+    })),
+  ]
+}
+
+/** The keys of a speech API in the order the matinal tries them: the main key, then the backups. */
+export function voiceKeys(provider: VoiceKeyProvider, env: Env = process.env): VoiceKey[] {
+  return voiceEntries(provider, env).map(({ secret, ...entry }) => ({ ...entry, hint: secret.slice(-4) }))
 }
 
 /** The secrets behind `voiceKeys`, in the same order. */
-export async function voiceKeySecrets(
-  db: Db,
-  provider: VoiceKeyProvider,
-  env: NodeJS.ProcessEnv = process.env,
-  loadKey: () => Buffer = loadSecretKey,
-): Promise<string[]> {
-  const main = await getApiKey(db, provider, env, loadKey)
-  const backups = await db
-    .select({ secret: backupApiKeys.secret })
-    .from(backupApiKeys)
-    .where(eq(backupApiKeys.provider, provider))
-    .orderBy(asc(backupApiKeys.createdAt), asc(backupApiKeys.id))
-  const secret = backups.length ? loadKey() : null
-  return [...(main ? [main] : []), ...backups.map((backup) => decryptSecret(backup.secret, secret!))]
-}
-
-/** Adds a named key: the main one when the provider has none yet, a backup otherwise. */
-export async function addVoiceKey(
-  db: Db,
-  provider: VoiceKeyProvider,
-  label: string,
-  value: string,
-  env: NodeJS.ProcessEnv = process.env,
-  key: Buffer = loadSecretKey(),
-): Promise<void> {
-  const trimmed = value.trim()
-  const hasMain = (await voiceKeys(db, provider, env)).some((entry) => entry.id === 'main')
-  if (!hasMain) {
-    await saveApiKey(db, provider, trimmed, key)
-    await db.update(apiKeys).set({ label: label.trim() || null }).where(eq(apiKeys.provider, provider))
-    return
-  }
-  // The order of use follows creation: two keys added within the same millisecond still get distinct times.
-  const [last] = await db
-    .select({ createdAt: backupApiKeys.createdAt })
-    .from(backupApiKeys)
-    .where(eq(backupApiKeys.provider, provider))
-    .orderBy(desc(backupApiKeys.createdAt))
-    .limit(1)
-  const createdAt = new Date(Math.max(Date.now(), last ? Date.parse(last.createdAt) + 1 : 0)).toISOString()
-  await db.insert(backupApiKeys).values({
-    id: randomUUID(),
-    provider,
-    label: label.trim(),
-    secret: encryptSecret(trimmed, key),
-    hint: trimmed.slice(-4),
-    createdAt,
-  })
-}
-
-export async function renameVoiceKey(db: Db, provider: VoiceKeyProvider, id: string, label: string): Promise<void> {
-  if (id === 'main') {
-    await db.update(apiKeys).set({ label: label.trim() || null }).where(eq(apiKeys.provider, provider))
-    return
-  }
-  await db.update(backupApiKeys).set({ label: label.trim() }).where(and(eq(backupApiKeys.provider, provider), eq(backupApiKeys.id, id)))
-}
-
-/** Removing the main key promotes the oldest backup, so the matinal keeps a key to start with. */
-export async function removeVoiceKey(db: Db, provider: VoiceKeyProvider, id: string): Promise<void> {
-  if (id !== 'main') {
-    await db.delete(backupApiKeys).where(and(eq(backupApiKeys.provider, provider), eq(backupApiKeys.id, id)))
-    return
-  }
-  await deleteApiKey(db, provider)
-  const [next] = await db
-    .select()
-    .from(backupApiKeys)
-    .where(eq(backupApiKeys.provider, provider))
-    .orderBy(asc(backupApiKeys.createdAt), asc(backupApiKeys.id))
-    .limit(1)
-  if (!next) return
-  await db.insert(apiKeys).values({ provider, secret: next.secret, hint: next.hint, label: next.label, updatedAt: new Date().toISOString() })
-  await db.delete(backupApiKeys).where(eq(backupApiKeys.id, next.id))
+export function voiceKeySecrets(provider: VoiceKeyProvider, env: Env = process.env): string[] {
+  return voiceEntries(provider, env).map((entry) => entry.secret)
 }

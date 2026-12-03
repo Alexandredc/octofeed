@@ -11,11 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ListRouteImport } from './routes/list'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as SessionRouteImport } from './routes/session'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as ApiSchedulerRouteImport } from './routes/api/scheduler'
+import { Route as ApiCronDailyRouteImport } from './routes/api/cron/daily'
 import { Route as ApiMatinalIdChapterRouteImport } from './routes/api/matinal.$id.$chapter'
 
 const IndexRoute = IndexRouteImport.update({
@@ -26,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const ListRoute = ListRouteImport.update({
   id: '/list',
   path: '/list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -53,6 +60,11 @@ const ApiSchedulerRoute = ApiSchedulerRouteImport.update({
   path: '/api/scheduler',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronDailyRoute = ApiCronDailyRouteImport.update({
+  id: '/api/cron/daily',
+  path: '/api/cron/daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMatinalIdChapterRoute = ApiMatinalIdChapterRouteImport.update({
   id: '/api/matinal/$id/$chapter',
   path: '/api/matinal/$id/$chapter',
@@ -62,32 +74,38 @@ const ApiMatinalIdChapterRoute = ApiMatinalIdChapterRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/list': typeof ListRoute
+  '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/session': typeof SessionRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
   '/api/scheduler': typeof ApiSchedulerRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/list': typeof ListRoute
+  '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/session': typeof SessionRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
   '/api/scheduler': typeof ApiSchedulerRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/list': typeof ListRoute
+  '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/session': typeof SessionRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
   '/api/scheduler': typeof ApiSchedulerRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/matinal/$id/$chapter': typeof ApiMatinalIdChapterRoute
 }
 export interface FileRouteTypes {
@@ -95,42 +113,50 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/list'
+    | '/login'
     | '/onboarding'
     | '/session'
     | '/settings'
     | '/stats'
     | '/api/scheduler'
+    | '/api/cron/daily'
     | '/api/matinal/$id/$chapter'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/list'
+    | '/login'
     | '/onboarding'
     | '/session'
     | '/settings'
     | '/stats'
     | '/api/scheduler'
+    | '/api/cron/daily'
     | '/api/matinal/$id/$chapter'
   id:
     | '__root__'
     | '/'
     | '/list'
+    | '/login'
     | '/onboarding'
     | '/session'
     | '/settings'
     | '/stats'
     | '/api/scheduler'
+    | '/api/cron/daily'
     | '/api/matinal/$id/$chapter'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ListRoute: typeof ListRoute
+  LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   SessionRoute: typeof SessionRoute
   SettingsRoute: typeof SettingsRoute
   StatsRoute: typeof StatsRoute
   ApiSchedulerRoute: typeof ApiSchedulerRoute
+  ApiCronDailyRoute: typeof ApiCronDailyRoute
   ApiMatinalIdChapterRoute: typeof ApiMatinalIdChapterRoute
 }
 
@@ -148,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/list'
       fullPath: '/list'
       preLoaderRoute: typeof ListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -185,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSchedulerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/daily': {
+      id: '/api/cron/daily'
+      path: '/api/cron/daily'
+      fullPath: '/api/cron/daily'
+      preLoaderRoute: typeof ApiCronDailyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/matinal/$id/$chapter': {
       id: '/api/matinal/$id/$chapter'
       path: '/api/matinal/$id/$chapter'
@@ -198,11 +238,13 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ListRoute: ListRoute,
+  LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   SessionRoute: SessionRoute,
   SettingsRoute: SettingsRoute,
   StatsRoute: StatsRoute,
   ApiSchedulerRoute: ApiSchedulerRoute,
+  ApiCronDailyRoute: ApiCronDailyRoute,
   ApiMatinalIdChapterRoute: ApiMatinalIdChapterRoute,
 }
 export const routeTree = rootRouteImport
@@ -210,10 +252,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

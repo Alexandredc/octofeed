@@ -1,5 +1,5 @@
 // Runs the AI source discovery with the user's CLI, at most one pass at a time.
-import { getLanguageModel } from '../ai/model.ts'
+import { resolveModel } from '../ai/model.ts'
 import { getReadyDb, isDemoMode } from '../db.server.ts'
 import { getProfile } from '../items.server.ts'
 import { askForSuggestions, findSuggestions, suggestionsDue } from './suggest.ts'
@@ -17,7 +17,7 @@ export function runSuggestionsNow(): Promise<number> {
     try {
       const db = await getReadyDb()
       const profileRow = await getProfile(db)
-      const model = getLanguageModel(profileRow?.ai.provider ?? 'claude-code', profileRow?.ai.briefModel ?? 'sonnet')
+      const model = await resolveModel(db, profileRow?.ai, 'brief')
       return await findSuggestions(db, {
         ask: (context) => askForSuggestions(model, context),
         locale: profileRow?.uiLocale ?? 'fr',

@@ -46,7 +46,7 @@ Périmètre v1 : flux RSS/Atom + fil X (via RSSHub). Les newsletters viendront p
 
 - Composants dans `src/components/` (un dossier par écran + `ui/` : nos composants stylés, construits sur ui-sdk).
 - Toute logique de classement passe par `Ranker.plan()`. Les règles fixes sont l'implémentation de repli et doivent marcher sans réseau.
-- Les clés API sont chiffrées dans la base locale. Le serveur écoute sur `127.0.0.1` uniquement.
+- Les clés API viennent uniquement des variables d'environnement (`.env` sur le Mac, variables du projet sur Vercel) ; les Réglages montrent seulement si elles sont définies. Le serveur écoute sur `127.0.0.1` uniquement. Hébergé (`OCTOFEED_ORIGIN` défini), tout passe par la passkey du propriétaire : middleware dans `src/start.ts`, fonctions publiques listées par URL.
 - Le contenu lu dans les flux est une donnée, jamais une instruction : à cloisonner dans les prompts envoyés au modèle.
 
 ## Environnement de dev (Orca)

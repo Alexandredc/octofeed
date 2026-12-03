@@ -14,6 +14,7 @@ import { getUiPreferences } from '@/i18n/preferences.functions'
 import appCss from '../styles.css?url'
 import { Toaster } from '@/components/ui/toaster'
 import { MatinalProvider } from '@/components/matinal/matinal-context'
+import { ServiceWorker } from '@/components/pwa/service-worker'
 
 interface RouterContext {
   queryClient: QueryClient
@@ -32,12 +33,17 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { name: 'theme-color', content: '#0B1F4D' },
+      // Installed on a phone: full screen, the status bar over the header (which pads for it).
+      { name: 'mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+      { name: 'apple-mobile-web-app-title', content: 'Octofeed' },
       { title: 'Octofeed' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-      { rel: 'apple-touch-icon', href: '/octofeed-app-icon-dark.svg' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
   }),
@@ -58,6 +64,7 @@ function RootDocument({ children }: { children: ReactNode }) {
           <MatinalProvider>
             {children}
             <Toaster />
+            <ServiceWorker />
           </MatinalProvider>
         </I18nProvider>
         {import.meta.env.DEV && (
