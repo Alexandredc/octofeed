@@ -33,6 +33,18 @@ describe('StatsScreen', () => {
     expect(screen.getByRole('table', { name: 'Nombre d’actions par heure et par jour' })).toBeInTheDocument()
   })
 
+  it('labels each day with a session with its minutes, and only the busiest day over 90 days', async () => {
+    const { unmount } = renderInApp(<StatsScreen stats={stats} />, { path: '/stats' })
+    await screen.findByText('5 / 7 j')
+    expect(screen.getAllByTestId('minutes-label').map((label) => label.textContent)).toEqual(['25', '25', '25'])
+    unmount()
+
+    const minutesPerDay = Array.from({ length: 90 }, (_, index) => ({ date: new Date(Date.UTC(2026, 8, 1 + index)).toISOString().slice(0, 10), minutes: index % 3 ? 10 + index : null }))
+    renderInApp(<StatsScreen stats={{ ...stats, days: 90, minutesPerDay }} />, { path: '/stats' })
+    await screen.findByText('5 / 90 j')
+    expect(screen.getAllByTestId('minutes-label').map((label) => label.textContent)).toEqual(['99'])
+  })
+
   it('explains when there is no session yet', async () => {
     renderInApp(<StatsScreen stats={{ ...stats, kpis: { ...stats.kpis, sessionsCompleted: 0 }, insights: [] }} />, { path: '/stats' })
     expect(await screen.findByText('Pas encore de session terminée sur cette période.')).toBeInTheDocument()

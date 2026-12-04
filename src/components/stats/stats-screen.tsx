@@ -37,6 +37,21 @@ function Kpi({ label, value, note }: { label: string; value: string; note: strin
   )
 }
 
+/**
+ * Which bars carry their value above them: every day with a session on 7 days, on 30 days too
+ * but not on phones where the bars are too narrow, and only the busiest day on 90 days.
+ */
+function dataLabel(day: StatsView['minutesPerDay'][number], index: number, stats: StatsView): 'all' | 'wide' | 'none' {
+  if (day.minutes === null) return 'none'
+  if (stats.days <= 7) return 'all'
+  if (stats.days <= 30) return 'wide'
+  const peak = stats.minutesPerDay.reduce(
+    (best, other, otherIndex) => ((other.minutes ?? -1) > (stats.minutesPerDay[best]?.minutes ?? -1) ? otherIndex : best),
+    0,
+  )
+  return index === peak ? 'all' : 'none'
+}
+
 function MinutesChart({ stats }: { stats: StatsView }) {
   const { t, locale } = useI18n()
   const budget = stats.kpis.chosenMinutes
@@ -44,7 +59,7 @@ function MinutesChart({ stats }: { stats: StatsView }) {
   const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
   return (
     <figure>
-      <div className="relative h-40" role="img" aria-label={t('statsUi.chartMinutes', { days: stats.days })}>
+      <div className="relative mt-4 h-40" role="img" aria-label={t('statsUi.chartMinutes', { days: stats.days })}>
         <div
           aria-hidden="true"
           className="absolute inset-x-0 border-t border-dashed border-muted-foreground/50"
@@ -53,20 +68,37 @@ function MinutesChart({ stats }: { stats: StatsView }) {
         <div className="flex h-full items-end gap-[2px]">
           {stats.minutesPerDay.map((day, index) => {
             const last = index === stats.minutesPerDay.length - 1
+            const height = day.minutes === null ? 3 : Math.max(3, (day.minutes / max) * 100)
+            const label = dataLabel(day, index, stats)
             return (
-              <span
-                key={day.date}
-                title={
-                  day.minutes === null
-                    ? `${format.format(new Date(`${day.date}T12:00:00`))} : ${t('statsUi.noSession')}`
-                    : t('statsUi.dayValue', { date: format.format(new Date(`${day.date}T12:00:00`)), minutes: day.minutes })
-                }
-                className={cn(
-                  'flex-1 rounded-t-sm',
-                  day.minutes === null ? 'bg-muted' : last ? 'bg-logo-navy dark:bg-blue-300' : 'bg-primary/80',
+              <span key={day.date} className="relative flex h-full flex-1 items-end">
+                <span
+                  title={
+                    day.minutes === null
+                      ? `${format.format(new Date(`${day.date}T12:00:00`))} : ${t('statsUi.noSession')}`
+                      : t('statsUi.dayValue', { date: format.format(new Date(`${day.date}T12:00:00`)), minutes: day.minutes })
+                  }
+                  className={cn(
+                    'w-full rounded-t-sm',
+                    day.minutes === null ? 'bg-muted' : last ? 'bg-logo-navy dark:bg-blue-300' : 'bg-primary/80',
+                  )}
+                  style={{ height: `${height}%` }}
+                />
+                {label !== 'none' && (
+                  <span
+                    aria-hidden="true"
+                    data-testid="minutes-label"
+                    className={cn(
+                      'pointer-events-none absolute inset-x-0 mb-1 text-center text-[11px] leading-none tabular-nums whitespace-nowrap',
+                      last ? 'font-medium text-foreground' : 'text-muted-foreground',
+                      label === 'wide' && 'max-sm:hidden',
+                    )}
+                    style={{ bottom: `${height}%` }}
+                  >
+                    {day.minutes}
+                  </span>
                 )}
-                style={{ height: day.minutes === null ? '3%' : `${Math.max(3, (day.minutes / max) * 100)}%` }}
-              />
+              </span>
             )
           })}
         </div>
