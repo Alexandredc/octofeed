@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n/i18n-provider'
 import { translateList } from '@/i18n/messages'
 import { cn } from '@/lib/utils'
 import type { Insight, StatsView } from '@/server/stats.server'
+import { MinutesChart } from './minutes-chart'
 
 const ACTION_ORDER: ItemAction[] = ['summary_enough', 'read_full', 'saved', 'skipped']
 const ACTION_COLOR: Record<ItemAction, string> = {
@@ -18,11 +19,15 @@ const ACTION_COLOR: Record<ItemAction, string> = {
 const HEAT = ['bg-muted', 'bg-[#DBEAFE]', 'bg-[#93C5FD]', 'bg-[#3B82F6]', 'bg-[#1D4ED8]']
 const HOURS = Array.from({ length: 18 }, (_, index) => index + 5)
 
-function Card({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+function Card({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
     <section className={cn('rounded-xl border border-border bg-card p-5', className)}>
-      <h2 className="text-sm font-semibold">{title}</h2>
-      <div className="mt-4">{children}</div>
+      {title === undefined ? children : (
+        <>
+          <h2 className="text-sm font-semibold">{title}</h2>
+          <div className="mt-4">{children}</div>
+        </>
+      )}
     </section>
   )
 }
@@ -34,90 +39,6 @@ function Kpi({ label, value, note }: { label: string; value: string; note: strin
       <p className="mt-2 text-3xl font-semibold tracking-[-0.03em] tabular-nums">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{note}</p>
     </div>
-  )
-}
-
-/**
- * Which bars carry their value above them: every day with a session on 7 days, on 30 days too
- * but not on phones where the bars are too narrow, and only the busiest day on 90 days.
- */
-function dataLabel(day: StatsView['minutesPerDay'][number], index: number, stats: StatsView): 'all' | 'wide' | 'none' {
-  if (day.minutes === null) return 'none'
-  if (stats.days <= 7) return 'all'
-  if (stats.days <= 30) return 'wide'
-  const peak = stats.minutesPerDay.reduce(
-    (best, other, otherIndex) => ((other.minutes ?? -1) > (stats.minutesPerDay[best]?.minutes ?? -1) ? otherIndex : best),
-    0,
-  )
-  return index === peak ? 'all' : 'none'
-}
-
-function MinutesChart({ stats }: { stats: StatsView }) {
-  const { t, locale } = useI18n()
-  const budget = stats.kpis.chosenMinutes
-  const max = Math.max(budget * 1.25, ...stats.minutesPerDay.map((day) => day.minutes ?? 0))
-  const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
-  return (
-    <figure>
-      <div className="relative mt-4 h-40" role="img" aria-label={t('statsUi.chartMinutes', { days: stats.days })}>
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 border-t border-dashed border-muted-foreground/50"
-          style={{ bottom: `${(budget / max) * 100}%` }}
-        />
-        <div className="flex h-full items-end gap-[2px]">
-          {stats.minutesPerDay.map((day, index) => {
-            const last = index === stats.minutesPerDay.length - 1
-            const height = day.minutes === null ? 3 : Math.max(3, (day.minutes / max) * 100)
-            const label = dataLabel(day, index, stats)
-            return (
-              <span key={day.date} className="relative flex h-full flex-1 items-end">
-                <span
-                  title={
-                    day.minutes === null
-                      ? `${format.format(new Date(`${day.date}T12:00:00`))} : ${t('statsUi.noSession')}`
-                      : t('statsUi.dayValue', { date: format.format(new Date(`${day.date}T12:00:00`)), minutes: day.minutes })
-                  }
-                  className={cn(
-                    'w-full rounded-t-sm',
-                    day.minutes === null ? 'bg-muted' : last ? 'bg-logo-navy dark:bg-blue-300' : 'bg-primary/80',
-                  )}
-                  style={{ height: `${height}%` }}
-                />
-                {label !== 'none' && (
-                  <span
-                    aria-hidden="true"
-                    data-testid="minutes-label"
-                    className={cn(
-                      'pointer-events-none absolute inset-x-0 mb-1 text-center text-[11px] leading-none tabular-nums whitespace-nowrap',
-                      last ? 'font-medium text-foreground' : 'text-muted-foreground',
-                      label === 'wide' && 'max-sm:hidden',
-                    )}
-                    style={{ bottom: `${height}%` }}
-                  >
-                    {day.minutes}
-                  </span>
-                )}
-              </span>
-            )
-          })}
-        </div>
-      </div>
-      <figcaption className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-        <span aria-hidden="true" className="w-5 border-t border-dashed border-muted-foreground/60" />
-        {t('statsUi.budgetLine')} · {t('statsUi.minutesShort', { n: budget })}
-      </figcaption>
-      <table className="sr-only">
-        <tbody>
-          {stats.minutesPerDay.map((day) => (
-            <tr key={day.date}>
-              <th scope="row">{day.date}</th>
-              <td>{day.minutes === null ? t('statsUi.noSession') : t('statsUi.minutesShort', { n: day.minutes })}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </figure>
   )
 }
 
@@ -251,7 +172,7 @@ export function StatsScreen({ stats }: { stats: StatsView }) {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <Card title={t('stats.minutesPerDay')}>
+        <Card>
           <MinutesChart stats={stats} />
         </Card>
         <Card title={t('stats.whatYouDo')}>

@@ -97,7 +97,6 @@
     "title": "Ta veille en chiffres",
     "subtitle": "Comment tu fais ta veille au quotidien, et ce que ça t’apporte.",
     "sample": "Données d’exemple",
-    "minutesPerDay": "Minutes de veille par jour",
     "readTime": "Temps passé",
     "budget": "Durée de session",
     "today": "Aujourd’hui",
@@ -748,10 +747,7 @@
     "jevValue": "{n} %",
     "none": "—",
     "jevNone": "Aucun contenu lu en entier dans une session Jev sur la période.",
-    "chartMinutes": "Minutes de veille par jour, sur {days} jours",
     "budgetLine": "Durée de session choisie",
-    "noSession": "pas de session",
-    "dayValue": "{date} : {minutes} min",
     "heatmapLabel": "Nombre d’actions par heure et par jour",
     "heatmapCell": "{day} {hour} h : {count}",
     "minutesShort": "{n} min",
@@ -776,7 +772,25 @@
       "jeudi",
       "vendredi",
       "samedi"
-    ]
+    ],
+    "chart": {
+      "title": {
+        "day": "Minutes de veille par jour",
+        "week": "Minutes de veille par semaine",
+        "month": "Minutes de veille par mois"
+      },
+      "groupBy": "Regrouper par",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois",
+      "label": "Minutes de veille sur {days} jours. Flèches gauche et droite pour parcourir les valeurs.",
+      "none": "Aucune session",
+      "average": "{n} min en moyenne",
+      "total": "{n} min au total",
+      "activeDays": "{active} jours avec session sur {days}",
+      "averageNote": "Moyenne par jour de session",
+      "readout": "{date} : {value}"
+    }
   },
   "discovery": {
     "title": "Sources à découvrir",

@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { StatsView } from '@/server/stats.server'
@@ -43,6 +44,35 @@ describe('StatsScreen', () => {
     renderInApp(<StatsScreen stats={{ ...stats, days: 90, minutesPerDay }} />, { path: '/stats' })
     await screen.findByText('5 / 90 j')
     expect(screen.getAllByTestId('minutes-label').map((label) => label.textContent)).toEqual(['99'])
+  })
+
+  it('shows the day, its minutes and a value under the cursor', async () => {
+    renderInApp(<StatsScreen stats={stats} />, { path: '/stats' })
+    const bars = await screen.findAllByTestId('minutes-bar')
+    await userEvent.hover(bars[1]!)
+    const tooltip = screen.getByTestId('minutes-tooltip')
+    expect(tooltip).toHaveTextContent('25 min')
+    expect(tooltip).toHaveTextContent('mardi 24 novembre')
+    expect(screen.queryByRole('radiogroup', { name: 'Regrouper par' })).not.toBeInTheDocument()
+  })
+
+  it('groups 90 days by month with the average per day with a session', async () => {
+    const minutesPerDay = Array.from({ length: 90 }, (_, index) => ({
+      date: new Date(Date.UTC(2026, 8, 1 + index)).toISOString().slice(0, 10),
+      minutes: index < 30 ? (index % 2 ? 20 : null) : 40,
+    }))
+    renderInApp(<StatsScreen stats={{ ...stats, days: 90, minutesPerDay }} />, { path: '/stats' })
+    await userEvent.click(await screen.findByRole('radio', { name: 'Mois' }))
+    expect(screen.getByRole('heading', { name: 'Minutes de veille par mois' })).toBeInTheDocument()
+    expect(screen.getAllByTestId('minutes-bar')).toHaveLength(3)
+
+    const chart = screen.getByRole('group', { name: /Minutes de veille sur 90 jours/ })
+    chart.focus()
+    await userEvent.keyboard('{Home}')
+    const tooltip = screen.getByTestId('minutes-tooltip')
+    expect(tooltip).toHaveTextContent('20 min en moyenne')
+    expect(tooltip).toHaveTextContent('septembre 2026')
+    expect(tooltip).toHaveTextContent('300 min au total · 15 jours avec session sur 30')
   })
 
   it('explains when there is no session yet', async () => {

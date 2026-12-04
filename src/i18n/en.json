@@ -97,7 +97,6 @@
     "title": "Your tech watch in numbers",
     "subtitle": "How you keep up day to day, and what you get out of it.",
     "sample": "Sample data",
-    "minutesPerDay": "Minutes per day",
     "readTime": "Time spent",
     "budget": "Session length",
     "today": "Today",
@@ -748,10 +747,7 @@
     "jevValue": "{n}%",
     "none": "—",
     "jevNone": "No item read in full in a Jev session over the period.",
-    "chartMinutes": "Minutes per day, over {days} days",
     "budgetLine": "Chosen session length",
-    "noSession": "no session",
-    "dayValue": "{date}: {minutes} min",
     "heatmapLabel": "Number of actions per hour and day",
     "heatmapCell": "{day} {hour}:00: {count}",
     "minutesShort": "{n} min",
@@ -776,7 +772,25 @@
       "Thursday",
       "Friday",
       "Saturday"
-    ]
+    ],
+    "chart": {
+      "title": {
+        "day": "Minutes per day",
+        "week": "Minutes per week",
+        "month": "Minutes per month"
+      },
+      "groupBy": "Group by",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "label": "Minutes over {days} days. Use the left and right arrows to go through the values.",
+      "none": "No session",
+      "average": "{n} min on average",
+      "total": "{n} min in total",
+      "activeDays": "{active} of {days} days with a session",
+      "averageNote": "Average per day with a session",
+      "readout": "{date}: {value}"
+    }
   },
   "discovery": {
     "title": "Sources to discover",
