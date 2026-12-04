@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n/i18n-provider'
 import { cn } from '@/lib/utils'
 import { useMatinal } from './matinal-context'
 import type { MatinalContextValue } from './matinal-context'
+import { MobilePlayer } from './mobile-player'
 import { ChapterList, MatinalSummary, PlayButton, SeekBar, TransportButtons } from './matinal-controls'
 
 type MatinalErrorCode = 'no-items' | 'no-key' | 'quota' | 'timeout' | 'interrupted'
@@ -34,6 +35,24 @@ export function HeaderPlayer() {
           : t('matinal.errorShort')
         : t('matinal.notReady')
 
+  const label = (
+    <>
+      <span className="flex w-max min-w-0 flex-col leading-tight max-w-[min(220px,40vw)]">
+        <span className="flex items-center gap-1.5 text-[13px] font-semibold">
+          {t('matinal.short')}
+          {ready && !player.active && (
+            <span className="text-xs font-normal text-muted-foreground">
+              · <MatinalSummary player={player} short />
+            </span>
+          )}
+          {player.playing && <Equalizer />}
+        </span>
+        {subtitle && <span className="truncate text-[11px] text-muted-foreground">{subtitle}</span>}
+      </span>
+      <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+    </>
+  )
+
   return (
     <div
       role="group"
@@ -48,11 +67,11 @@ export function HeaderPlayer() {
     >
       {ready && <PlayButton player={player} className="size-8" />}
       <Popover presentation="auto">
-        {/* Until it is ready, the icon opens the panel too: on a phone it is all that shows. */}
+        {/* Until it is ready, the icon opens the panel too. */}
         <PopoverTrigger
           className={cn(
             'flex h-full min-w-0 items-center gap-1.5 pr-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-            ready ? 'rounded-r-full pl-1' : '-ml-1 rounded-full pl-1',
+            ready ? 'rounded-r-full pl-1 max-sm:hidden' : '-ml-1 rounded-full pl-1',
           )}
         >
           {!ready && (
@@ -60,19 +79,7 @@ export function HeaderPlayer() {
               {preparing ? <Loader2 className="size-4 animate-spin" /> : <Headphones className="size-4" />}
             </span>
           )}
-          <span className="flex w-max min-w-0 flex-col leading-tight max-sm:sr-only sm:max-w-[220px]">
-            <span className="flex items-center gap-1.5 text-[13px] font-semibold">
-              {t('matinal.short')}
-              {ready && !player.active && (
-                <span className="text-xs font-normal text-muted-foreground">
-                  · <MatinalSummary player={player} short />
-                </span>
-              )}
-              {player.playing && <Equalizer />}
-            </span>
-            {subtitle && <span className="truncate text-[11px] text-muted-foreground">{subtitle}</span>}
-          </span>
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          {label}
         </PopoverTrigger>
         <PopoverContent
           align="end"
@@ -97,6 +104,7 @@ export function HeaderPlayer() {
           {ready ? <ReadyPanel player={player} total={total} /> : <PreparePanel player={player} />}
         </PopoverContent>
       </Popover>
+      {ready && <MobilePlayer player={player}>{label}</MobilePlayer>}
       {player.active && (
         <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-brand-soft-foreground/15">
           <span className="block h-full origin-left bg-primary transition-transform" style={{ transform: `scaleX(${progress})` }} />

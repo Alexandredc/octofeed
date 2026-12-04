@@ -930,7 +930,8 @@
       "google": "Gemini",
       "openai": "OpenAI"
     },
-    "quotaFreeTier": "L’offre gratuite de Gemini n’autorise que 10 enregistrements par jour, moins qu’une matinale : une clé avec facturation activée lève cette limite."
+    "quotaFreeTier": "L’offre gratuite de Gemini n’autorise que 10 enregistrements par jour, moins qu’une matinale : une clé avec facturation activée lève cette limite.",
+    "closePlayer": "Réduire le lecteur"
   },
   "help": {
     "open": "Aide",

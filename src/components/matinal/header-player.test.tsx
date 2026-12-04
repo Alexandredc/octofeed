@@ -98,15 +98,16 @@ describe('HeaderPlayer', () => {
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
     container.querySelector('audio')!.dispatchEvent(new Event('play'))
     expect(await within(group).findByRole('button', { name: 'Mettre en pause' })).toBeInTheDocument()
-    expect(within(group).getByRole('button', { name: /Matinale.*1\/3 · Introduction/ })).toBeInTheDocument()
+    const desktopTrigger = () => group.querySelector<HTMLElement>('[data-slot=popover-trigger]')!
+    expect(desktopTrigger()).toHaveAccessibleName(/Matinale.*1\/3 · Introduction/)
 
-    await userEvent.click(within(group).getByRole('button', { name: /Matinale.*1\/3/ }))
+    await userEvent.click(desktopTrigger())
     const panel = await screen.findByRole('dialog', { name: 'Ta matinale' })
     expect(within(panel).getByText('1 sujets · 2 min')).toBeInTheDocument()
     expect(within(panel).getByRole('link', { name: 'Example · example.com' })).toHaveAttribute('href', 'https://www.example.com/a')
 
     await userEvent.click(within(panel).getByRole('button', { name: 'Chapitre suivant' }))
     await waitFor(() => expect(container.querySelector('audio')).toHaveAttribute('src', `/api/matinal/${ready.id}/1`))
-    expect(within(group).getByRole('button', { name: /2\/3 · Postgres 18/ })).toBeInTheDocument()
+    expect(desktopTrigger()).toHaveAccessibleName(/2\/3 · Postgres 18/)
   })
 })

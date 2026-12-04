@@ -930,7 +930,8 @@
       "google": "Gemini",
       "openai": "OpenAI"
     },
-    "quotaFreeTier": "Gemini’s free tier allows only 10 recordings a day, fewer than one matinal needs: a key with billing enabled lifts the limit."
+    "quotaFreeTier": "Gemini’s free tier allows only 10 recordings a day, fewer than one matinal needs: a key with billing enabled lifts the limit.",
+    "closePlayer": "Minimize the player"
   },
   "help": {
     "open": "Help",
