@@ -56,6 +56,8 @@ describe('sources', () => {
     const list = await listSourcesWithStats(db, NOW)
     const hn = list.find((source) => source.id === 'src-hn')
     expect(hn?.stats.itemsLast7Days).toBe(3)
+    expect(hn?.stats.itemsLast30Days).toBe(3)
+    expect(hn?.stats.averageScore).toEqual(expect.any(Number))
     expect(hn?.stats.categories.map((entry) => entry.category)).toEqual(['tooling', 'ia'])
     expect(hn?.stats.histogram).toHaveLength(14)
     expect(hn?.stats.histogram.at(-1)).toBe(3)

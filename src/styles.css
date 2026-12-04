@@ -154,6 +154,11 @@
     min-height: 100%;
   }
 
+  /* Keeps the scrollbar's room on every page, so switching screens never shifts the layout. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-surface text-foreground font-sans text-sm antialiased;
   }

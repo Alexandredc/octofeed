@@ -1,5 +1,5 @@
 import { useRouter } from '@tanstack/react-router'
-import { Download, Plus, RefreshCw, Search, Trash2, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, Plus, RefreshCw, Search, Trash2, Upload } from 'lucide-react'
 import { Fragment, useMemo, useRef, useState } from 'react'
 
 import { CATEGORY_LABEL } from '@/components/items/category'
@@ -16,6 +16,7 @@ import { Select } from '@/components/ui/select'
 import { useI18n } from '@/i18n/i18n-provider'
 import { downloadText } from '@/lib/download'
 import { shortDate } from '@/lib/format'
+import { scoreTier } from '@/lib/score'
 import { cn } from '@/lib/utils'
 import {
   changeSource,
@@ -31,6 +32,8 @@ import type { SourceSummary } from '@/server/settings.server'
 import { Field, Section } from './fields'
 import { FREQUENCIES, SourceDetail } from './source-detail'
 import { RsshubSetup } from './rsshub-setup'
+import { FIRST_DIRECTION, sortSources, sourcePace } from './source-sort'
+import type { Sort, SortKey } from './source-sort'
 import { SourceSuggestions } from './source-suggestions'
 import { TrialReviews } from './trial-reviews'
 import { XHomeButton } from './x-home-button'
@@ -153,6 +156,67 @@ function AddSourcePanel({ onAdded, onCancel }: { onAdded: (message: string) => v
   )
 }
 
+const SCORE_BADGE = {
+  high: 'bg-score-high-bg text-score-high-fg',
+  mid: 'bg-score-mid-bg text-score-mid-fg',
+  low: 'bg-score-low-bg text-score-low-fg',
+}
+
+/** Average Jev score of the last 30 days, in the score badge colours (green from 80, amber from 50, grey below). */
+function SourceScore({ score }: { score: number | null }) {
+  const { t } = useI18n()
+  const label = score === null ? t('settingsUi.sources.scoreNone') : t('settingsUi.sources.scoreTitle', { score })
+  return (
+    <span className="flex w-20 justify-end">
+      <span
+        role="img"
+        title={label}
+        aria-label={label}
+        className={cn(
+          'inline-flex h-[22px] min-w-8 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums',
+          score === null ? 'border border-dashed border-border font-normal text-muted-foreground' : SCORE_BADGE[scoreTier(score)],
+        )}
+      >
+        {score ?? '–'}
+      </span>
+    </span>
+  )
+}
+
+function SourcePace({ items }: { items: number }) {
+  const { t } = useI18n()
+  const pace = sourcePace(items)
+  const label = t('settingsUi.sources.paceTitle', { n: items })
+  return (
+    <span title={label} aria-label={label} className="w-20 text-right whitespace-nowrap text-muted-foreground tabular-nums">
+      {pace.unit === 'rare' ? t('settingsUi.sources.pace.rare') : t(`settingsUi.sources.pace.${pace.unit}`, { n: pace.n })}
+    </span>
+  )
+}
+
+function SortHeader({ column, sort, onSort, className, children }: { column: SortKey; sort: Sort; onSort: (sort: Sort) => void; className?: string; children: string }) {
+  const { t } = useI18n()
+  const active = sort.key === column
+  const Icon = !active ? ArrowUpDown : sort.direction === 'asc' ? ArrowUp : ArrowDown
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        onSort(active ? { key: column, direction: sort.direction === 'asc' ? 'desc' : 'asc' } : { key: column, direction: FIRST_DIRECTION[column] })
+      }
+      className={cn(
+        'flex items-center gap-1 rounded uppercase outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+        active && 'text-foreground',
+        className,
+      )}
+    >
+      {children}
+      <Icon aria-hidden="true" className={cn('size-3 shrink-0', !active && 'opacity-50')} />
+      <span className="sr-only">{active ? t(`settingsUi.sources.sorted.${sort.direction}`) : t('settingsUi.sources.sortable')}</span>
+    </button>
+  )
+}
+
 export function SourcesSection({
   sources,
   profile,
@@ -190,6 +254,7 @@ export function SourcesSection({
   }
   const [filter, setFilter] = useState('')
   const [tab, setTab] = useState<Tab>('all')
+  const [sort, setSort] = useState<Sort>({ key: 'name', direction: 'asc' })
   const [openId, setOpenId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -333,13 +398,24 @@ export function SourcesSection({
             {list.length === 0 && <p className="text-[13px] text-muted-foreground">{t('settingsUi.sources.empty')}</p>}
             {list.length > 0 && visible.length === 0 && <p className="text-[13px] text-muted-foreground">{t('settingsUi.sources.noMatch')}</p>}
 
+            {visible.length > 0 && (
+            <div data-testid="sources-scroll" className="max-h-[min(70vh,680px)] overflow-y-auto rounded-lg border border-border [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]">
+            <div className="sticky top-0 z-[1] hidden items-center gap-x-3 border-b border-border bg-card px-3 py-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:flex">
+              <SortHeader column="name" sort={sort} onSort={setSort} className="flex-1">{t('settingsUi.sources.columns.name')}</SortHeader>
+              <span className="hidden w-44 md:block">{t('settingsUi.sources.columns.categories')}</span>
+              <SortHeader column="weight" sort={sort} onSort={setSort} className="w-16">{t('settingsUi.sources.columns.weight')}</SortHeader>
+              <SortHeader column="score" sort={sort} onSort={setSort} className="w-20 justify-end">{t('settingsUi.sources.columns.score')}</SortHeader>
+              <SortHeader column="pace" sort={sort} onSort={setSort} className="w-20 justify-end">{t('settingsUi.sources.columns.pace')}</SortHeader>
+              <SortHeader column="status" sort={sort} onSort={setSort} className="w-20">{t('settingsUi.sources.columns.status')}</SortHeader>
+              <span aria-hidden="true" className="w-8" />
+            </div>
             {groups.map((group) => {
-              const inGroup = visible.filter((source) => source.type === group)
+              const inGroup = sortSources(visible.filter((source) => source.type === group), sort)
               if (inGroup.length === 0) return null
               return (
                 <div key={group}>
-                  <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t(`settingsUi.sources.groups.${group}`)}</h3>
-                  <ul className="overflow-hidden rounded-lg border border-border">
+                  <h3 className="border-b border-border bg-muted/40 px-3 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t(`settingsUi.sources.groups.${group}`)}</h3>
+                  <ul className="border-b border-border last:border-b-0">
                     {inGroup.map((source) => (
                       <Fragment key={source.id}>
                         <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-3 py-2.5 text-[13px] last:border-0 sm:flex-nowrap">
@@ -368,10 +444,9 @@ export function SourcesSection({
                               .map((entry) => t(CATEGORY_LABEL[entry.category]))
                               .join(' · ')}
                           </span>
-                          <span className="w-14 text-muted-foreground">{t(`settings.weight.${source.weight}`)}</span>
-                          <span className="w-14 text-right text-muted-foreground tabular-nums">
-                            {t('settingsUi.sources.itemsWeek', { n: source.stats.itemsLast7Days })}
-                          </span>
+                          <span className="w-16 text-muted-foreground">{t(`settings.weight.${source.weight}`)}</span>
+                          <SourceScore score={source.stats.averageScore} />
+                          <SourcePace items={source.stats.itemsLast30Days} />
                           <span
                             className={cn(
                               'flex w-20 items-center gap-1.5 text-xs',
@@ -413,6 +488,8 @@ export function SourcesSection({
                 </div>
               )
             })}
+            </div>
+            )}
           </TabsPanel>
           <TabsPanel value="discover" keepMounted className="mt-5 outline-none">
             <SourceSuggestions onAdopted={() => void refresh()} onCountChange={setSuggestionCount} />

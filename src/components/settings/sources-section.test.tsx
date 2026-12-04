@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -53,6 +53,24 @@ describe('SourcesSection', () => {
 
     expect(removeSource).toHaveBeenCalledWith({ data: { id: target.id } })
     expect(screen.queryByRole('button', { name: `Supprimer la source ${target.name}` })).not.toBeInTheDocument()
+  })
+
+  it('shows the Jev score and the pace of each source, and sorts on a column header', async () => {
+    const sources = await renderSources()
+    const rss = sources.filter((source) => source.type === 'rss')
+    const list = () => within(screen.getAllByRole('list').find((ul) => ul.querySelector('li'))!)
+    const names = () =>
+      list()
+        .getAllByRole('button', { name: /^Détails de / })
+        .map((button) => button.getAttribute('aria-label')!.replace('Détails de ', ''))
+
+    expect(await screen.findByTestId('sources-scroll')).toHaveClass('overflow-y-auto')
+    await userEvent.click(screen.getByRole('button', { name: /Score Jev/ }))
+    const byScore = [...rss].sort((a, b) => (b.stats.averageScore ?? -1) - (a.stats.averageScore ?? -1) || a.name.localeCompare(b.name))
+    expect(names()).toEqual(byScore.map((source) => source.name))
+    const best = byScore[0]!
+    expect(screen.getAllByLabelText(`Score Jev moyen de ses contenus sur 30 jours : ${best.stats.averageScore} / 100`).length).toBeGreaterThan(0)
+    expect(screen.getAllByLabelText(/^Contenus publiés sur 30 jours : \d+$/).length).toBe(sources.length)
   })
 
   it('puts the suggestions in their own tab', async () => {

@@ -42,6 +42,10 @@ export async function updateProfile(db: Db, patch: ProfilePatch): Promise<Profil
 
 export interface SourceStats {
   itemsLast7Days: number
+  /** Items published over the last 30 days: the source's pace. */
+  itemsLast30Days: number
+  /** Average score /100 (Jev, or the AI CLI) of the items published over the last 30 days; null before any is scored. */
+  averageScore: number | null
   /** Share of each AI category over the last 30 items, highest first. */
   categories: { category: CategoryId; share: number }[]
   /** Items per day over the last 14 days, oldest first. */
@@ -56,7 +60,7 @@ export async function listSourcesWithStats(db: Db, now: Date): Promise<SourceSum
   const list = await db.select().from(sources).orderBy(sources.type, sources.name)
   const since = new Date(now.getTime() - 14 * 24 * 3600_000).toISOString()
   const recent = await db
-    .select({ sourceId: items.sourceId, publishedAt: items.publishedAt, category: items.category })
+    .select({ sourceId: items.sourceId, publishedAt: items.publishedAt, category: items.category, score: items.score })
     .from(items)
     .orderBy(desc(items.publishedAt))
 
@@ -67,10 +71,17 @@ export async function listSourcesWithStats(db: Db, now: Date): Promise<SourceSum
     for (const row of last30) counts.set(row.category as CategoryId, (counts.get(row.category as CategoryId) ?? 0) + 1)
     const histogram = Array.from({ length: 14 }, () => 0)
     const week = now.getTime() - 7 * 24 * 3600_000
+    const month = now.getTime() - 30 * 24 * 3600_000
     let itemsLast7Days = 0
+    let itemsLast30Days = 0
+    const scores: number[] = []
     for (const row of own) {
       const time = new Date(row.publishedAt).getTime()
       if (time >= week) itemsLast7Days += 1
+      if (time >= month) {
+        itemsLast30Days += 1
+        if (row.score !== null) scores.push(row.score)
+      }
       if (row.publishedAt >= since) {
         const daysAgo = Math.floor((now.getTime() - time) / (24 * 3600_000))
         const slot = 13 - Math.min(13, Math.max(0, daysAgo))
@@ -81,6 +92,8 @@ export async function listSourcesWithStats(db: Db, now: Date): Promise<SourceSum
       ...source,
       stats: {
         itemsLast7Days,
+        itemsLast30Days,
+        averageScore: scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null,
         categories: [...counts.entries()]
           .map(([category, count]) => ({ category, share: Math.round((count / last30.length) * 100) }))
           .sort((a, b) => b.share - a.share),

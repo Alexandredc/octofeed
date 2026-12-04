@@ -487,7 +487,6 @@
         "360": "6 h",
         "1440": "1 day"
       },
-      "itemsWeek": "{n} / 7 d",
       "toggle": "Enable {name}",
       "details": "Details of {name}",
       "empty": "No sources yet.",
@@ -528,7 +527,29 @@
       "homeAdded": "Following timeline added",
       "homeName": "X · Following",
       "deleteAria": "Delete the source {name}",
-      "deleteError": "The source could not be deleted."
+      "deleteError": "The source could not be deleted.",
+      "columns": {
+        "name": "Source",
+        "categories": "Categories",
+        "weight": "Weight",
+        "score": "Jev score",
+        "pace": "Pace",
+        "status": "Status"
+      },
+      "scoreTitle": "Average Jev score of its items over 30 days: {score} / 100",
+      "scoreNone": "No scored item over 30 days yet",
+      "paceTitle": "Items published over 30 days: {n}",
+      "pace": {
+        "day": "~{n} / day",
+        "week": "{n} / wk",
+        "month": "{n} / mo",
+        "rare": "< 1 / mo"
+      },
+      "sorted": {
+        "asc": "sorted ascending",
+        "desc": "sorted descending"
+      },
+      "sortable": "click to sort"
     },
     "ai": {
       "provider": "Provider",

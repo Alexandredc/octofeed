@@ -487,7 +487,6 @@
         "360": "6 h",
         "1440": "1 jour"
       },
-      "itemsWeek": "{n} / 7 j",
       "toggle": "Activer {name}",
       "details": "Détails de {name}",
       "empty": "Aucune source pour l’instant.",
@@ -528,7 +527,29 @@
       "homeAdded": "Fil d’abonnements ajouté",
       "homeName": "X · Mes abonnements",
       "deleteAria": "Supprimer la source {name}",
-      "deleteError": "La source n’a pas pu être supprimée."
+      "deleteError": "La source n’a pas pu être supprimée.",
+      "columns": {
+        "name": "Source",
+        "categories": "Catégories",
+        "weight": "Poids",
+        "score": "Score Jev",
+        "pace": "Rythme",
+        "status": "État"
+      },
+      "scoreTitle": "Score Jev moyen de ses contenus sur 30 jours : {score} / 100",
+      "scoreNone": "Pas encore de contenu noté sur 30 jours",
+      "paceTitle": "Contenus publiés sur 30 jours : {n}",
+      "pace": {
+        "day": "~{n} / jour",
+        "week": "{n} / sem.",
+        "month": "{n} / mois",
+        "rare": "< 1 / mois"
+      },
+      "sorted": {
+        "asc": "trié par ordre croissant",
+        "desc": "trié par ordre décroissant"
+      },
+      "sortable": "cliquer pour trier"
     },
     "ai": {
       "provider": "Fournisseur",
