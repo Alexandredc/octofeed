@@ -82,6 +82,14 @@ describe('HeaderPlayer', () => {
     expect(within(panel).getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
   })
 
+  it('opens the panel from its icon while the matinal is not ready, as on a phone', async () => {
+    getMatinal.mockResolvedValue({ matinal: { ...ready, voice: 'google', status: 'error', error: 'quota', chapters: [] }, running: false, demo: false })
+    const { container } = renderPlayer()
+    await screen.findByRole('button', { name: /Matinale.*Quota de voix épuisé/ })
+    await userEvent.click(container.querySelector('.lucide-headphones')!)
+    expect(await screen.findByRole('dialog', { name: 'Ta matinale' })).toBeInTheDocument()
+  })
+
   it('plays the chapters from the header and its panel', async () => {
     getMatinal.mockResolvedValue({ matinal: ready, running: false, demo: false })
     const { container } = renderPlayer()

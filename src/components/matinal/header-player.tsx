@@ -46,15 +46,20 @@ export function HeaderPlayer() {
           : 'border-border bg-card has-[[data-slot=popover-trigger]:hover]:bg-muted has-[[data-slot=popover-trigger][data-open]]:bg-muted',
       )}
     >
-      {ready ? (
-        <PlayButton player={player} className="size-8" />
-      ) : (
-        <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-soft-foreground">
-          {preparing ? <Loader2 className="size-4 animate-spin" /> : <Headphones className="size-4" />}
-        </span>
-      )}
+      {ready && <PlayButton player={player} className="size-8" />}
       <Popover presentation="auto">
-        <PopoverTrigger className="flex h-full min-w-0 items-center gap-1.5 rounded-r-full pr-2 pl-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        {/* Until it is ready, the icon opens the panel too: on a phone it is all that shows. */}
+        <PopoverTrigger
+          className={cn(
+            'flex h-full min-w-0 items-center gap-1.5 pr-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            ready ? 'rounded-r-full pl-1' : '-ml-1 rounded-full pl-1',
+          )}
+        >
+          {!ready && (
+            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-soft-foreground">
+              {preparing ? <Loader2 className="size-4 animate-spin" /> : <Headphones className="size-4" />}
+            </span>
+          )}
           <span className="flex w-max min-w-0 flex-col leading-tight max-sm:sr-only sm:max-w-[220px]">
             <span className="flex items-center gap-1.5 text-[13px] font-semibold">
               {t('matinal.short')}
