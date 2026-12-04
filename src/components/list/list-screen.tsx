@@ -181,6 +181,11 @@ export function ListScreen({
     })
   }
 
+  function closePreview() {
+    setPreviewId(null)
+    rows.current[focused]?.focus()
+  }
+
   function toggleRead(item: ItemView) {
     mark(item, item.action ? null : 'summary_enough')
   }
@@ -450,11 +455,12 @@ export function ListScreen({
       <ItemPreview
         item={preview}
         now={now}
-        onClose={() => {
-          setPreviewId(null)
-          rows.current[focused]?.focus()
+        onClose={closePreview}
+        onToggleRead={(item) => {
+          // Marked as read from the preview: done with it, back to the list.
+          if (!item.action) closePreview()
+          toggleRead(item)
         }}
-        onToggleRead={toggleRead}
         onToggleSaved={toggleSaved}
         onOpenOriginal={open}
         onKeep={keep}

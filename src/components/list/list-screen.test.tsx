@@ -153,6 +153,16 @@ describe('ListScreen', () => {
     expect(within(dialog).getByText('First point')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Marquer comme lu' }))
     expect(recordItemAction).toHaveBeenCalledWith({ data: { itemId: 'a', action: 'summary_enough' } })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('keeps the preview open when an item is marked as unread from it', async () => {
+    renderInApp(<ListScreen list={{ items: [item('a', { action: 'summary_enough' })], sessionItemIds: [] }} />, { path: '/list' })
+    await userEvent.click(await screen.findByRole('tab', { name: /^Tous/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Title a' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Marquer comme non lu' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('keeps only relevant items when asked: high score or in today’s session', async () => {
