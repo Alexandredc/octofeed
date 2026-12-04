@@ -294,12 +294,16 @@ describe('ListScreen', () => {
     expect(screen.getByRole('tab', { name: 'À lire 1' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Source : Articles · 1' })).toBeInTheDocument()
     expect(screen.getByText(/2 filtres actifs/)).toBeInTheDocument()
+    const room = screen.getAllByTestId('tab-count').map((count) => count.style.minWidth)
+    expect(room[0]).toBe('calc(1ch + 14px)')
 
     await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }))
     expect(screen.getByText('Title b')).toBeInTheDocument()
     expect(screen.getByText('Title c')).toBeInTheDocument()    // The indicator keeps its room, hidden, so the toolbar does not move when a filter comes and goes.
     expect(screen.queryByRole('button', { name: 'Tout effacer' })).not.toBeInTheDocument()
     expect(screen.getByText(/1 filtre actif/).closest('span')).toHaveClass('invisible')
+    // Each tab count keeps the room of its unfiltered count, so filtering does not move the tabs.
+    expect(screen.getAllByTestId('tab-count').map((count) => count.style.minWidth)).toEqual(room)
   })
 
   it('says when the search matches nothing, and clears the filters from there', async () => {

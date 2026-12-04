@@ -74,6 +74,8 @@ export function ListScreen({
   const narrow = useIsNarrow()
   const visible = useMemo(() => visibleItems(items, filters, inSession, now), [items, filters, inSession, now])
   const counts = useMemo(() => viewCounts(items, filters, inSession, now), [items, filters, inSession, now])
+  // Filters only lower the counts: the unfiltered ones give each tab the room it can need.
+  const roomCounts = useMemo(() => viewCounts(items, clearFilters(filters), inSession, now), [items, filters, inSession, now])
   const sourceOptions = useMemo(() => {
     const counted = optionCounts(items, filters, inSession, 'sources', (item) => item.sourceId, now)
     const kinds = new Map(items.map((item) => [item.sourceId, item.kind] as const))
@@ -237,7 +239,7 @@ export function ListScreen({
         data-stuck={scrolled ? '' : undefined}
         className="sticky top-(--app-header-height,59px) z-[5] -mx-4 mb-4 flex flex-col gap-3 border-b border-transparent bg-surface/95 px-4 pt-6 pb-3 backdrop-blur-sm transition-[border-color,box-shadow] sm:-mx-8 sm:px-8 data-stuck:border-border data-stuck:shadow-[0_8px_16px_-12px_rgba(9,9,11,0.18)]"
       >
-        <ListToolbar filters={filters} onChange={changeFilters} counts={counts} onCleanQueue={() => setCleanupOpen(true)} />
+        <ListToolbar filters={filters} onChange={changeFilters} counts={counts} roomCounts={roomCounts} onCleanQueue={() => setCleanupOpen(true)} />
         {narrow && (
           <div className="flex items-center gap-2">
             <TitleSearch value={filters.query} onChange={(query) => changeFilters({ ...filters, query })} className="h-11" />

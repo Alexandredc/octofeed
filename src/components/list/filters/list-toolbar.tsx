@@ -37,11 +37,14 @@ export function ListToolbar({
   filters,
   onChange,
   counts,
+  roomCounts = counts,
   onCleanQueue,
 }: {
   filters: ListFilters
   onChange: (next: ListFilters) => void
   counts: Record<ListTab, number>
+  /** Counts without the filters, the most each tab can show: their width is kept so filtering never moves the tabs. */
+  roomCounts?: Record<ListTab, number>
   onCleanQueue: () => void
 }) {
   const { t } = useI18n()
@@ -68,14 +71,19 @@ export function ListToolbar({
               {TAB_ICONS[tab]}
               {t(`listUi.toolbar.tabs.${tab}`)}{' '}
               <span
-                className={cn(
-                  'tabular-nums',
-                  selected
-                    ? 'inline-flex h-5 items-center rounded-full bg-brand-soft px-[7px] text-xs font-semibold text-brand-soft-foreground'
-                    : 'text-xs text-muted-foreground',
-                )}
+                data-testid="tab-count"
+                className="inline-flex text-xs tabular-nums"
+                style={{ minWidth: `calc(${String(Math.max(counts[tab], roomCounts[tab])).length}ch${selected ? ' + 14px' : ''})` }}
               >
-                {counts[tab]}
+                <span
+                  className={cn(
+                    selected
+                      ? 'inline-flex h-5 items-center rounded-full bg-brand-soft px-[7px] font-semibold text-brand-soft-foreground'
+                      : 'text-muted-foreground',
+                  )}
+                >
+                  {counts[tab]}
+                </span>
               </span>
             </TabsTab>
           )
