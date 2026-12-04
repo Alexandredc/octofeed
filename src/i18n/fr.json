@@ -1034,23 +1034,36 @@
     "accessIntro": "Octofeed est protégé par ta passkey. Ajoute-en une autre pour un nouvel appareil hors de ton trousseau."
   },
   "xRelay": {
-    "label": "Relais X",
-    "title": "Relais X",
-    "updated": "Dernière mise à jour {when}.",
-    "never": "Jamais mis à jour.",
-    "summary": {
-      "fresh": "X est à jour.",
-      "stale": "X date un peu.",
-      "old": "X n’est plus à jour."
-    },
     "here": {
       "ok": "Ce navigateur relaie X depuis ton Mac, toutes les 5 minutes tant que la page est ouverte.",
       "unreachable": "Ce navigateur n’arrive pas à joindre RSSHub sur ce Mac. Lance la commande ci-dessous, puis réessaie.",
       "phone": "Sur téléphone, X arrive par ton Mac : garde Octofeed ouvert dans Chrome ou Firefox sur le Mac.",
       "unknown": "Vérification du relais sur ce navigateur…"
+    }
+  },
+  "syncStatus": {
+    "label": "Synchronisation des sources",
+    "title": "Synchronisation",
+    "summary": {
+      "ok": "Toutes tes sources sont à jour.",
+      "late": "Des sources sont en retard.",
+      "error": "Des sources sont en erreur."
     },
-    "how": "Vercel ne peut pas lire X : ton Mac le récupère avec RSSHub et l’envoie ici, tant qu’Octofeed y est ouvert.",
-    "relayNow": "Relancer maintenant",
-    "relaying": "Relais en cours…"
+    "rss": "Flux RSS",
+    "x": "X",
+    "noSource": "aucune source",
+    "upToDate": "{ok} / {total} à jour",
+    "lastSync": "Dernière synchro {when}",
+    "neverSynced": "jamais synchronisée",
+    "inError": "en erreur",
+    "late": "en retard, synchro {when}",
+    "more": "et {n} de plus, dans les Réglages",
+    "syncNow": "Relancer la synchro",
+    "syncing": "Synchro en cours…",
+    "done": "Synchro terminée. Nouveaux contenus : {added}.",
+    "doneWithErrors": "Synchro terminée. Nouveaux contenus : {added}. Sources en erreur : {errors}.",
+    "failed": "La synchro a échoué. Réessaie dans un instant.",
+    "manage": "Gérer les sources",
+    "background": "La synchro tourne en arrière-plan : tu peux continuer à naviguer, une notification s’affichera à la fin."
   }
 }

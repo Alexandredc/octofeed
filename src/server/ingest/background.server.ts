@@ -1,6 +1,6 @@
 // Runs ingestion in the background of the dev/prod server, at most one pass at a time.
 import type { Db } from '../../db/client.ts'
-import type { ProfileRow } from '../../db/schema.ts'
+import type { ProfileRow, SourceRow } from '../../db/schema.ts'
 import { expireFiltered } from '../backlog.server.ts'
 import { maybeRunWeeklySuggestions } from '../discovery/run.server.ts'
 import { getReadyDb, isDemoMode } from '../db.server.ts'
@@ -84,14 +84,14 @@ export function ingestionState() {
   return { running: running !== null, lastReport }
 }
 
-/** Starts a pass and waits for it (the "Synchronise" button). */
-export function runIngestionNow(): Promise<IngestReport> {
+/** Starts a pass and waits for it (the "Synchronise" buttons); `only` forces those sources instead of the due ones. */
+export function runIngestionNow(options: { only?: SourceRow[] } = {}): Promise<IngestReport> {
   if (isDemoMode()) return Promise.resolve({ synced: 0, added: 0, errors: 0, analyzed: 0 })
   if (running) return running
   lastStartedAt = Date.now()
   running = (async () => {
     try {
-      const report = await runIngestion(await getReadyDb())
+      const report = await runIngestion(await getReadyDb(), { only: options.only })
       lastReport = { ...report, finishedAt: new Date().toISOString() }
       return report
     } finally {

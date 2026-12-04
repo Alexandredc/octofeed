@@ -138,7 +138,7 @@ octofeed relay start    # RSSHub in the background, open to OCTOFEED_HOSTED_URL 
 octofeed relay status   # container, X token, and whether the hosted site can read it
 ```
 
-In the hosted version's header, the 𝕏 button shows whether X is up to date (green, amber or red dot) and the relay state in this browser.
+In the header, the sync button (circular arrows) shows whether your RSS feeds and X are up to date (green, amber or red dot). Hover or press it to see the last syncs, the failing or late sources and, hosted, the relay state in this browser, and to sync every source now.
 ## Development commands
 
 | Command | What it does |

@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 
 import { LogoMark } from '@/components/brand/logo-mark'
+import { SyncStatus } from '@/components/layout/sync-status'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
-import { XRelayStatus } from '@/components/layout/x-relay-status'
 import { HeaderPlayer } from '@/components/matinal/header-player'
 import { HelpMenu } from '@/components/help/help-menu'
 import { useI18n } from '@/i18n/i18n-provider'
@@ -17,7 +17,7 @@ const NAV_ITEMS = [
   { to: '/stats', label: 'nav.stats', tour: 'stats' },
 ] as const satisfies readonly { to: string; label: TranslationKey; tour: string }[]
 
-/** Shared header: logo, main navigation, then on the right a contextual control, the matinal, help, the theme and the settings. */
+/** Shared header: logo, main navigation, then on the right a contextual control, the matinal, the sync status, help, the theme and the settings. */
 export function AppHeader({ control }: { control?: ReactNode }) {
   const { t } = useI18n()
   const header = useRef<HTMLElement>(null)
@@ -68,7 +68,7 @@ export function AppHeader({ control }: { control?: ReactNode }) {
         <HeaderPlayer />
 
         <div className="flex items-center gap-0.5">
-          <XRelayStatus />
+          <SyncStatus />
           <HelpMenu />
           <ThemeToggle />
           <Link

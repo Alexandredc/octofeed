@@ -1034,23 +1034,36 @@
     "accessIntro": "Octofeed is protected by your passkey. Add another one for a new device outside your keychain."
   },
   "xRelay": {
-    "label": "X relay",
-    "title": "X relay",
-    "updated": "Last updated {when}.",
-    "never": "Never updated.",
-    "summary": {
-      "fresh": "X is up to date.",
-      "stale": "X is a bit behind.",
-      "old": "X is out of date."
-    },
     "here": {
       "ok": "This browser relays X from your Mac, every 5 minutes while the page is open.",
       "unreachable": "This browser can’t reach RSSHub on this Mac. Run the command below, then try again.",
       "phone": "On a phone, X comes through your Mac: keep Octofeed open in Chrome or Firefox there.",
       "unknown": "Checking the relay in this browser…"
+    }
+  },
+  "syncStatus": {
+    "label": "Source sync",
+    "title": "Sync",
+    "summary": {
+      "ok": "All your sources are up to date.",
+      "late": "Some sources are behind.",
+      "error": "Some sources are failing."
     },
-    "how": "Vercel can’t read X: your Mac fetches it with RSSHub and sends it here while Octofeed is open on it.",
-    "relayNow": "Relay now",
-    "relaying": "Relaying…"
+    "rss": "RSS feeds",
+    "x": "X",
+    "noSource": "no source",
+    "upToDate": "{ok} / {total} up to date",
+    "lastSync": "Last sync {when}",
+    "neverSynced": "never synced",
+    "inError": "failing",
+    "late": "behind, synced {when}",
+    "more": "and {n} more, in Settings",
+    "syncNow": "Sync now",
+    "syncing": "Syncing…",
+    "done": "Sync done. New items: {added}.",
+    "doneWithErrors": "Sync done. New items: {added}. Failing sources: {errors}.",
+    "failed": "The sync failed. Try again in a moment.",
+    "manage": "Manage sources",
+    "background": "The sync runs in the background: keep browsing, a notification will show when it is done."
   }
 }
