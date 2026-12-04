@@ -82,18 +82,22 @@ export function ListToolbar({
         })}
       </TabsList>
       <div className="ml-auto flex shrink-0 items-center gap-3 pb-2">
-        {active > 0 && (
-          <span className="text-[13px] whitespace-nowrap text-muted-foreground max-md:hidden">
-            {active === 1 ? t('listUi.toolbar.activeOne') : t('listUi.toolbar.activeN', { n: active })} ·{' '}
-            <button
-              type="button"
-              onClick={() => onChange(clearFilters(filters))}
-              className="rounded-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              {t('listUi.toolbar.clearAll')}
-            </button>
-          </span>
-        )}
+        {/* Always laid out, hidden while no filter is on: showing it never pushes the toolbar onto a second line. */}
+        <span
+          aria-hidden={active === 0 || undefined}
+          className={cn('min-w-44 text-right text-[13px] whitespace-nowrap text-muted-foreground max-md:hidden', active === 0 && 'invisible')}
+        >
+          {active > 1 ? t('listUi.toolbar.activeN', { n: active }) : t('listUi.toolbar.activeOne')} ·{' '}
+          <button
+            type="button"
+            disabled={active === 0}
+            tabIndex={active === 0 ? -1 : undefined}
+            onClick={() => onChange(clearFilters(filters))}
+            className="rounded-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {t('listUi.toolbar.clearAll')}
+          </button>
+        </span>
         <Button variant="outline" className="h-9 gap-2 px-3" onClick={onCleanQueue}>
           <Eraser aria-hidden="true" className="size-[15px]" />
           <span className="max-sm:sr-only">{t('listUi.cleanup.menu')}</span>

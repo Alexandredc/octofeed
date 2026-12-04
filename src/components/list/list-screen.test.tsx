@@ -297,7 +297,9 @@ describe('ListScreen', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }))
     expect(screen.getByText('Title b')).toBeInTheDocument()
-    expect(screen.getByText('Title c')).toBeInTheDocument()
+    expect(screen.getByText('Title c')).toBeInTheDocument()    // The indicator keeps its room, hidden, so the toolbar does not move when a filter comes and goes.
+    expect(screen.queryByRole('button', { name: 'Tout effacer' })).not.toBeInTheDocument()
+    expect(screen.getByText(/1 filtre actif/).closest('span')).toHaveClass('invisible')
   })
 
   it('says when the search matches nothing, and clears the filters from there', async () => {
