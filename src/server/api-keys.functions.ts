@@ -12,7 +12,7 @@ const rankerProviderSchema = z.enum(['anthropic', 'openai', 'google', 'mistral']
 export const getApiKeyStatuses = createServerFn({ method: 'GET' }).handler(() => apiKeyStatuses())
 
 /** The keys of each speech API, in the order the matinal tries them. */
-export const getVoiceKeys = createServerFn({ method: 'GET' }).handler(() => ({ openai: voiceKeys('openai'), google: voiceKeys('google') }))
+export const getVoiceKeys = createServerFn({ method: 'GET' }).handler(() => ({ openai: voiceKeys('openai'), google: voiceKeys('google'), azure: voiceKeys('azure') }))
 
 /** One tiny request to the provider, to check the key and the model. */
 export const testApiKey = createServerFn({ method: 'POST' })

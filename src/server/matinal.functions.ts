@@ -28,7 +28,7 @@ const previews = new Map<string, { audio: string; mimeType: string }>()
 
 /** A few seconds of a voice, to choose the host and the columnists; kept in memory so each costs once. */
 export const previewVoice = createServerFn({ method: 'POST' })
-  .validator(z.object({ provider: z.enum(['openai', 'google']), voice: z.string().min(1).max(40) }))
+  .validator(z.object({ provider: z.enum(['openai', 'google', 'azure']), voice: z.string().min(1).max(40) }))
   .handler(async ({ data }) => {
     if (isDemoMode()) throw new Error('No external call in demo mode')
     const voice = castVoice(data.provider, data.voice)

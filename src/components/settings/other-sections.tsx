@@ -8,27 +8,28 @@ import { Select } from '@/components/ui/select'
 import { useI18n } from '@/i18n/i18n-provider'
 import { downloadText } from '@/lib/download'
 import { exportJson, exportOpml } from '@/server/settings.functions'
-import type { MatinalVoice } from '@/db/types'
-import type { ApiKeyStatus } from '@/server/secrets/api-keys.server'
+import type { MatinalVoice, VoiceKeyProvider } from '@/db/types'
+import type { VoiceKey } from '@/server/secrets/api-keys.server'
 import { Field, Section, SwitchRow } from './fields'
 import { DaysPicker } from './general-section'
 import { MatinalCastSettings } from './matinal-cast'
 import type { ProfileUpdate } from './use-profile'
 
-const MATINAL_VOICES: MatinalVoice[] = ['system', 'openai', 'google']
+const MATINAL_VOICES: MatinalVoice[] = ['system', 'azure', 'openai', 'google']
 
 export function BriefSection({
   profile,
   save,
-  apiKeys,
+  voiceKeys,
 }: {
   profile: ProfileRow
   save: (patch: ProfileUpdate) => Promise<void>
-  apiKeys: ApiKeyStatus[]
+  /** The keys of each speech API: a main key or a backup is enough to speak. */
+  voiceKeys: Record<VoiceKeyProvider, VoiceKey[]>
 }) {
   const { t } = useI18n()
   const voice = profile.matinal.voice
-  const hasKey = (provider: MatinalVoice) => apiKeys.some((key) => key.provider === provider && key.set)
+  const hasKey = (provider: MatinalVoice) => provider !== 'system' && voiceKeys[provider].length > 0
   const missingKey = voice !== 'system' && !hasKey(voice)
   // Only voices that can actually speak: the Mac's, and the services with a key. The current one stays listed.
   const voices = MATINAL_VOICES.filter((value) => value === 'system' || hasKey(value) || value === voice)

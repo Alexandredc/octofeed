@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { apiKeyStatuses, getApiKey, parseBackupKeys, voiceKeys, voiceKeySecrets } from './api-keys.server.ts'
+import { apiKeyStatuses, azureSpeechRegion, getApiKey, parseBackupKeys, voiceKeys, voiceKeySecrets } from './api-keys.server.ts'
 
 describe('API keys from the environment', () => {
   it('reads each key from its variable, trimmed, and says which are set', () => {
@@ -33,5 +33,17 @@ describe('voice keys', () => {
       { id: 'backup-2', label: 'Pro', hint: '0003', envVar: 'GOOGLE_VOICE_BACKUP_KEYS' },
     ])
     expect(voiceKeys('openai', env)).toEqual([])
+  })
+
+  it('reads Azure Speech from its own variables, apart from the Gemini key', () => {
+    const env = { AZURE_SPEECH_KEY: 'az-main-1111', AZURE_VOICE_BACKUP_KEYS: 'Perso=az-2222', GOOGLE_GENERATIVE_AI_API_KEY: 'AIza-0001' }
+    expect(voiceKeySecrets('azure', env)).toEqual(['az-main-1111', 'az-2222'])
+    expect(voiceKeys('azure', env)[0]).toEqual({ id: 'main', label: null, hint: '1111', envVar: 'AZURE_SPEECH_KEY' })
+    expect(voiceKeySecrets('google', env)).toEqual(['AIza-0001'])
+  })
+
+  it('reads the Azure region, France Central by default', () => {
+    expect(azureSpeechRegion({})).toBe('francecentral')
+    expect(azureSpeechRegion({ AZURE_SPEECH_REGION: ' WestEurope ' })).toBe('westeurope')
   })
 })

@@ -19,6 +19,19 @@ export const API_KEY_ENV: Record<ApiKeyProvider, string> = {
 export const VOICE_BACKUP_ENV: Record<VoiceKeyProvider, string> = {
   openai: 'OPENAI_VOICE_BACKUP_KEYS',
   google: 'GOOGLE_VOICE_BACKUP_KEYS',
+  azure: 'AZURE_VOICE_BACKUP_KEYS',
+}
+
+/** The main key of each speech API: the model's own key, or Azure Speech's, which serves only the voice. */
+export const VOICE_MAIN_ENV: Record<VoiceKeyProvider, string> = {
+  openai: API_KEY_ENV.openai,
+  google: API_KEY_ENV.google,
+  azure: 'AZURE_SPEECH_KEY',
+}
+
+/** Region of the Azure Speech resource; the free tier was set up in France Central. */
+export function azureSpeechRegion(env: Env = process.env): string {
+  return clean(env.AZURE_SPEECH_REGION)?.toLowerCase() ?? 'francecentral'
 }
 
 export interface ApiKeyStatus {
@@ -67,9 +80,9 @@ export function parseBackupKeys(value: string | undefined): { label: string | nu
 }
 
 function voiceEntries(provider: VoiceKeyProvider, env: Env) {
-  const main = getApiKey(provider, env)
+  const main = clean(env[VOICE_MAIN_ENV[provider]])
   return [
-    ...(main ? [{ id: 'main', label: null, secret: main, envVar: API_KEY_ENV[provider] }] : []),
+    ...(main ? [{ id: 'main', label: null, secret: main, envVar: VOICE_MAIN_ENV[provider] }] : []),
     ...parseBackupKeys(env[VOICE_BACKUP_ENV[provider]]).map((backup, index) => ({
       id: `backup-${index + 1}`,
       ...backup,

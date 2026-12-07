@@ -261,7 +261,7 @@ export function AiSection({
   )
 }
 
-const VOICE_PROVIDERS = ['openai', 'google'] as const
+const VOICE_PROVIDERS = ['azure', 'openai', 'google'] as const
 
 const RANKERS: RankerId[] = ['rules', 'recent', 'jev', 'llm', 'anthropic', 'openai', 'google', 'mistral']
 

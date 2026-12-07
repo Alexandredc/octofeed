@@ -151,11 +151,12 @@ function PreparePanel({ player }: { player: MatinalContextValue }) {
           ? t('matinal.preparing')
           : matinal?.status === 'error'
             ? t(`matinal.errors.${matinal.error && KNOWN_ERRORS.has(matinal.error) ? (matinal.error as MatinalErrorCode) : 'failed'}`, {
-                provider: t(`matinal.providers.${matinal.voice === 'openai' ? 'openai' : 'google'}`),
+                provider: t(`matinal.providers.${matinal.voice === 'system' ? 'google' : matinal.voice}`),
               })
             : t('matinal.howItWorks')}
       </p>
       {!preparing && quota && matinal.voice === 'google' && <p className="text-[13px] text-muted-foreground">{t('matinal.quotaFreeTier')}</p>}
+      {!preparing && quota && matinal.voice === 'azure' && <p className="text-[13px] text-muted-foreground">{t('matinal.quotaAzureFree')}</p>}
       {!preparing && quota && (
         <div className="flex flex-wrap gap-2">
           <PopoverClose render={<Link to="/settings" search={{ section: 'brief' }} />} className={cn(buttonVariants(), 'h-9 px-3.5')}>

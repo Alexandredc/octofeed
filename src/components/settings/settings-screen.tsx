@@ -62,7 +62,7 @@ export function SettingsScreen({ data, section, theme }: { data: SettingsData; s
           )}
           {section === 'ai' && <AiSection profile={profile} save={save} detected={data.detected} apiKeys={data.apiKeys} voiceKeys={data.voiceKeys} />}
           {section === 'score' && <ScoreSection profile={profile} save={save} />}
-          {section === 'brief' && <BriefSection profile={profile} save={save} apiKeys={data.apiKeys} />}
+          {section === 'brief' && <BriefSection profile={profile} save={save} voiceKeys={data.voiceKeys} />}
           {section === 'data' && (
             <div className="space-y-5">
               <DataSection profile={profile} save={save} databaseUrl={data.databaseUrl} />

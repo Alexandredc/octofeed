@@ -82,6 +82,16 @@ describe('HeaderPlayer', () => {
     expect(within(panel).getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
   })
 
+  it('explains the monthly Azure free tier when its quota is used up', async () => {
+    getMatinal.mockResolvedValue({ matinal: { ...ready, voice: 'azure', status: 'error', error: 'quota', chapters: [] }, running: false, demo: false })
+    renderPlayer()
+    await userEvent.click(await screen.findByRole('button', { name: /Matinale.*Quota de voix épuisé/ }))
+    const panel = await screen.findByRole('dialog', { name: 'Ta matinale' })
+    expect(within(panel).getByText(/Le quota de Azure AI Speech est épuisé/)).toBeInTheDocument()
+    expect(within(panel).getByText(/500 000 caractères par mois/)).toBeInTheDocument()
+    expect(within(panel).queryByText(/10 enregistrements par jour/)).not.toBeInTheDocument()
+  })
+
   it('opens the panel from its icon while the matinal is not ready, as on a phone', async () => {
     getMatinal.mockResolvedValue({ matinal: { ...ready, voice: 'google', status: 'error', error: 'quota', chapters: [] }, running: false, demo: false })
     const { container } = renderPlayer()

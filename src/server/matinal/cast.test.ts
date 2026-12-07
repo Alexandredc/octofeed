@@ -79,7 +79,7 @@ describe('joinAudio', () => {
 
 describe('cast', () => {
   it('gives seven distinct columnists, none of them the host', () => {
-    for (const provider of ['openai', 'google'] as const) {
+    for (const provider of ['openai', 'google', 'azure'] as const) {
       const cast = defaultCast(provider)
       const columnists = Object.values(cast.topics)
       expect(new Set(columnists).size).toBe(7)
@@ -90,6 +90,15 @@ describe('cast', () => {
 
   it('gives every voice its own name', () => {
     for (const voices of Object.values(CAST_VOICES)) expect(new Set(voices.map((voice) => voice.name)).size).toBe(voices.length)
+  })
+
+  it('casts Azure with real fr-FR voices, each with an en-US counterpart, Denise hosting', () => {
+    expect(defaultCast('azure').host).toBe('fr-FR-DeniseNeural')
+    for (const voice of CAST_VOICES.azure) {
+      expect(voice.id).toMatch(/^fr-FR-[A-Za-z]+Neural$/)
+      expect(voice.en).toMatch(/^en-US-[A-Za-z]+Neural$/)
+    }
+    expect(new Set(CAST_VOICES.azure.map((voice) => voice.en)).size).toBe(CAST_VOICES.azure.length)
   })
 
   it('replaces unknown voices with the defaults', () => {

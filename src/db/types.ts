@@ -24,7 +24,7 @@ export interface ItemAssessment {
 }
 
 /** Speech APIs that can hold backup keys for the matinal. */
-export type VoiceKeyProvider = 'openai' | 'google'
+export type VoiceKeyProvider = 'openai' | 'google' | 'azure'
 export type SyncStatus = 'ok' | 'slow' | 'error' | 'off'
 /** boost = up to +10 points, reduce = up to -10 points. */
 export type SourceWeight = 'boost' | 'normal' | 'reduce'
@@ -34,7 +34,7 @@ export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 /** The local AI CLIs, or Vercel AI Gateway (an API key, works when hosted). */
 export type AiProvider = 'claude-code' | 'codex' | 'gateway'
 /** Who reads the audio matinal: the Mac's own voices, or a speech API with a saved key. */
-export type MatinalVoice = 'system' | 'openai' | 'google'
+export type MatinalVoice = 'system' | 'openai' | 'google' | 'azure'
 export type MatinalStatus = 'generating' | 'ready' | 'error'
 
 export interface ProfileMatinal {

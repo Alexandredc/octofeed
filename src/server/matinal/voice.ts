@@ -10,6 +10,9 @@ import { createOpenAI } from '@ai-sdk/openai'
 import { generateSpeech } from 'ai'
 
 import type { Locale } from '../../db/types.ts'
+import { CAST_VOICES, castVoice } from '../../lib/matinal-cast.ts'
+import type { CastProvider } from '../../lib/matinal-cast.ts'
+import { azureSpeechRegion } from '../secrets/api-keys.server.ts'
 
 const run = promisify(execFile)
 
@@ -23,7 +26,7 @@ export interface SpokenAudio {
 export type Speak = (text: string, voice?: string) => Promise<SpokenAudio>
 
 export const SPEECH_MODELS = { openai: 'gpt-4o-mini-tts', google: 'gemini-3.8-flash-tts' } as const
-const API_VOICES = { openai: 'coral', google: 'Kore' } as const
+const API_VOICES = { openai: 'coral', google: 'Kore', azure: CAST_VOICES.azure[0]!.id } as const
 
 const HOST_STYLE: Record<Locale, string> = {
   fr: 'Animateur radio du matin, ton chaleureux et posé, débit naturel, en français.',
@@ -93,7 +96,7 @@ export function isQuotaError(error: unknown): boolean {
  * a key that ran out stays skipped for the rest of the matinal.
  */
 export function apiSpeaker(
-  provider: 'openai' | 'google',
+  provider: CastProvider,
   apiKeys: string | readonly string[],
   locale: Locale,
   defaultVoice: string = API_VOICES[provider],
@@ -101,6 +104,7 @@ export function apiSpeaker(
 ): Speak {
   const keys = typeof apiKeys === 'string' ? [apiKeys] : apiKeys
   if (keys.length === 0) throw new Error(`No ${provider} API key`)
+  if (provider === 'azure') return azureSpeaker(keys, locale, defaultVoice, onSwitch)
   const models = keys.map((apiKey) =>
     provider === 'openai' ? createOpenAI({ apiKey }).speech(SPEECH_MODELS.openai) : createGoogleGenerativeAI({ apiKey }).speech(SPEECH_MODELS.google),
   )
@@ -121,6 +125,111 @@ export function apiSpeaker(
         return { data: audio.uint8Array, extension, mimeType: audio.mediaType || `audio/${extension === 'mp3' ? 'mpeg' : extension}` }
       } catch (error) {
         if (current >= models.length - 1 || !isQuotaError(error)) throw error
+        onSwitch?.(current, current + 1)
+        current += 1
+      }
+    }
+  }
+}
+
+/** An HTTP error from a speech API, with its status so that `isQuotaError` sees a 429. */
+export class SpeechApiError extends Error {
+  readonly statusCode: number
+
+  constructor(message: string, statusCode: number) {
+    super(message)
+    this.name = 'SpeechApiError'
+    this.statusCode = statusCode
+  }
+}
+
+/** Verified on F0: `audio-24khz-32kbitrate-mono-mp3` does not exist and answers 400. */
+export const AZURE_OUTPUT_FORMAT = 'audio-16khz-32kbitrate-mono-mp3'
+const AZURE_LANGUAGES: Record<Locale, string> = { fr: 'fr-FR', en: 'en-US' }
+/** The free tier takes 20 requests a minute: one every 3.1 s stays under it. */
+const AZURE_SPACING_MS = 3_100
+/** Waits on a 429 before the key counts as used up: the per-minute limit clears, the monthly quota does not. */
+const AZURE_RATE_RETRIES = 2
+const AZURE_LONGEST_WAIT_S = 60
+
+/** Feed text is data: it goes into the SSML as text, never as markup. */
+export function escapeXml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]!)
+}
+
+export function azureSsml(text: string, voice: string, language: string, rate?: string): string {
+  const body = rate ? `<prosody rate="${escapeXml(rate)}">${escapeXml(text)}</prosody>` : escapeXml(text)
+  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${language}"><voice name="${escapeXml(voice)}">${body}</voice></speak>`
+}
+
+export interface AzureSpeakerOptions {
+  region?: string
+  fetch?: typeof fetch
+  sleep?: (ms: number) => Promise<void>
+  now?: () => number
+}
+
+/**
+ * Azure AI Speech over REST: fr-FR voices, or their en-US counterparts for an English matinal.
+ * Requests are spaced for the free tier's 20 a minute; a key whose 429 outlasts the waits passes to the next key.
+ */
+export function azureSpeaker(
+  keys: readonly string[],
+  locale: Locale,
+  defaultVoice: string = API_VOICES.azure,
+  onSwitch?: (from: number, to: number) => void,
+  options: AzureSpeakerOptions = {},
+): Speak {
+  if (keys.length === 0) throw new Error('No azure API key')
+  const region = options.region ?? azureSpeechRegion()
+  if (!/^[a-z0-9]+$/.test(region)) throw new Error(`Invalid Azure Speech region: ${region}`)
+  const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`
+  const send = options.fetch ?? fetch
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)))
+  const now = options.now ?? Date.now
+  let lastRequest = -Infinity
+  let current = 0
+
+  async function request(key: string, ssml: string): Promise<Uint8Array> {
+    for (let attempt = 0; ; attempt += 1) {
+      const wait = lastRequest + AZURE_SPACING_MS - now()
+      if (wait > 0) await sleep(wait)
+      lastRequest = now()
+      const response = await send(url, {
+        method: 'POST',
+        headers: {
+          'Ocp-Apim-Subscription-Key': key,
+          'Content-Type': 'application/ssml+xml',
+          'X-Microsoft-OutputFormat': AZURE_OUTPUT_FORMAT,
+          'User-Agent': 'octofeed',
+        },
+        body: ssml,
+      })
+      if (response.ok) return new Uint8Array(await response.arrayBuffer())
+      const detail = (await response.text().catch(() => '')).trim().slice(0, 200)
+      if (response.status === 429) {
+        const retryAfter = Number(response.headers.get('retry-after'))
+        const seconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 5 * (attempt + 1)
+        if (attempt < AZURE_RATE_RETRIES && seconds <= AZURE_LONGEST_WAIT_S) {
+          await sleep(seconds * 1000)
+          continue
+        }
+        throw new SpeechApiError('Azure Speech quota or rate limit reached (HTTP 429)', 429)
+      }
+      throw new SpeechApiError(`Azure Speech failed with HTTP ${response.status}${detail ? `: ${detail}` : ''}`, response.status)
+    }
+  }
+
+  return async (text, voiceId = defaultVoice) => {
+    const voice = castVoice('azure', voiceId)
+    if (!voice) throw new Error(`Unknown Azure voice: ${voiceId}`)
+    const name = locale === 'en' ? (voice.en ?? voice.id) : voice.id
+    const ssml = azureSsml(text, name, AZURE_LANGUAGES[locale], locale === 'en' ? undefined : voice.rate)
+    for (;;) {
+      try {
+        return { data: await request(keys[current]!, ssml), extension: 'mp3', mimeType: 'audio/mpeg' }
+      } catch (error) {
+        if (current >= keys.length - 1 || !isQuotaError(error)) throw error
         onSwitch?.(current, current + 1)
         current += 1
       }

@@ -12,6 +12,10 @@ export interface CastVoice {
   id: string
   /** The first name the voice goes by on air, the same every day. */
   name: string
+  /** Azure voices speak one language: the en-US voice that reads in its place for an English matinal. */
+  en?: string
+  /** Azure speaking rate, for a voice that reads fast: `-10%`. */
+  rate?: string
   gender: 'f' | 'm'
   tone: VoiceTone
 }
@@ -48,12 +52,40 @@ export const CAST_VOICES: Record<CastProvider, readonly CastVoice[]> = {
     { id: 'Gacrux', name: 'Julie', gender: 'f', tone: 'mature' },
     { id: 'Fenrir', name: 'Adam', gender: 'm', tone: 'expressive' },
   ],
+  // fr-FR voices and their en-US counterparts, from the Speech service's language support page.
+  azure: [
+    { id: 'fr-FR-DeniseNeural', en: 'en-US-AvaNeural', name: 'Denise', gender: 'f', tone: 'clear' },
+    { id: 'fr-FR-HenriNeural', en: 'en-US-AndrewNeural', name: 'Henri', gender: 'm', tone: 'warm' },
+    { id: 'fr-FR-VivienneMultilingualNeural', en: 'en-US-EmmaNeural', name: 'Vivienne', gender: 'f', tone: 'expressive', rate: '-8%' },
+    { id: 'fr-FR-RemyMultilingualNeural', en: 'en-US-BrianNeural', name: 'Rémy', gender: 'm', tone: 'lively' },
+    { id: 'fr-FR-LucienMultilingualNeural', en: 'en-US-ChristopherNeural', name: 'Lucien', gender: 'm', tone: 'calm' },
+    { id: 'fr-FR-CelesteNeural', en: 'en-US-JennyNeural', name: 'Céleste', gender: 'f', tone: 'bright' },
+    { id: 'fr-FR-CoralieNeural', en: 'en-US-AriaNeural', name: 'Coralie', gender: 'f', tone: 'friendly' },
+    { id: 'fr-FR-JeromeNeural', en: 'en-US-DavisNeural', name: 'Jérôme', gender: 'm', tone: 'firm' },
+    { id: 'fr-FR-BrigitteNeural', en: 'en-US-NancyNeural', name: 'Brigitte', gender: 'f', tone: 'mature' },
+    { id: 'fr-FR-ClaudeNeural', en: 'en-US-GuyNeural', name: 'Claude', gender: 'm', tone: 'deep' },
+    { id: 'fr-FR-JacquelineNeural', en: 'en-US-SaraNeural', name: 'Jacqueline', gender: 'f', tone: 'gentle' },
+    { id: 'fr-FR-AlainNeural', en: 'en-US-EricNeural', name: 'Alain', gender: 'm', tone: 'informative' },
+    { id: 'fr-FR-JosephineNeural', en: 'en-US-JaneNeural', name: 'Joséphine', gender: 'f', tone: 'soft' },
+    { id: 'fr-FR-YvesNeural', en: 'en-US-SteffanNeural', name: 'Yves', gender: 'm', tone: 'even' },
+    { id: 'fr-FR-YvetteNeural', en: 'en-US-MichelleNeural', name: 'Yvette', gender: 'f', tone: 'smooth' },
+    { id: 'fr-FR-MauriceNeural', en: 'en-US-RogerNeural', name: 'Maurice', gender: 'm', tone: 'mature' },
+  ],
 }
 
 /** Seven distinct columnists by default, none of them the host. */
 const DEFAULT_TOPICS: Record<CastProvider, Record<CategoryId, string>> = {
   openai: { ia: 'nova', cloud: 'ash', data: 'sage', secu: 'onyx', tooling: 'echo', front: 'shimmer', orga: 'verse' },
   google: { ia: 'Zephyr', cloud: 'Orus', data: 'Leda', secu: 'Charon', tooling: 'Iapetus', front: 'Despina', orga: 'Achird' },
+  azure: {
+    ia: 'fr-FR-VivienneMultilingualNeural',
+    cloud: 'fr-FR-HenriNeural',
+    data: 'fr-FR-CelesteNeural',
+    secu: 'fr-FR-JeromeNeural',
+    tooling: 'fr-FR-RemyMultilingualNeural',
+    front: 'fr-FR-CoralieNeural',
+    orga: 'fr-FR-LucienMultilingualNeural',
+  },
 }
 
 export function defaultCast(provider: CastProvider): MatinalCast {

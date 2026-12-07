@@ -5,10 +5,15 @@ import { useI18n } from '@/i18n/i18n-provider'
 import type { VoiceKey } from '@/server/secrets/api-keys.server'
 import { KEY_PAGES } from './api-key-field'
 
-const ENV = {
-  openai: { main: 'OPENAI_API_KEY', backups: 'OPENAI_VOICE_BACKUP_KEYS' },
-  google: { main: 'GOOGLE_GENERATIVE_AI_API_KEY', backups: 'GOOGLE_VOICE_BACKUP_KEYS' },
-} as const
+const ENV: Record<VoiceKeyProvider, { main: string; backups: string; page: string }> = {
+  openai: { main: 'OPENAI_API_KEY', backups: 'OPENAI_VOICE_BACKUP_KEYS', page: KEY_PAGES.openai },
+  google: { main: 'GOOGLE_GENERATIVE_AI_API_KEY', backups: 'GOOGLE_VOICE_BACKUP_KEYS', page: KEY_PAGES.google },
+  azure: {
+    main: 'AZURE_SPEECH_KEY',
+    backups: 'AZURE_VOICE_BACKUP_KEYS',
+    page: 'https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices',
+  },
+}
 
 /** Every key of one speech API, read from the environment, in the order the matinal tries them when a quota runs out. */
 export function VoiceKeys({ provider, keys }: { provider: VoiceKeyProvider; keys: VoiceKey[] }) {
@@ -22,7 +27,7 @@ export function VoiceKeys({ provider, keys }: { provider: VoiceKeyProvider; keys
       <div className="flex items-center gap-3">
         <h3 className="text-[13px] font-medium">{t('settingsUi.voiceKeys.title', { name: providerName })}</h3>
         <a
-          href={KEY_PAGES[provider]}
+          href={ENV[provider].page}
           target="_blank"
           rel="noreferrer noopener"
           className="ml-auto inline-flex items-center gap-0.5 text-xs font-medium text-primary hover:underline"
@@ -62,6 +67,7 @@ export function VoiceKeys({ provider, keys }: { provider: VoiceKeyProvider; keys
       <p className="text-xs text-muted-foreground">
         {t('settingsUi.voiceKeys.envHint', { main: ENV[provider].main, backups: ENV[provider].backups })}{' '}
         {t('settingsUi.voiceKeys.fallbackHint')} {provider === 'google' && t('settingsUi.voiceKeys.googleProjects')}
+        {provider === 'azure' && t('settingsUi.voiceKeys.azureRegion')}
       </p>
     </div>
   )

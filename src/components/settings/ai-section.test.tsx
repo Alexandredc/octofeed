@@ -22,7 +22,7 @@ vi.mock('@/server/api-keys.functions', () => ({
   getApiKeyStatuses: async () => [{ provider: 'gateway', envVar: 'AI_GATEWAY_API_KEY', set: false, hint: null }],
 }))
 
-async function renderSection(voiceKeys: { openai: VoiceKey[]; google: VoiceKey[] }) {
+async function renderSection(voiceKeys: { openai: VoiceKey[]; google: VoiceKey[]; azure: VoiceKey[] }) {
   const db = await createTestDb()
   await seedDemo(db, new Date('2026-12-02T07:00:00'), { history: false })
   const profile = (await getProfile(db))!
@@ -37,6 +37,7 @@ describe('AiSection voice keys', () => {
   it('lists the Gemini keys from the environment in the order they are tried', async () => {
     const section = await renderSection({
       openai: [],
+      azure: [],
       google: [
         { id: 'main', label: null, hint: 'aaaa', envVar: 'GOOGLE_GENERATIVE_AI_API_KEY' },
         { id: 'backup-1', label: 'Boulot', hint: 'bbbb', envVar: 'GOOGLE_VOICE_BACKUP_KEYS' },
@@ -51,9 +52,18 @@ describe('AiSection voice keys', () => {
   })
 
   it('says where to put the keys when there is none', async () => {
-    const section = await renderSection({ openai: [], google: [] })
-    expect(within(section).getAllByText('Aucune clé pour l’instant.')).toHaveLength(2)
+    const section = await renderSection({ openai: [], google: [], azure: [] })
+    expect(within(section).getAllByText('Aucune clé pour l’instant.')).toHaveLength(3)
     expect(within(section).getByText(/clés de secours de OPENAI_VOICE_BACKUP_KEYS/)).toBeInTheDocument()
+  })
+
+  it('lists the Azure Speech keys, with the region and where to create the resource', async () => {
+    const section = await renderSection({ openai: [], google: [], azure: [{ id: 'main', label: null, hint: 'zzzz', envVar: 'AZURE_SPEECH_KEY' }] })
+    const list = within(section).getByRole('list', { name: 'Clés Azure AI Speech' })
+    expect(within(list).getByRole('listitem')).toHaveTextContent('AZURE_SPEECH_KEY')
+    expect(within(section).getByText(/clés de secours de AZURE_VOICE_BACKUP_KEYS/)).toBeInTheDocument()
+    expect(within(section).getByText(/AZURE_SPEECH_REGION \(francecentral par défaut\)/)).toBeInTheDocument()
+    expect(within(section).getAllByRole('link', { name: /Obtenir/ })[0]).toHaveAttribute('href', expect.stringContaining('portal.azure.com'))
   })
 })
 
@@ -64,7 +74,7 @@ describe('AiSection with Vercel AI Gateway', () => {
     const profile = (await getProfile(db))!
     const save = vi.fn(async () => {})
     const { rerender } = renderInApp(
-      <AiSection profile={profile} save={save} detected={{ 'claude-code': true, codex: false, gateway: false }} apiKeys={statuses} voiceKeys={{ openai: [], google: [] }} />,
+      <AiSection profile={profile} save={save} detected={{ 'claude-code': true, codex: false, gateway: false }} apiKeys={statuses} voiceKeys={{ openai: [], google: [], azure: [] }} />,
       { path: '/settings' },
     )
     const gatewayCard = await screen.findByRole('radio', { name: /Vercel AI Gateway/ })
@@ -78,7 +88,7 @@ describe('AiSection with Vercel AI Gateway', () => {
         save={save}
         detected={{ 'claude-code': true, codex: false, gateway: false }}
         apiKeys={statuses}
-        voiceKeys={{ openai: [], google: [] }}
+        voiceKeys={{ openai: [], google: [], azure: [] }}
       />,
     )
     expect(await screen.findByText(/le CLI d’IA installé prend le relais/)).toBeInTheDocument()

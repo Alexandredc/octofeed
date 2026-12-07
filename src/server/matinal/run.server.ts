@@ -3,6 +3,7 @@ import { getReadyDb, isDemoMode } from '../db.server.ts'
 import type { Locale } from '../../db/types.ts'
 import { translate } from '../../i18n/messages.ts'
 import { resolveCast } from '../../lib/matinal-cast.ts'
+import type { CastProvider } from '../../lib/matinal-cast.ts'
 import { resolveModel } from '../ai/model.ts'
 import { summarizerFor } from '../ingest/run.ts'
 import { summarizeItems } from '../ingest/summaries.ts'
@@ -119,7 +120,7 @@ async function buildMatinal(uiLocale: Locale): Promise<string> {
   })
 }
 
-function castFor(provider: 'openai' | 'google', saved: Parameters<typeof resolveCast>[1], locale: Locale): GenerationCast {
+function castFor(provider: CastProvider, saved: Parameters<typeof resolveCast>[1], locale: Locale): GenerationCast {
   const cast = resolveCast(provider, saved)
   return {
     host: cast.host,

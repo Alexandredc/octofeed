@@ -674,7 +674,8 @@
         "openai": "OpenAI",
         "google": "Gemini (Google)",
         "mistral": "Mistral",
-        "gateway": "Vercel AI Gateway"
+        "gateway": "Vercel AI Gateway",
+        "azure": "Azure AI Speech"
       },
       "test": "Tester",
       "testOk": "La clé fonctionne avec {model}.",
@@ -694,7 +695,8 @@
       "fallbackHint": "Quand le quota d’une clé est atteint, la matinale passe à la suivante, dans cet ordre.",
       "googleProjects": "Chez Google, le quota est compté par projet : crée chaque clé dans un projet différent, sinon elles s’épuisent ensemble.",
       "none": "Aucune clé pour l’instant.",
-      "envHint": "La clé principale vient de {main}, les clés de secours de {backups}, au format Nom=clé,Autre=clé."
+      "envHint": "La clé principale vient de {main}, les clés de secours de {backups}, au format Nom=clé,Autre=clé.",
+      "azureRegion": "La région de la ressource vient de AZURE_SPEECH_REGION (francecentral par défaut). L’offre F0 lit 500 000 caractères par mois, puis s’arrête sans rien facturer."
     }
   },
   "onboarding": {
@@ -909,17 +911,19 @@
     "voices": {
       "system": "Voix du Mac (gratuite, hors ligne)",
       "openai": "OpenAI (gpt-4o-mini-tts)",
-      "google": "Gemini (TTS)"
+      "google": "Gemini (TTS)",
+      "azure": "Azure AI Speech (voix neurales)"
     },
     "voiceHints": {
       "system": "Pour une voix plus naturelle, télécharge une voix « Premium » dans Réglages système › Accessibilité › Contenu énoncé.",
       "openai": "Voix naturelle, environ 0,15 € par matinale, avec ta clé OpenAI.",
-      "google": "Voix naturelle, quelques centimes par matinale, avec ta clé Gemini."
+      "google": "Voix naturelle, quelques centimes par matinale, avec ta clé Gemini.",
+      "azure": "Voix naturelle, gratuite jusqu’à 500 000 caractères par mois (environ 60 matinales) avec l’offre F0 d’Azure."
     },
     "voiceNeedsKey": "Cette voix n’a plus de clé d’API : ajoute-la dans Réglages › IA, ou choisis la voix du Mac.",
     "keysTitle": "Voix de la matinale",
-    "keysIntro": "Pour une voix plus naturelle que celle du Mac, ajoute une clé OpenAI ou Gemini dans .env, puis choisis la voix dans Réglages › Brief. Seul le texte du script est envoyé au service.",
-    "moreVoices": "Ajoute une clé OpenAI ou Gemini dans Réglages › IA pour d’autres voix.",
+    "keysIntro": "Pour une voix plus naturelle que celle du Mac, ajoute une clé Azure AI Speech, OpenAI ou Gemini dans .env, puis choisis la voix dans Réglages › Brief. Seul le texte du script est envoyé au service.",
+    "moreVoices": "Ajoute une clé Azure, OpenAI ou Gemini dans Réglages › IA pour d’autres voix.",
     "closePanel": "Fermer le panneau",
     "stop": "Arrêter la matinale",
     "short": "Matinale",
@@ -963,10 +967,12 @@
     "changeVoice": "Changer de voix",
     "providers": {
       "google": "Gemini",
-      "openai": "OpenAI"
+      "openai": "OpenAI",
+      "azure": "Azure AI Speech"
     },
     "quotaFreeTier": "L’offre gratuite de Gemini n’autorise que 10 enregistrements par jour, moins qu’une matinale : une clé avec facturation activée lève cette limite.",
-    "closePlayer": "Réduire le lecteur"
+    "closePlayer": "Réduire le lecteur",
+    "quotaAzureFree": "L’offre gratuite F0 d’Azure lit 500 000 caractères par mois : le quota revient le mois suivant, sans jamais rien facturer."
   },
   "help": {
     "open": "Aide",
