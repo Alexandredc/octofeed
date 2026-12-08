@@ -13,11 +13,14 @@ import type { Locale } from '@/i18n/messages'
 
 const PATHS = ['/session', '/list', '/stats', '/settings', '/onboarding']
 
-/** Renders a component inside the app providers and a memory router. */
-export function renderInApp(ui: ReactNode, { path = '/session', locale = 'fr' as Locale } = {}) {
+/** Renders a component inside the app providers and a memory router; `loaders` give a route a loader to watch. */
+export function renderInApp(
+  ui: ReactNode,
+  { path = '/session', locale = 'fr' as Locale, loaders = {} as Record<string, () => unknown> } = {},
+) {
   const rootRoute = createRootRoute({ component: () => <>{ui}</> })
   const router = createRouter({
-    routeTree: rootRoute.addChildren(PATHS.map((p) => createRoute({ getParentRoute: () => rootRoute, path: p }))),
+    routeTree: rootRoute.addChildren(PATHS.map((p) => createRoute({ getParentRoute: () => rootRoute, path: p, loader: loaders[p] }))),
     history: createMemoryHistory({ initialEntries: [path] }),
   })
   return render(

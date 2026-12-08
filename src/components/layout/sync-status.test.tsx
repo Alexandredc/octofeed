@@ -74,6 +74,20 @@ describe('SyncStatus', () => {
     expect(deps.getSyncOverview).toHaveBeenCalledTimes(2)
   })
 
+  it('reloads the screen data once the sync is done', async () => {
+    const list = vi.fn().mockReturnValue(null)
+    const deps = {
+      getSyncOverview: vi.fn().mockResolvedValue(overview()),
+      syncEverythingNow: vi.fn().mockResolvedValue(REPORT),
+      relayNow: vi.fn().mockResolvedValue(0),
+    }
+    renderInApp(<SyncStatus deps={deps as never} now={NOW} />, { path: '/list', loaders: { '/list': list } })
+    await userEvent.click(await screen.findByRole('button', { name: /Synchronisation des sources/ }))
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(1))
+    await userEvent.click(await screen.findByRole('button', { name: 'Relancer la synchro' }))
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2))
+  })
+
   it('keeps syncing when the header goes away with a change of screen', async () => {
     let finish: (report: typeof REPORT) => void = () => {}
     const { view } = setup(overview(), new Promise((resolve) => (finish = resolve)))

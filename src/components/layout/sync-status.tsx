@@ -1,5 +1,5 @@
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover'
-import { Link } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import { RefreshCw, Rss } from 'lucide-react'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
@@ -85,6 +85,7 @@ export function SyncStatus({ deps = DEFAULT_SYNC_DEPS, now: fixedNow }: { deps?:
   usePolledOverview(deps)
   const { overview, syncing } = useSyncState()
   const relay = useRelayView()
+  const router = useRouter()
 
   if (!overview || overview.health === 'empty') return null
   const now = fixedNow ?? new Date()
@@ -96,6 +97,8 @@ export function SyncStatus({ deps = DEFAULT_SYNC_DEPS, now: fixedNow }: { deps?:
       if (!report) toast(t('syncStatus.failed'))
       else if (report.errors > 0) toast(t('syncStatus.doneWithErrors', { added: report.added, errors: report.errors }))
       else toast(t('syncStatus.done', { added: report.added }))
+      // The screen shows the new items without a page reload.
+      if (report) void router.invalidate()
     }, deps)
   }
 
