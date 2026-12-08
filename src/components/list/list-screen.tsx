@@ -316,9 +316,17 @@ export function ListScreen({
                   }}
                   tabIndex={index === focused ? 0 : -1}
                   onFocus={() => setFocused(index)}
+                  onClick={(event) => {
+                    // The whole row opens the item, except its own controls, a popover opened from it, or a text selection.
+                    const target = event.target as Element
+                    if (!event.currentTarget.contains(target) || target.closest('button, a, input, label')) return
+                    if (window.getSelection()?.toString()) return
+                    setFocused(index)
+                    setPreviewId(item.id)
+                  }}
                   aria-label={t('listUi.rowLabel', { kind: kindLabel, title: item.title, score: item.score ?? '—' })}
                   className={cn(
-                    'group/row h-11 border-b border-[#F4F4F5] outline-none transition-colors last:border-0 hover:bg-muted/40 focus-visible:bg-brand-soft dark:border-border',
+                    'group/row h-11 cursor-pointer border-b border-[#F4F4F5] outline-none transition-colors last:border-0 hover:bg-muted/40 focus-visible:bg-brand-soft dark:border-border',
                     item.action && 'text-muted-foreground',
                   )}
                 >

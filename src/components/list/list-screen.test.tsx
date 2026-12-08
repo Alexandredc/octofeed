@@ -156,6 +156,15 @@ describe('ListScreen', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
+  it('opens the preview from anywhere on the row, but not from its own controls', async () => {
+    renderInApp(<ListScreen list={{ items: [item('a', { sourceName: 'Vercel News' })], sessionItemIds: [] }} />, { path: '/list' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Marquer comme lu' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('tab', { name: /^Tous/ }))
+    await userEvent.click(screen.getByText('Vercel News'))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
   it('keeps the preview open when an item is marked as unread from it', async () => {
     renderInApp(<ListScreen list={{ items: [item('a', { action: 'summary_enough' })], sessionItemIds: [] }} />, { path: '/list' })
     await userEvent.click(await screen.findByRole('tab', { name: /^Tous/ }))
